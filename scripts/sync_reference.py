@@ -10,8 +10,9 @@ the YAML writer, the WebSocket method pages and the inputs of the public-scope g
 prepares both.
 
 File selection (fail-closed: anything not listed here aborts the run):
-    chains/<chain>/{node-api, cometbft-api, cosmos-rest-api, web3-data-api, webhook-api, flexible-webhook-api}/**.yaml
-        -> the directories the Nodit MCP server loads
+    chains/<chain>/{node-api, cometbft-api, cosmos-rest-api, web3-data-api, webhook-api, flexible-webhook-api,
+                    api-v2, api-v3}/**.yaml
+        -> the directories the Nodit MCP server loads (api-v2 / api-v3: TON, through manifest nodeApi.ton*)
     chains/<chain>/{fullnode-http-api, fullnode-solidity-http-api, grpc-api}/**.yaml
         -> published on the developer site, not loaded by the MCP server
     services/{web3-data-api, webhook-api, flexible-webhook-api, multichain-api}/**.yaml
@@ -72,11 +73,13 @@ import re
 import shutil
 from pathlib import Path
 
-MCP_CHAIN_DIRS = ("node-api", "cometbft-api", "cosmos-rest-api", "web3-data-api", "webhook-api", "flexible-webhook-api")
-SITE_ONLY_CHAIN_DIRS = ("fullnode-http-api", "fullnode-solidity-http-api", "grpc-api", "api-v2", "api-v3")  # api-v2/v3: TON
+# api-v2 / api-v3: TON Node API groups (manifest nodeApi.tonApiV2 / tonJsonrpc / tonApiV3)
+MCP_CHAIN_DIRS = ("node-api", "cometbft-api", "cosmos-rest-api", "web3-data-api", "webhook-api", "flexible-webhook-api",
+                  "api-v2", "api-v3")
+SITE_ONLY_CHAIN_DIRS = ("fullnode-http-api", "fullnode-solidity-http-api", "grpc-api")
 SERVICES_KEEP = ("web3-data-api", "webhook-api", "flexible-webhook-api", "multichain-api")
 SERVICES_SKIP = ("node-api",)
-PATH_RENDERED_DIRS = ("node-api", "cometbft-api", "cosmos-rest-api") + SITE_ONLY_CHAIN_DIRS
+PATH_RENDERED_DIRS = ("node-api", "cometbft-api", "cosmos-rest-api", "api-v2", "api-v3") + SITE_ONLY_CHAIN_DIRS
 SERVICE_RENDERED_DIRS = ("web3-data-api", "webhook-api", "flexible-webhook-api")
 
 ALL_METHODS = ("get", "post", "put", "patch", "delete", "options", "head", "trace")
