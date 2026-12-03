@@ -1,0 +1,349 @@
+openapi: 3.1.0
+info:
+  title: TON - Get pending traces
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/pendingTraces:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-pendingTraces
+      summary: Get pending traces
+      description: Query pending traces that match the specified filters. Specify `account` or `ext_msg_hash`. If both are supplied, `account` takes precedence.
+      x-seo-description: Query pending traces that match the specified filters. Call pendingTraces on TON through the Nodit API v3.
+      tags:
+      - actions-and-traces
+      parameters:
+      - name: account
+        in: query
+        description: Account address in hex, base64, or base64url form.
+        schema:
+          type: string
+        example: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      - name: ext_msg_hash
+        in: query
+        description: Find traces by external hash.
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: supported_action_types
+        in: query
+        description: Supported action types or version shortcuts. See [classification presets](https://docs.ton.org/api/v3/action-types#classification-presets).
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: X-Actions-Version
+        in: header
+        description: Action type or version shortcut. Overrides `supported_action_types` when supplied. Defaults to `latest` when neither is supplied.
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: Address book for the addresses that appear in the response, keyed by raw address. Each entry holds the user-friendly form, the DNS domain, and the detected interfaces of the address.
+                  metadata:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          is_indexed:
+                            type: boolean
+                            description: Whether the metadata for this address has been indexed. When `false`, `token_info` may not be available yet.
+                          token_info:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                description:
+                                  type: string
+                                  description: Description of the token from its metadata.
+                                extra:
+                                  type: object
+                                  additionalProperties: true
+                                  description: Additional metadata fields that are not covered by the other properties, for example `decimals`, `uri`, and resized image URLs.
+                                image:
+                                  type: string
+                                  description: URL of the token image from its metadata.
+                                is_nsfw:
+                                  type: boolean
+                                  description: Whether the token is flagged as NSFW (not safe for work) content.
+                                is_scam:
+                                  type: boolean
+                                  description: Whether the token is flagged as a scam.
+                                name:
+                                  type: string
+                                  description: Name of the token from its metadata.
+                                nft_index:
+                                  type: string
+                                  description: Index of the NFT item within its collection, as a decimal string. Present only for NFT items.
+                                symbol:
+                                  type: string
+                                  description: Ticker symbol of the token from its metadata. Present for Jettons.
+                                type:
+                                  type: string
+                                  description: Kind of token contract the metadata belongs to, for example `jetton_masters`, `nft_collections`, or `nft_items`.
+                                valid:
+                                  type: boolean
+                                  description: Whether the token metadata was retrieved and parsed successfully.
+                            description: List of token metadata entries (Jetton, NFT collection, or NFT item) associated with the address.
+                        description: Metadata entry. The key is the address of the token contract, in raw format `workchain:hex`.
+                    description: Token metadata for the addresses that appear in the response, keyed by raw address. Each entry indicates whether the address is indexed and holds its token information, such as Jetton, NFT collection, or NFT item data.
+                  traces:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        actions:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              raw_action:
+                                type: object
+                                description: Raw action data, included when the indexer cannot decode the action type.
+                              accounts:
+                                type: array
+                                items:
+                                  type: string
+                                description: Addresses of the accounts involved in the action, in raw format `workchain:hex`. Returned only when `include_accounts` is `true`.
+                              action_id:
+                                type: string
+                                description: Unique identifier of the action, base64 encoded.
+                              details:
+                                type: object
+                                description: Action details. The fields depend on the action `type`. The fields below are for a `ton_transfer` action, shown as a representative example. Refer to the [action types reference](https://docs.ton.org/api/v3/action-types) for the fields of each action type.
+                                properties:
+                                  source:
+                                    type: string
+                                    nullable: true
+                                    description: Address of the sender account in raw format `workchain:hex`.
+                                  destination:
+                                    type: string
+                                    nullable: true
+                                    description: Address of the recipient account in raw format `workchain:hex`.
+                                  value:
+                                    type: string
+                                    nullable: true
+                                    description: Amount of GRAM transferred, in nanograms, as a decimal string.
+                                  value_extra_currencies:
+                                    type: object
+                                    additionalProperties:
+                                      type: string
+                                    nullable: true
+                                    description: Extra currencies transferred, as a map from currency ID to amount (decimal string). Empty when no extra currencies are transferred.
+                                  comment:
+                                    type: string
+                                    nullable: true
+                                    description: Text comment attached to the transfer. `null` when the transfer has no comment.
+                                  encrypted:
+                                    type: boolean
+                                    nullable: true
+                                    description: Whether the attached comment is encrypted.
+                              end_lt:
+                                type: string
+                                example: "0"
+                                description: Logical time (lt) at which the action ends, as a decimal string.
+                              end_utime:
+                                type: integer
+                                description: Unix timestamp in seconds at which the action ends.
+                              finality:
+                                type: string
+                                enum:
+                                - pending
+                                - confirmed
+                                - finalized
+                                description: 'Finality state: `pending`, `confirmed`, or `finalized`.'
+                              start_lt:
+                                type: string
+                                example: "0"
+                                description: Logical time (lt) at which the action starts, as a decimal string.
+                              start_utime:
+                                type: integer
+                                description: Unix timestamp in seconds at which the action starts.
+                              success:
+                                type: boolean
+                                description: Whether the action completed successfully.
+                              trace_end_lt:
+                                type: string
+                                example: "0"
+                                description: Logical time (lt) at which the trace that contains the action ends, as a decimal string.
+                              trace_end_utime:
+                                type: integer
+                                description: Unix timestamp in seconds at which the trace that contains the action ends.
+                              trace_external_hash:
+                                type: string
+                                description: Hash of the external message that started the trace containing the action, base64 encoded.
+                              trace_external_hash_norm:
+                                type: string
+                                description: Normalized hash of the external message that started the trace containing the action, base64 encoded.
+                              trace_id:
+                                type: string
+                                description: Identifier of the trace that contains the action, base64 encoded.
+                              trace_mc_seqno_end:
+                                type: integer
+                                description: Seqno of the masterchain block in which the trace containing the action ends.
+                              transactions:
+                                type: array
+                                items:
+                                  type: string
+                                description: Hashes of the transactions that make up the action, base64 encoded.
+                              transactions_full:
+                                type: array
+                                items:
+                                  type: object
+                                description: Full transaction objects for the transactions that make up the action. Returned only when `include_transactions` is `true`. Each object has the same structure as a transaction returned by the [transactions](/chains/ton/api-v3/transactions) API.
+                              type:
+                                type: string
+                                description: Action type, for example `ton_transfer` or `jetton_transfer`. Determines the shape of `details`.
+                              parent_gasless_action:
+                                description: The `action_id` of the `gasless_request` action that directly produced this action.
+                                type: string
+                          description: Actions classified from the trace. Returned for requests that include actions, such as `include_actions=true`.
+                        end_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) at which the trace ended, as a decimal string. `null` if it is not yet available.
+                        end_utime:
+                          type: integer
+                          description: Unix timestamp in seconds at which the trace ended. `null` if it is not yet available.
+                        external_hash:
+                          type: string
+                          description: Hash of the incoming message of the root transaction, typically the external message that started the trace, in base64.
+                        is_incomplete:
+                          type: boolean
+                          description: '`true` if the trace is returned without its full contents, for example when it has too many transactions to return; otherwise `false`. See `warning` for the reason.'
+                        mc_seqno_end:
+                          type: string
+                          example: "0"
+                          description: Sequence number (seqno) of the masterchain block in which the trace ended, as a decimal string.
+                        mc_seqno_start:
+                          type: string
+                          example: "0"
+                          description: Sequence number (seqno) of the masterchain block in which the trace started, as a decimal string.
+                        start_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) at which the trace started, as a decimal string.
+                        start_utime:
+                          type: integer
+                          description: Unix timestamp in seconds at which the trace started.
+                        trace:
+                          type: object
+                          properties:
+                            children:
+                              type: array
+                              items:
+                                type: object
+                              description: 'Child nodes of this node: the transactions caused by the outgoing messages of this transaction.'
+                            in_msg:
+                              type: object
+                              description: Incoming message that triggered the transaction of this node. Omitted when the full message is not included. It has the same structure as the `in_msg` of a transaction returned by the [transactions](/chains/ton/api-v3/transactions) API.
+                            in_msg_hash:
+                              type: string
+                              description: Hash of the incoming message that triggered the transaction of this node, in base64.
+                            transaction:
+                              type: object
+                              description: Transaction of this node. Omitted when the full transaction is not included; look it up in the `transactions` map of the trace by `tx_hash`. It has the same structure as a transaction returned by the [transactions](/chains/ton/api-v3/transactions) API.
+                            tx_hash:
+                              type: string
+                              description: Hash of the transaction of this node, in base64.
+                          description: Root node of the trace tree. Each node references a transaction and the transactions caused by its outgoing messages.
+                        trace_id:
+                          type: string
+                          description: Identifier of the trace in base64. It equals the hash of the root transaction of the trace.
+                        trace_info:
+                          type: object
+                          properties:
+                            classification_state:
+                              type: string
+                              description: 'State of action classification for the trace: `unclassified`, `ok`, `failed`, or `broken`.'
+                            messages:
+                              type: integer
+                              description: Number of messages in the trace.
+                            pending_messages:
+                              type: integer
+                              description: Number of messages in the trace that have not been processed yet.
+                            trace_state:
+                              type: string
+                              description: 'State of the trace: `complete`, `pending`, or `broken`.'
+                            transactions:
+                              type: integer
+                              description: Number of transactions in the trace.
+                          description: 'Summary of the trace: its state, message and transaction counts, and action classification state.'
+                        transactions:
+                          type: object
+                          description: Transactions of the trace as a map from transaction hash (base64) to transaction object.
+                          properties:
+                            '{tx_hash}':
+                              type: object
+                              description: Transaction object. The key is the transaction hash in base64. It has the same structure as a transaction returned by the [transactions](/chains/ton/api-v3/transactions) API.
+                        transactions_order:
+                          type: array
+                          items:
+                            type: string
+                          description: Hashes of the transactions in the trace in base64, ordered by logical time (lt). Use them as keys of `transactions`.
+                        warning:
+                          type: string
+                          description: Warning message about the returned trace data, such as `trace is too large`. Omitted when there is no warning.
+                    description: Array of traces that match the request filters.
+              example:
+                traces: []
+                address_book: {}
+                metadata: {}
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

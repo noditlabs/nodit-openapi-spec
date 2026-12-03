@@ -1,0 +1,408 @@
+openapi: 3.1.0
+info:
+  title: TON - Get NFT sales and auctions
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/nft/sales:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-nftSales
+      summary: Get NFT sales and auctions
+      description: Query GetGems NFT sales and auctions by sale or auction contract address.
+      x-seo-description: Query GetGems NFT sales and auctions by sale or auction contract address. Call nftSales on TON through the Nodit API v3.
+      tags:
+      - nfts
+      parameters:
+      - name: address
+        in: query
+        description: 'Sale or auction contract address in any form. Maximum: 1000 addresses.'
+        required: true
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+        example:
+        - 0:000000F6FCDC61D96265CA6B31BD98505AC3823B77FA8346264A5EBD7D1AB446
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: Address book that maps each raw address appearing in the response to its user-friendly form, DNS domain, and detected contract interfaces.
+                  metadata:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          is_indexed:
+                            type: boolean
+                            description: Whether the metadata for this address has been indexed. When `false`, `token_info` may not be available yet.
+                          token_info:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                description:
+                                  type: string
+                                  description: Description of the token from its metadata.
+                                extra:
+                                  type: object
+                                  additionalProperties: true
+                                  description: Additional metadata fields that are not covered by the other properties, for example `decimals`, `uri`, and resized image URLs.
+                                image:
+                                  type: string
+                                  description: URL of the token image from its metadata.
+                                is_nsfw:
+                                  type: boolean
+                                  description: Whether the token is flagged as NSFW (not safe for work) content.
+                                is_scam:
+                                  type: boolean
+                                  description: Whether the token is flagged as a scam.
+                                name:
+                                  type: string
+                                  description: Name of the token from its metadata.
+                                nft_index:
+                                  type: string
+                                  description: Index of the NFT item within its collection, as a decimal string. Present only for NFT items.
+                                symbol:
+                                  type: string
+                                  description: Ticker symbol of the token from its metadata. Present for Jettons.
+                                type:
+                                  type: string
+                                  description: Kind of token contract the metadata belongs to, for example `jetton_masters`, `nft_collections`, or `nft_items`.
+                                valid:
+                                  type: boolean
+                                  description: Whether the token metadata was retrieved and parsed successfully.
+                            description: List of token metadata entries (Jetton, NFT collection, or NFT item) associated with the address.
+                        description: Metadata entry. The key is the address of the token contract, in raw format `workchain:hex`.
+                    description: Metadata map keyed by raw address. Each entry holds the indexing status (`is_indexed`) and token information (`token_info`) for a Jetton or NFT address appearing in the response.
+                  nft_sales:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        address:
+                          type: string
+                          description: Address of the sale or auction contract in raw format `workchain:hex`. For the `telemint` type, this is the address of the NFT item itself.
+                        code_hash:
+                          type: string
+                          description: Hash of the sale or auction contract code cell, base64 encoded.
+                        created_at:
+                          type: integer
+                          description: Unix timestamp in seconds when the sale or auction was created.
+                        data_hash:
+                          type: string
+                          description: Hash of the sale or auction contract data cell, base64 encoded.
+                        details:
+                          description: Fields depend on the sale type.
+                          anyOf:
+                          - type: object
+                            description: Details for `getgems_sale` sales or auctions.
+                            properties:
+                              is_complete:
+                                type: boolean
+                                nullable: true
+                                description: Whether the sale is complete, that is, the NFT item has been sold or the sale has been cancelled.
+                              full_price:
+                                type: string
+                                nullable: true
+                                description: Full price of the NFT item in nanograms, as a decimal string.
+                              marketplace_fee_address:
+                                type: string
+                                nullable: true
+                                description: Address that receives the marketplace fee, in raw format `workchain:hex`.
+                              marketplace_fee:
+                                type: string
+                                nullable: true
+                                description: Marketplace fee value reported by the sale contract, as a decimal string. For sale contracts that report the fee as an amount, the value is in nanograms.
+                              royalty_address:
+                                type: string
+                                nullable: true
+                                description: Address that receives the royalty, in raw format `workchain:hex`.
+                              royalty_amount:
+                                type: string
+                                nullable: true
+                                description: Royalty value reported by the sale contract, as a decimal string. For sale contracts that report the royalty as an amount, the value is in nanograms.
+                          - type: object
+                            description: Details for `getgems_auction` sales or auctions.
+                            properties:
+                              end_flag:
+                                type: boolean
+                                nullable: true
+                                description: '`true` if the auction has ended; otherwise `false`.'
+                              end_time:
+                                type: integer
+                                format: int64
+                                nullable: true
+                                description: Unix timestamp in seconds at which the auction ends.
+                              last_bid:
+                                type: string
+                                nullable: true
+                                description: Amount of the most recent bid in nanograms, as a decimal string.
+                              last_member:
+                                type: string
+                                nullable: true
+                                description: Address of the most recent bidder in raw format `workchain:hex`.
+                              min_step:
+                                type: integer
+                                format: int64
+                                nullable: true
+                                description: Minimum bid step of the auction, as stored in the auction contract. A new bid must exceed the previous bid by at least this step.
+                              mp_fee_address:
+                                type: string
+                                nullable: true
+                                description: Address that receives the marketplace fee, in raw format `workchain:hex`.
+                              mp_fee_factor:
+                                type: integer
+                                format: int64
+                                nullable: true
+                                description: Numerator of the marketplace fee rate. The marketplace fee is the sale amount multiplied by `mp_fee_factor` and divided by `mp_fee_base`.
+                              mp_fee_base:
+                                type: integer
+                                format: int64
+                                nullable: true
+                                description: Denominator of the marketplace fee rate. Used together with `mp_fee_factor`.
+                              royalty_fee_address:
+                                type: string
+                                nullable: true
+                                description: Address that receives the royalty fee, in raw format `workchain:hex`.
+                              royalty_fee_factor:
+                                type: integer
+                                format: int64
+                                nullable: true
+                                description: Numerator of the royalty fee rate. The royalty fee is the sale amount multiplied by `royalty_fee_factor` and divided by `royalty_fee_base`.
+                              royalty_fee_base:
+                                type: integer
+                                format: int64
+                                nullable: true
+                                description: Denominator of the royalty fee rate. Used together with `royalty_fee_factor`.
+                              max_bid:
+                                type: string
+                                nullable: true
+                                description: Maximum bid in nanograms, as a decimal string. A bid that reaches this amount ends the auction immediately.
+                              min_bid:
+                                type: string
+                                nullable: true
+                                description: Minimum bid accepted by the auction in nanograms, as a decimal string.
+                              last_bid_at:
+                                type: integer
+                                format: int64
+                                nullable: true
+                                description: Unix timestamp in seconds of the most recent bid.
+                              is_canceled:
+                                type: boolean
+                                nullable: true
+                                description: '`true` if the auction was canceled; otherwise `false`.'
+                          - type: object
+                            description: Details for `telemint` sales or auctions.
+                            properties:
+                              token_name:
+                                type: string
+                                nullable: true
+                                description: Name of the Telegram collectible token being auctioned, such as a username.
+                              bidder_address:
+                                type: string
+                                nullable: true
+                                description: Address of the current highest bidder in raw format `workchain:hex`.
+                              bid:
+                                type: string
+                                nullable: true
+                                description: Amount of the current highest bid in nanograms, as a decimal string.
+                              bid_ts:
+                                type: string
+                                nullable: true
+                                description: Unix timestamp in seconds of the current highest bid, as a decimal string.
+                              min_bid:
+                                type: string
+                                nullable: true
+                                description: Minimum amount accepted for the next bid in nanograms, as a decimal string.
+                              end_time:
+                                type: integer
+                                format: int32
+                                nullable: true
+                                description: Unix timestamp in seconds at which the auction ends.
+                              beneficiary_address:
+                                type: string
+                                nullable: true
+                                description: Address that receives the auction proceeds, in raw format `workchain:hex`.
+                              initial_min_bid:
+                                type: string
+                                nullable: true
+                                description: Minimum amount of the first bid in nanograms, as a decimal string.
+                              max_bid:
+                                type: string
+                                nullable: true
+                                description: Maximum bid in nanograms, as a decimal string. A bid that reaches this amount ends the auction immediately.
+                              min_bid_step:
+                                type: string
+                                nullable: true
+                                description: Minimum bid step in percent, as a decimal string. Each new bid must exceed the current bid by at least this percentage.
+                              min_extend_time:
+                                type: string
+                                nullable: true
+                                description: Minimum time in seconds that must remain after a bid, as a decimal string. A bid placed closer to the end extends the auction so that this much time remains.
+                              duration:
+                                type: string
+                                nullable: true
+                                description: Duration of the auction in seconds, as a decimal string.
+                              royalty_numerator:
+                                type: integer
+                                format: int32
+                                nullable: true
+                                description: Numerator of the royalty rate. The royalty is the sale amount multiplied by `royalty_numerator` and divided by `royalty_denominator`.
+                              royalty_denominator:
+                                type: integer
+                                format: int32
+                                nullable: true
+                                description: Denominator of the royalty rate. Used together with `royalty_numerator`.
+                              royalty_destination:
+                                type: string
+                                nullable: true
+                                description: Address that receives the royalty, in raw format `workchain:hex`.
+                          - description: Other or unrecognized details.
+                        last_transaction_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) of the last transaction of the sale or auction contract, as a decimal string.
+                        marketplace_address:
+                          type: string
+                          description: Address of the marketplace contract that the sale or auction belongs to, in raw format `workchain:hex`.
+                        nft_address:
+                          type: string
+                          description: Address of the NFT item being sold, in raw format `workchain:hex`.
+                        nft_item:
+                          type: object
+                          properties:
+                            address:
+                              type: string
+                              description: Address of the NFT item contract in raw format `workchain:hex`.
+                            auction_contract_address:
+                              type: string
+                              description: Address of the GetGems auction contract that currently holds the NFT item, in raw format `workchain:hex`. Present only when the item is listed in an auction.
+                            code_hash:
+                              type: string
+                              description: Hash of the NFT item contract code cell, base64 encoded.
+                            collection:
+                              type: object
+                              properties:
+                                address:
+                                  type: string
+                                  description: Address of the NFT collection contract in raw format `workchain:hex`.
+                                code_hash:
+                                  type: string
+                                  description: Hash of the NFT collection contract code cell, base64 encoded.
+                                collection_content:
+                                  type: object
+                                  additionalProperties: true
+                                  description: Content data stored in the collection contract, such as the metadata `uri` or on-chain metadata attributes.
+                                data_hash:
+                                  type: string
+                                  description: Hash of the NFT collection contract data cell, base64 encoded.
+                                last_transaction_lt:
+                                  type: string
+                                  example: "0"
+                                  description: Logical time (lt) of the last transaction of the NFT collection contract, as a decimal string.
+                                next_item_index:
+                                  type: string
+                                  description: Index that the collection assigns to the next minted NFT item, as a decimal string. It also equals the number of minted items when items are minted sequentially, and is `-1` for collections with non-sequential indexes.
+                                owner_address:
+                                  type: string
+                                  description: Address of the collection owner in raw format `workchain:hex`. `null` when the collection has no owner.
+                              description: NFT collection that the item belongs to. `null` when the item has no indexed collection.
+                            collection_address:
+                              type: string
+                              description: Address of the NFT collection that the item belongs to, in raw format `workchain:hex`. `null` for a standalone NFT item.
+                            content:
+                              type: object
+                              additionalProperties: true
+                              description: Content data stored in the NFT item contract, such as the metadata `uri` or on-chain metadata attributes.
+                            data_hash:
+                              type: string
+                              description: Hash of the NFT item contract data cell, base64 encoded.
+                            index:
+                              type: string
+                              description: Index of the NFT item within its collection, as a decimal string.
+                            init:
+                              type: boolean
+                              description: Whether the NFT item is initialized.
+                            last_transaction_lt:
+                              type: string
+                              example: "0"
+                              description: Logical time (lt) of the last transaction of the NFT item contract, as a decimal string.
+                            on_sale:
+                              type: boolean
+                              description: Whether the NFT item is currently listed in a GetGems sale or auction, that is, the item is owned by a sale or auction contract.
+                            owner_address:
+                              type: string
+                              description: Address of the current owner of the NFT item, in raw format `workchain:hex`. When the item is on sale, this is the address of the sale or auction contract, and `real_owner` holds the seller.
+                            real_owner:
+                              type: string
+                              description: Address of the account that put the NFT item on sale or auction, in raw format `workchain:hex`. Present only when `on_sale` is `true`.
+                            sale_contract_address:
+                              type: string
+                              description: Address of the GetGems sale contract that currently holds the NFT item, in raw format `workchain:hex`. Present only when the item is listed in a fixed-price sale.
+                          description: NFT item being sold, including its collection. Present only when the item is found in the index.
+                        nft_owner_address:
+                          type: string
+                          description: Address of the seller, the account that owned the NFT item before it was listed, in raw format `workchain:hex`.
+                        type:
+                          type: string
+                          description: 'Type of the sale, which determines the fields of `details`: `getgems_sale`, `getgems_auction`, or `telemint`.'
+                    description: List of NFT sales and auctions found for the requested contract addresses.
+              example:
+                nft_sales: []
+                address_book: {}
+                metadata: {}
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

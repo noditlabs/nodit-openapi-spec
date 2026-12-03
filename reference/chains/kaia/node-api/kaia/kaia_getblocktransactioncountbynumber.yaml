@@ -173,6 +173,7 @@ paths:
                   example: kaia_getBlockTransactionCountByNumber
                 params:
                   type: array
+                  x-positional: true
                   items:
                     oneOf:
                     - title: Block Number or Tag
@@ -188,10 +189,6 @@ paths:
                           * `latest`: The most recent block on the chain (may be subject to reorgs).
                           * `pending`: The next block to be mined, including pending transactions in the mempool.
                       example: latest
-                    - title: Include Transactions
-                      type: boolean
-                      example: false
-                      description: Whether to include transactions. Set to true to return results with transactions.
                   example:
                   - "0x1076B5A"
                   description: |-

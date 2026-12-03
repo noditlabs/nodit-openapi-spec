@@ -1,0 +1,271 @@
+openapi: 3.1.0
+info:
+  title: TON - Resolve TON DNS name
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/dnsResolve:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-dnsResolve
+      summary: Resolve TON DNS name
+      description: Recursively resolve a TON DNS domain into all records. Supports .ton, .t.me, and delegated subdomains. When resolver_address is omitted, discover the root from on-chain config parameter 4. Root discovery and all resolver calls use the same masterchain block, selected by seqno or the current state.
+      x-seo-description: Recursively resolve a TON DNS domain into all records. Call dnsResolve on TON through the Nodit API v2.
+      tags:
+      - accounts
+      parameters:
+      - name: domain
+        in: query
+        description: Domain to resolve; relative to resolver_address when supplied. Case-insensitive; a trailing dot is accepted.
+        required: true
+        schema:
+          type: string
+        example: foundation.ton
+      - name: resolver_address
+        in: query
+        description: Starting resolver address. Defaults to on-chain config parameter 4 at the selected block.
+        required: false
+        schema:
+          type: string
+          x-usrv-cpp-type: ton_http::types::ton_addr
+          description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+      - name: seqno
+        in: query
+        description: Query state at a specific block height. If omitted, returns the current state. Use this to look up historical data at a specific point in time.
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - '@type'
+                    - entries
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - dns.resolved
+                        default: dns.resolved
+                        description: TonLib type identifier for DNS resolution results. Always `dns.resolved`.
+                      entries:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required:
+                          - '@type'
+                          - name
+                          - category
+                          - entry
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - dns.entry
+                              default: dns.entry
+                              description: TonLib type identifier for DNS record entries. Always `dns.entry`.
+                            name:
+                              type: string
+                              description: Domain name that the record belongs to, such as `foundation.ton`.
+                            category:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: A 256-bit hash value. Accepts either hex format (64 characters) or base64 format (44 characters). Used for block hashes, transaction hashes, and cryptographic proofs.
+                            entry:
+                              oneOf:
+                              - type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - bytes
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - dns.entryDataUnknown
+                                    default: dns.entryDataUnknown
+                                    description: TonLib type identifier for DNS record data of an unrecognized format. Always `dns.entryDataUnknown`.
+                                  bytes:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::bytes
+                                    description: Binary data encoded as base64. Used for serialized cells (BoC format), message bodies, and smart contract code/data.
+                              - type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - text
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - dns.entryDataText
+                                    default: dns.entryDataText
+                                    description: TonLib type identifier for text DNS record data. Always `dns.entryDataText`.
+                                  text:
+                                    type: string
+                                    description: Text value stored in the DNS record.
+                              - type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - resolver
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - dns.entryDataNextResolver
+                                    default: dns.entryDataNextResolver
+                                    description: TonLib type identifier for next resolver DNS record data. Always `dns.entryDataNextResolver`.
+                                  resolver:
+                                    type: object
+                                    additionalProperties: false
+                                    properties:
+                                      '@type':
+                                        type: string
+                                        enum:
+                                        - accountAddress
+                                        default: accountAddress
+                                        description: TonLib type identifier for account address objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                      account_address:
+                                        type: string
+                                        x-usrv-cpp-type: ton_http::types::ton_addr
+                                        description: The account address in raw format (`workchain:hex`), e.g. `0:abc123...`. Use the [pack address](https://docs.ton.org/api/v2/utils/pack-address) endpoint to convert to user-friendly base64 format.
+                                    required:
+                                    - '@type'
+                                    - account_address
+                                    description: Address of the next resolver smart contract, which resolves the subdomains of this domain.
+                              - type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - smc_address
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - dns.entryDataSmcAddress
+                                    default: dns.entryDataSmcAddress
+                                    description: TonLib type identifier for smart contract address DNS record data. Always `dns.entryDataSmcAddress`.
+                                  smc_address:
+                                    type: object
+                                    additionalProperties: false
+                                    properties:
+                                      '@type':
+                                        type: string
+                                        enum:
+                                        - accountAddress
+                                        default: accountAddress
+                                        description: TonLib type identifier for account address objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                      account_address:
+                                        type: string
+                                        x-usrv-cpp-type: ton_http::types::ton_addr
+                                        description: The account address in raw format (`workchain:hex`), e.g. `0:abc123...`. Use the [pack address](https://docs.ton.org/api/v2/utils/pack-address) endpoint to convert to user-friendly base64 format.
+                                    required:
+                                    - '@type'
+                                    - account_address
+                                    description: Smart contract address that the domain points to, such as a wallet address.
+                              - type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - adnl_address
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - dns.entryDataAdnlAddress
+                                    default: dns.entryDataAdnlAddress
+                                    description: TonLib type identifier for ADNL address DNS record data. Always `dns.entryDataAdnlAddress`.
+                                  adnl_address:
+                                    type: object
+                                    additionalProperties: false
+                                    required:
+                                    - '@type'
+                                    - adnl_address
+                                    properties:
+                                      '@type':
+                                        type: string
+                                        enum:
+                                        - adnlAddress
+                                        default: adnlAddress
+                                        description: TonLib type identifier for ADNL address objects. Always `adnlAddress`.
+                                      adnl_address:
+                                        type: string
+                                        description: ADNL address in its user-friendly text form.
+                                    description: ADNL address that the domain points to, such as the address of a TON Site.
+                              - type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - bag_id
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - dns.entryDataStorageAddress
+                                    default: dns.entryDataStorageAddress
+                                    description: TonLib type identifier for TON Storage address DNS record data. Always `dns.entryDataStorageAddress`.
+                                  bag_id:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                    description: A 256-bit hash in hexadecimal format. Exactly 64 characters (0-9, a-f).
+                              description: 'Data of the DNS record. Its `@type` identifies the record kind: text, next resolver, smart contract address, ADNL address, storage address, or unknown.'
+                        description: Array of DNS records resolved for the domain. Empty if the domain has no records.
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': dns.resolved
+                  entries:
+                  - '@type': dns.entry
+                    name: foundation.ton
+                    category: SaJfn+76/+ytD80wxQ3JMxz/i1Xs5T3vYoXAnhfm9dc=
+                    entry:
+                      '@type': dns.entryDataStorageAddress
+                      bag_id: 7fea7af2325f0a5b6908939c9d72f92db4c0ca52cca8ce2c48bb2708bf188541
+                  - '@type': dns.entry
+                    name: foundation.ton
+                    category: 6NRAUIc9uoZap8Fwq0zOZNkIOaNNz9bPcdFOAgVEOxs=
+                    entry:
+                      '@type': dns.entryDataSmcAddress
+                      smc_address:
+                        '@type': accountAddress
+                        account_address: EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N
+                '@extra': '1795684378:13:57.387'

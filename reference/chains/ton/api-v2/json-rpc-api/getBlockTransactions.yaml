@@ -1,0 +1,237 @@
+openapi: 3.1.0
+info:
+  title: TON - Get block transactions
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getBlockTransactions:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-getBlockTransactions
+      summary: Get block transactions
+      description: Returns a summary of transactions in a specific block. Each item contains the account address and transaction ID, but not full transaction details. Use `count` to limit results and `after_lt`/`after_hash` for pagination. Call getTransactions with each transaction ID to get full details.
+      x-seo-description: Returns a summary of transactions in a specific block. Call getBlockTransactions on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - workchain
+              - shard
+              - seqno
+              properties:
+                workchain:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: 'Workchain ID: `-1` for masterchain, `0` for basechain. Most user transactions are on workchain `0`.'
+                shard:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int64
+                    x-usrv-cpp-type: std::int64_t
+                  x-usrv-cpp-type: std::int64_t
+                  description: Shard identifier. A signed 64-bit integer. Masterchain uses -9223372036854775808.
+                seqno:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Block sequence number within the specified workchain and shard. Use together with `workchain` and `shard` to uniquely identify a block. If omitted, the latest block is used.
+                root_hash:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_hash
+                  description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                file_hash:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_hash
+                  description: Hash of the serialized block data. Together with `root_hash`, uniquely identifies a block.
+                after_lt:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int64
+                    x-usrv-cpp-type: std::int64_t
+                  x-usrv-cpp-type: std::int64_t
+                  description: Return items after this logical time (for pagination).
+                after_hash:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_addr_without_workchain
+                  description: Return items after this hash (for pagination within same `lt`).
+                count:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int64
+                  x-usrv-cpp-type: std::int64_t
+                  description: Maximum number of items to return.
+              description: Request to fetch transactions from a specific block with optional pagination.
+            example:
+              workchain: -1
+              shard: "-9223372036854775808"
+              seqno: 107892772
+              count: 2
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    description: Response data. Present only when `ok` is `true`.
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - blocks.transactions
+                        default: blocks.transactions
+                        description: TonLib type identifier for block transaction listings. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      id:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ton.blockIdExt
+                            default: ton.blockIdExt
+                            description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          workchain:
+                            type: integer
+                            description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                          shard:
+                            type: string
+                            x-usrv-cpp-type: std::int64_t
+                            description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                          seqno:
+                            type: integer
+                            description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                          root_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                          file_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                        required:
+                        - '@type'
+                        - workchain
+                        - shard
+                        - seqno
+                        - root_hash
+                        - file_hash
+                        description: Full block identifier for the queried block.
+                      req_count:
+                        type: integer
+                        description: The maximum number of transactions requested, as specified by the `count` request parameter. If `incomplete` is `true`, more transactions exist beyond this limit.
+                      incomplete:
+                        type: boolean
+                        description: Returns `true` if there are more transactions in this block; otherwise `false`. Use the last transaction as cursor for pagination.
+                      transactions:
+                        type: array
+                        description: Array of compact transaction references. Each entry contains the account address (string), logical time (string), and transaction hash (base64 or hex).
+                        items:
+                          type: object
+                          additionalProperties: false
+                          description: Compact transaction reference containing the account address, logical time, and hash. Used in block transaction listings for efficient enumeration.
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - blocks.shortTxId
+                              default: blocks.shortTxId
+                              description: TonLib type identifier for compact transaction references. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            mode:
+                              type: integer
+                              description: Bitmask indicating which optional fields are present.
+                            account:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_addr
+                              description: Account address that executed this transaction.
+                            lt:
+                              type: string
+                              description: Logical time of the transaction. Use together with its hash for pagination and lookups.
+                              x-usrv-cpp-type: std::int64_t
+                            hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: SHA-256 hash of this transaction, encoded in base64.
+                          required:
+                          - '@type'
+                          - mode
+                          - account
+                          - lt
+                          - hash
+                    required:
+                    - '@type'
+                    - id
+                    - req_count
+                    - incomplete
+                    - transactions
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': blocks.transactions
+                  id:
+                    '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "-9223372036854775808"
+                    seqno: 107892772
+                    root_hash: CZ71j2Ea/GLWj3Nc4qYFjHwU5WKnoR6a8OucP1StF/s=
+                    file_hash: EgSbEso6FAMwFTf3B3yI1KeEu6cu2JNiwr/yWJWlKgc=
+                  req_count: 2
+                  incomplete: true
+                  transactions:
+                  - '@type': blocks.shortTxId
+                    mode: 135
+                    account: -1:3333333333333333333333333333333333333333333333333333333333333333
+                    lt: "119175322000001"
+                    hash: 4VCI6LPViDdacDfgJ0UXS+5RktVTdxQZ1za7ceh4wcI=
+                  - '@type': blocks.shortTxId
+                    mode: 135
+                    account: -1:3333333333333333333333333333333333333333333333333333333333333333
+                    lt: "119175322000002"
+                    hash: k0vubB8Y6hMQTRy+BGrbt0xTe8szOfydO4mdU95nyIk=
+                '@extra': '1795684390:6:12.62'

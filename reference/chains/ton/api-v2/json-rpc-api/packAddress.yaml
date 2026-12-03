@@ -1,0 +1,75 @@
+openapi: 3.1.0
+info:
+  title: TON - Pack address
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/packAddress:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-packAddress
+      summary: Pack address
+      description: Converts a raw address to user-friendly base64 format. Raw addresses use the format `workchain:hex` (e.g., `0:abc...`). The packed format is shorter and includes a checksum for error detection.
+      x-seo-description: Converts a raw address to user-friendly base64 format. Call packAddress on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - address
+              properties:
+                address:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_addr
+                  description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+              description: Request containing a single address parameter.
+            example:
+              address: 0:B941E620DF58205A590B0D6EBE919C66B9BCEA7FCFD34F75633D221B7FA430A8
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: string
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+                '@extra': 1795684342:_:0.017

@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: TON - Get balance changes
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/balanceChanges:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-balanceChanges
+      summary: Get balance changes
+      description: |
+        Calculate balance changes for a trace or action. Supply `trace_id` or `action_id`. If only `action_id` is supplied, the API finds its trace.
+
+        > 🚧 Pass IDs as URL-encoded standard base64
+        >
+        > Passing a hex value to `trace_id` or `action_id` returns an error.
+        > Convert the hex value to standard base64, then URL-encode it before calling the API.
+        > URL encoding turns the standard base64 characters `+`, `/`, and `=` into `%2B`, `%2F`, and `%3D`.
+        >
+        > | Format | Value |
+        > | --- | --- |
+        > | hex (returns an error) | `46cb6a20e5cf9ee9fcaa5ab6da4db4818cf70b4ad61491bce38a2088784ce237` |
+        > | Standard base64 | `RstqIOXPnun8qlq22k20gYz3C0rWFJG844ogiHhM4jc=` |
+        > | URL-encoded (value to pass) | `RstqIOXPnun8qlq22k20gYz3C0rWFJG844ogiHhM4jc%3D` |
+        >
+        > ```javascript
+        > const hex = "46cb6a20e5cf9ee9fcaa5ab6da4db4818cf70b4ad61491bce38a2088784ce237";
+        > const traceId = encodeURIComponent(Buffer.from(hex, "hex").toString("base64"));
+        > // RstqIOXPnun8qlq22k20gYz3C0rWFJG844ogiHhM4jc%3D
+        > ```
+        >
+        > ```python
+        > import base64, urllib.parse
+        > hex_id = "46cb6a20e5cf9ee9fcaa5ab6da4db4818cf70b4ad61491bce38a2088784ce237"
+        > trace_id = urllib.parse.quote(base64.b64encode(bytes.fromhex(hex_id)).decode(), safe="")
+        > # RstqIOXPnun8qlq22k20gYz3C0rWFJG844ogiHhM4jc%3D
+        > ```
+        >
+        > The parameter inputs and code examples on this page apply URL encoding automatically. Enter the standard base64 value as is in the inputs.
+      x-seo-description: Calculate balance changes for a trace or action. Call balanceChanges on TON through the Nodit API v3.
+      tags:
+      - actions-and-traces
+      parameters:
+      - name: trace_id
+        in: query
+        description: Trace ID in standard base64. Convert a hex value to standard base64 before passing it. If supplied with `action_id`, the action is looked up within this trace.
+        schema:
+          type: string
+        example: RstqIOXPnun8qlq22k20gYz3C0rWFJG844ogiHhM4jc=
+      - name: action_id
+        in: query
+        description: Action ID in standard base64. Convert a hex value to standard base64 before passing it. If supplied, return changes for this action instead of the entire trace.
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  changes:
+                    type: object
+                    nullable: true
+                    description: Net Gram balance changes in nanograms by account address, including fees.
+                    additionalProperties:
+                      type: integer
+                      format: int64
+                  fees:
+                    type: object
+                    nullable: true
+                    description: Fees in nanograms by account address. These amounts are already deducted from `changes`.
+                    additionalProperties:
+                      type: integer
+                      format: int64
+                  jettons:
+                    type: object
+                    nullable: true
+                    description: 'Signed Jetton balance changes, keyed by owner address and then Jetton master address. Amounts are decimal strings in smallest units, e.g., with `decimals: 6`, a -1250000 string represents a decrease of 1.25 jettons.'
+                    additionalProperties:
+                      type: object
+                      additionalProperties:
+                        type: string
+              example:
+                changes:
+                  0:B941E620DF58205A590B0D6EBE919C66B9BCEA7FCFD34F75633D221B7FA430A8: -300391071
+                  0:F76189D4D2CC27DA728F99C16608E0BB489A22D4FE7F03D7CF631B213277541D: 299635464
+                fees:
+                  0:B941E620DF58205A590B0D6EBE919C66B9BCEA7FCFD34F75633D221B7FA430A8: 391071
+                  0:F76189D4D2CC27DA728F99C16608E0BB489A22D4FE7F03D7CF631B213277541D: 364536
+                jettons: {}
+        "400":
+          description: Neither identifier was supplied.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message that describes why the request failed.
+        "404":
+          description: The action ID could not be resolved to a trace.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message that describes why the request failed.
+        "422":
+          description: The request could not be parsed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message that describes why the request failed.
+        "500":
+          description: The trace could not be processed or a server error occurred.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message that describes why the request failed.

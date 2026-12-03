@@ -234,6 +234,7 @@ paths:
                   example: trace_replayBlockTransactions
                 params:
                   type: array
+                  x-positional: true
                   items:
                     oneOf:
                     - title: Block Number or Tag
@@ -273,6 +274,7 @@ paths:
                     Enter the following parameters as an array with the appropriate types.
 
                     1. `block number or block tag`: Enter the block number in hexadecimal string format. You can also enter block tags such as "earliest", "latest", or "pending".
+                    2. `trace type`: Select one or more trace types to use and enter as an array. You can use "vmTrace", "trace", or "stateDiff" values. See the API documentation for details on each option.
               example:
                 id: 1
                 jsonrpc: "2.0"

@@ -1,0 +1,586 @@
+openapi: 3.1.0
+info:
+  title: TON - Get actions
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/actions:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-actions
+      summary: Get actions
+      description: |-
+        Query actions that match the specified filters.
+
+        > 🚧 Query range limits
+        > `limit` can be at most 100, `offset` must be 0 or greater, and `offset + limit` must not exceed 10,000. Requests outside this range return `422` instead of truncated results.
+      x-seo-description: Query actions that match the specified filters. Call actions on TON through the Nodit API v3.
+      tags:
+      - actions-and-traces
+      parameters:
+      - name: account
+        in: query
+        description: Account address in hex, base64, or base64url form.
+        schema:
+          type: string
+      - name: tx_hash
+        in: query
+        description: Find actions by transaction hash.
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: msg_hash
+        in: query
+        description: Find actions by message hash.
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: action_id
+        in: query
+        description: Find actions by `action_id`.
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: trace_id
+        in: query
+        description: Find actions by `trace_id`.
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: mc_seqno
+        in: query
+        description: Query actions for traces completed in the masterchain block with the specified sequence number.
+        schema:
+          type: integer
+          format: int32
+      - name: start_utime
+        in: query
+        description: Query actions for traces with `trace_end_utime >= start_utime`.
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: end_utime
+        in: query
+        description: Query actions for traces with `trace_end_utime <= end_utime`.
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: start_lt
+        in: query
+        description: Query actions for traces with `trace_end_lt >= start_lt`.
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - name: end_lt
+        in: query
+        description: Query actions for traces with `trace_end_lt <= end_lt`.
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - name: action_type
+        in: query
+        description: Filter by the stored action type. See [action classification](https://docs.ton.org/api/v3/action-types).
+        explode: true
+        schema:
+          type: array
+          items:
+            anyOf:
+            - type: string
+              enum:
+              - call_contract
+              - contract_deploy
+              - gasless_request
+              - ton_transfer
+              - auction_bid
+              - change_dns
+              - dex_deposit_liquidity
+              - dex_withdraw_liquidity
+              - delete_dns
+              - renew_dns
+              - election_deposit
+              - election_recover
+              - jetton_burn
+              - jetton_swap
+              - jetton_transfer
+              - jetton_mint
+              - nft_mint
+              - tick_tock
+              - stake_deposit
+              - stake_withdrawal
+              - stake_withdrawal_request
+              - subscribe
+              - unsubscribe
+              - auction_outbid
+              - cocoon_client_change_secret_hash
+              - cocoon_client_increase_stake
+              - cocoon_client_register
+              - cocoon_client_request_refund
+              - cocoon_client_top_up
+              - cocoon_client_withdraw
+              - cocoon_grant_refund
+              - cocoon_proxy_charge
+              - cocoon_proxy_payout
+              - cocoon_register_proxy
+              - cocoon_unregister_proxy
+              - cocoon_worker_payout
+              - coffee_create_pool
+              - coffee_create_pool_creator
+              - coffee_create_vault
+              - coffee_mev_protect_hold_funds
+              - coffee_mev_protect_failed_swap
+              - coffee_staking_claim_rewards
+              - coffee_staking_deposit
+              - coffee_staking_withdraw
+              - dns_purchase
+              - dns_release
+              - evaa_liquidate
+              - evaa_supply
+              - evaa_withdraw
+              - jvault_claim
+              - jvault_stake
+              - jvault_unstake
+              - jvault_unstake_request
+              - layerzero_commit_packet
+              - layerzero_dvn_verify
+              - layerzero_receive
+              - layerzero_send
+              - layerzero_send_tokens
+              - multisig_approve
+              - multisig_create_order
+              - multisig_execute
+              - nft_cancel_auction
+              - nft_cancel_sale
+              - nft_discovery
+              - nft_finish_auction
+              - nft_purchase
+              - nft_put_on_auction
+              - nft_put_on_sale
+              - nft_transfer
+              - nft_update_sale
+              - teleitem_cancel_auction
+              - teleitem_start_auction
+              - tgbtc_burn
+              - tgbtc_burn_fallback
+              - tgbtc_dkg_log_fallback
+              - tgbtc_mint
+              - tgbtc_mint_fallback
+              - tgbtc_new_key
+              - tgbtc_new_key_fallback
+              - tonco_deploy_pool
+              - vesting_add_whitelist
+              - vesting_send_message
+              - unknown
+            - type: string
+        example: ton_transfer
+      - name: exclude_action_type
+        in: query
+        description: Exclude specified action types. See [action classification](https://docs.ton.org/api/v3/action-types).
+        explode: true
+        schema:
+          type: array
+          items:
+            anyOf:
+            - type: string
+              enum:
+              - call_contract
+              - contract_deploy
+              - gasless_request
+              - ton_transfer
+              - auction_bid
+              - change_dns
+              - dex_deposit_liquidity
+              - dex_withdraw_liquidity
+              - delete_dns
+              - renew_dns
+              - election_deposit
+              - election_recover
+              - jetton_burn
+              - jetton_swap
+              - jetton_transfer
+              - jetton_mint
+              - nft_mint
+              - tick_tock
+              - stake_deposit
+              - stake_withdrawal
+              - stake_withdrawal_request
+              - subscribe
+              - unsubscribe
+              - auction_outbid
+              - cocoon_client_change_secret_hash
+              - cocoon_client_increase_stake
+              - cocoon_client_register
+              - cocoon_client_request_refund
+              - cocoon_client_top_up
+              - cocoon_client_withdraw
+              - cocoon_grant_refund
+              - cocoon_proxy_charge
+              - cocoon_proxy_payout
+              - cocoon_register_proxy
+              - cocoon_unregister_proxy
+              - cocoon_worker_payout
+              - coffee_create_pool
+              - coffee_create_pool_creator
+              - coffee_create_vault
+              - coffee_mev_protect_hold_funds
+              - coffee_mev_protect_failed_swap
+              - coffee_staking_claim_rewards
+              - coffee_staking_deposit
+              - coffee_staking_withdraw
+              - dns_purchase
+              - dns_release
+              - evaa_liquidate
+              - evaa_supply
+              - evaa_withdraw
+              - jvault_claim
+              - jvault_stake
+              - jvault_unstake
+              - jvault_unstake_request
+              - layerzero_commit_packet
+              - layerzero_dvn_verify
+              - layerzero_receive
+              - layerzero_send
+              - layerzero_send_tokens
+              - multisig_approve
+              - multisig_create_order
+              - multisig_execute
+              - nft_cancel_auction
+              - nft_cancel_sale
+              - nft_discovery
+              - nft_finish_auction
+              - nft_purchase
+              - nft_put_on_auction
+              - nft_put_on_sale
+              - nft_transfer
+              - nft_update_sale
+              - teleitem_cancel_auction
+              - teleitem_start_auction
+              - tgbtc_burn
+              - tgbtc_burn_fallback
+              - tgbtc_dkg_log_fallback
+              - tgbtc_mint
+              - tgbtc_mint_fallback
+              - tgbtc_new_key
+              - tgbtc_new_key_fallback
+              - tonco_deploy_pool
+              - vesting_add_whitelist
+              - vesting_send_message
+              - unknown
+            - type: string
+      - name: supported_action_types
+        in: query
+        description: Supported action types or version shortcuts. See [classification presets](https://docs.ton.org/api/v3/action-types#classification-presets).
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: include_accounts
+        in: query
+        description: Include the `accounts` array for each action in the response.
+        schema:
+          type: boolean
+          default: false
+      - name: include_transactions
+        in: query
+        description: Include the `transactions_full` array with detailed transaction data for each action in the response.
+        schema:
+          type: boolean
+          default: false
+      - name: limit
+        in: query
+        description: Limit the number of rows to return. Use with `offset` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 10
+          minimum: 1
+          maximum: 1000
+        example: 1
+      - name: offset
+        in: query
+        description: Skip the first N rows. Use with `limit` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: sort
+        in: query
+        description: Sort actions by `lt`.
+        schema:
+          type: string
+          default: desc
+          enum:
+          - asc
+          - desc
+        example: desc
+      - name: cursor
+        in: query
+        description: Continue after the page that returned this `next_cursor`. Send the same filters and sort; do not combine with `offset`.
+        schema:
+          type: string
+      - name: X-Actions-Version
+        in: header
+        description: Action type or version shortcut. Overrides `supported_action_types` when supplied. Defaults to `latest` when neither is supplied.
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  actions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        raw_action:
+                          type: object
+                          description: Raw action data, included when the indexer cannot decode the action type.
+                        accounts:
+                          type: array
+                          items:
+                            type: string
+                          description: Addresses of the accounts involved in the action, in raw format `workchain:hex`. Returned only when `include_accounts` is `true`.
+                        action_id:
+                          type: string
+                          description: Unique identifier of the action, base64 encoded.
+                        details:
+                          type: object
+                          description: Action details. The fields depend on the action `type`. The fields below are for a `ton_transfer` action, shown as a representative example. Refer to the [action types reference](https://docs.ton.org/api/v3/action-types) for the fields of each action type.
+                          properties:
+                            source:
+                              type: string
+                              nullable: true
+                              description: Address of the sender account in raw format `workchain:hex`.
+                            destination:
+                              type: string
+                              nullable: true
+                              description: Address of the recipient account in raw format `workchain:hex`.
+                            value:
+                              type: string
+                              nullable: true
+                              description: Amount of GRAM transferred, in nanograms, as a decimal string.
+                            value_extra_currencies:
+                              type: object
+                              additionalProperties:
+                                type: string
+                              nullable: true
+                              description: Extra currencies transferred, as a map from currency ID to amount (decimal string). Empty when no extra currencies are transferred.
+                            comment:
+                              type: string
+                              nullable: true
+                              description: Text comment attached to the transfer. `null` when the transfer has no comment.
+                            encrypted:
+                              type: boolean
+                              nullable: true
+                              description: Whether the attached comment is encrypted.
+                        end_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) at which the action ends, as a decimal string.
+                        end_utime:
+                          type: integer
+                          description: Unix timestamp in seconds at which the action ends.
+                        finality:
+                          type: string
+                          enum:
+                          - pending
+                          - confirmed
+                          - finalized
+                          description: 'Finality state: `pending`, `confirmed`, or `finalized`.'
+                        start_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) at which the action starts, as a decimal string.
+                        start_utime:
+                          type: integer
+                          description: Unix timestamp in seconds at which the action starts.
+                        success:
+                          type: boolean
+                          description: Whether the action completed successfully.
+                        trace_end_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) at which the trace that contains the action ends, as a decimal string.
+                        trace_end_utime:
+                          type: integer
+                          description: Unix timestamp in seconds at which the trace that contains the action ends.
+                        trace_external_hash:
+                          type: string
+                          description: Hash of the external message that started the trace containing the action, base64 encoded.
+                        trace_external_hash_norm:
+                          type: string
+                          description: Normalized hash of the external message that started the trace containing the action, base64 encoded.
+                        trace_id:
+                          type: string
+                          description: Identifier of the trace that contains the action, base64 encoded.
+                        trace_mc_seqno_end:
+                          type: integer
+                          description: Seqno of the masterchain block in which the trace containing the action ends.
+                        transactions:
+                          type: array
+                          items:
+                            type: string
+                          description: Hashes of the transactions that make up the action, base64 encoded.
+                        transactions_full:
+                          type: array
+                          items:
+                            type: object
+                          description: Full transaction objects for the transactions that make up the action. Returned only when `include_transactions` is `true`. Each object has the same structure as a transaction returned by the [transactions](/chains/ton/api-v3/transactions) API.
+                        type:
+                          type: string
+                          description: Action type, for example `ton_transfer` or `jetton_transfer`. Determines the shape of `details`.
+                        parent_gasless_action:
+                          description: The `action_id` of the `gasless_request` action that directly produced this action.
+                          type: string
+                    description: List of actions that match the request filters.
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: Address book that maps each raw address in the response to its user-friendly form, DNS domain, and detected interfaces.
+                  metadata:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          is_indexed:
+                            type: boolean
+                            description: Whether the metadata for this address has been indexed. When `false`, `token_info` may not be available yet.
+                          token_info:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                description:
+                                  type: string
+                                  description: Description of the token from its metadata.
+                                extra:
+                                  type: object
+                                  additionalProperties: true
+                                  description: Additional metadata fields that are not covered by the other properties, for example `decimals`, `uri`, and resized image URLs.
+                                image:
+                                  type: string
+                                  description: URL of the token image from its metadata.
+                                is_nsfw:
+                                  type: boolean
+                                  description: Whether the token is flagged as NSFW (not safe for work) content.
+                                is_scam:
+                                  type: boolean
+                                  description: Whether the token is flagged as a scam.
+                                name:
+                                  type: string
+                                  description: Name of the token from its metadata.
+                                nft_index:
+                                  type: string
+                                  description: Index of the NFT item within its collection, as a decimal string. Present only for NFT items.
+                                symbol:
+                                  type: string
+                                  description: Ticker symbol of the token from its metadata. Present for Jettons.
+                                type:
+                                  type: string
+                                  description: Kind of token contract the metadata belongs to, for example `jetton_masters`, `nft_collections`, or `nft_items`.
+                                valid:
+                                  type: boolean
+                                  description: Whether the token metadata was retrieved and parsed successfully.
+                            description: List of token metadata entries (Jetton, NFT collection, or NFT item) associated with the address.
+                        description: Metadata entry. The key is the address of the token contract, in raw format `workchain:hex`.
+                    description: Token metadata for the addresses in the response, keyed by raw address.
+                  next_cursor:
+                    type: string
+                    description: Opaque pagination cursor. Pass it as the `cursor` parameter with the same filters and sort order to fetch the next page.
+              example:
+                actions:
+                - trace_id: kV6dYVpc/u3R3PMH9yplqOLWXyrEIrrQBv5T1dfM+Eg=
+                  action_id: yLmCsFocJVBLEMGhM2QnUynWf6XYVtAfZ7kxjE49cf8=
+                  start_lt: "119343025000000"
+                  end_lt: "119343025000002"
+                  start_utime: 1795751345
+                  end_utime: 1795751345
+                  trace_end_lt: "119343025000002"
+                  trace_end_utime: 1795751345
+                  trace_mc_seqno_end: 108057803
+                  transactions:
+                  - kV6dYVpc/u3R3PMH9yplqOLWXyrEIrrQBv5T1dfM+Eg=
+                  success: true
+                  type: ton_transfer
+                  details:
+                    source: -1:0000000000000000000000000000000000000000000000000000000000000000
+                    destination: -1:3333333333333333333333333333333333333333333333333333333333333333
+                    value: "2704229645"
+                    value_extra_currencies: {}
+                    comment: null
+                    encrypted: false
+                  trace_external_hash: +aXpOwDlXalln1btGiP+k3RTiT6PMWDzn4Kfo/1umq4=
+                  finality: finalized
+                address_book:
+                  -1:0000000000000000000000000000000000000000000000000000000000000000:
+                    user_friendly: Ef8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAU
+                    domain: null
+                    interfaces: []
+                  -1:3333333333333333333333333333333333333333333333333333333333333333:
+                    user_friendly: Ef8zMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM0vF
+                    domain: null
+                    interfaces: null
+                metadata: {}
+                next_cursor: lsLD0wAAbIq2nI5CxCCRXp1hWlz-7dHc8wf3KmWo4tZfKsQiutAG_lPV18z4SNMAAGyKtpyOQsQgyLmCsFocJVBLEMGhM2QnUynWf6XYVtAfZ7kxjE49cf8
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

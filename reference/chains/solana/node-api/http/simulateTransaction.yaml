@@ -37,7 +37,8 @@ components:
       description: |
         Encoding used for the transaction data. Values: `base58` (slow, `DEPRECATED`), or `base64`.
     MinContextSlot:
-      type: string
+      type: integer
+      format: uint64
       description: The minimum slot that the request can be evaluated at.
     SuccessfulResponse:
       type: object
@@ -232,6 +233,7 @@ paths:
                   default: simulateTransaction
                 params:
                   type: array
+                  x-positional: true
                   minItems: 1
                   maxItems: 2
                   description: |

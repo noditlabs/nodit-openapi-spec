@@ -1,0 +1,258 @@
+openapi: 3.1.0
+info:
+  title: TON - Get masterchain block signatures
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getMasterchainBlockSignatures:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-getMasterchainBlockSignatures
+      summary: Get masterchain block signatures
+      description: Returns validator signatures for a specific masterchain block. Each signature proves that a validator approved this block. Use this for building cryptographic proofs or verifying block authenticity in trustless applications.
+      x-seo-description: Returns validator signatures for a specific masterchain block. Call getMasterchainBlockSignatures on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - seqno
+              properties:
+                seqno:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Masterchain block sequence number (block height). Used to query blockchain config at a specific block. If omitted, the latest masterchain block is used.
+            example:
+              seqno: 107892772
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    oneOf:
+                    - type: object
+                      additionalProperties: false
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - blocks.blockSignatures
+                          default: blocks.blockSignatures
+                          description: TonLib type identifier for block signature collections. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                        id:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - ton.blockIdExt
+                              default: ton.blockIdExt
+                              description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            workchain:
+                              type: integer
+                              description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                            shard:
+                              type: string
+                              x-usrv-cpp-type: std::int64_t
+                              description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                            seqno:
+                              type: integer
+                              description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                            root_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                            file_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                          required:
+                          - '@type'
+                          - workchain
+                          - shard
+                          - seqno
+                          - root_hash
+                          - file_hash
+                          description: Full block identifier for the signed block.
+                        signatures:
+                          type: array
+                          items:
+                            type: object
+                            additionalProperties: false
+                            properties:
+                              '@type':
+                                type: string
+                                enum:
+                                - blocks.signature
+                                default: blocks.signature
+                                description: TonLib type identifier for validator signature objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                              node_id_short:
+                                type: string
+                                x-usrv-cpp-type: ton_http::types::ton_hash
+                                description: Short public key hash of the validator node that produced this signature.
+                              signature:
+                                type: string
+                                x-usrv-cpp-type: ton_http::types::bytes
+                                description: Ed25519 signature of the block by this validator, base64 encoded.
+                            required:
+                            - '@type'
+                            - node_id_short
+                            - signature
+                          description: Array of validator signatures for this block. Each entry contains the validator's short node ID (base64 hash) and their Ed25519 signature (base64).
+                      required:
+                      - '@type'
+                      - id
+                      - signatures
+                    - type: object
+                      additionalProperties: false
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - blocks.blockSignatures.simplex
+                          default: blocks.blockSignatures.simplex
+                          description: TonLib type identifier for block signature collections produced by the simplex consensus. Always `blocks.blockSignatures.simplex`.
+                        id:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - ton.blockIdExt
+                              default: ton.blockIdExt
+                              description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            workchain:
+                              type: integer
+                              description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                            shard:
+                              type: string
+                              x-usrv-cpp-type: std::int64_t
+                              description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                            seqno:
+                              type: integer
+                              description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                            root_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                            file_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                          required:
+                          - '@type'
+                          - workchain
+                          - shard
+                          - seqno
+                          - root_hash
+                          - file_hash
+                          description: A complete block identifier with cryptographic hashes. Contains `workchain`, `shard`, `seqno` (position) plus `root_hash` and `file_hash` (verification).
+                        signatures:
+                          type: array
+                          items:
+                            type: object
+                            additionalProperties: false
+                            properties:
+                              '@type':
+                                type: string
+                                enum:
+                                - blocks.signature
+                                default: blocks.signature
+                                description: TonLib type identifier for validator signature objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                              node_id_short:
+                                type: string
+                                x-usrv-cpp-type: ton_http::types::ton_hash
+                                description: Short public key hash of the validator node that produced this signature.
+                              signature:
+                                type: string
+                                x-usrv-cpp-type: ton_http::types::bytes
+                                description: Ed25519 signature of the block by this validator, base64 encoded.
+                            required:
+                            - '@type'
+                            - node_id_short
+                            - signature
+                          description: Array of validator signatures for this block. Each entry contains the short node ID of the validator (base64 hash) and its Ed25519 signature (base64).
+                        session_id:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_hash
+                          description: A 256-bit hash value. Accepts either hex format (64 characters) or base64 format (44 characters). Used for block hashes, transaction hashes, and cryptographic proofs.
+                        slot:
+                          type: integer
+                          format: int32
+                          description: Slot number of the simplex consensus in which the block candidate was signed.
+                        candidate:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::bytes
+                          description: Binary data encoded as base64. Used for serialized cells (BoC format), message bodies, and smart contract code/data.
+                      required:
+                      - '@type'
+                      - id
+                      - signatures
+                      - session_id
+                      - slot
+                      - candidate
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': blocks.blockSignatures.simplex
+                  id:
+                    '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "-9223372036854775808"
+                    seqno: 107892772
+                    root_hash: CZ71j2Ea/GLWj3Nc4qYFjHwU5WKnoR6a8OucP1StF/s=
+                    file_hash: EgSbEso6FAMwFTf3B3yI1KeEu6cu2JNiwr/yWJWlKgc=
+                  signatures:
+                  - '@type': blocks.signature
+                    node_id_short: XYYir/ihg7763gzmcw4CxcYqqGjdBljeGx2lZnieU+k=
+                    signature: yczEwmIN81M2g39GJGaqOiN4kL+rt5CE1ZHt0ARCTWxEt4i5F/YBYCeRq8z2xUxMDOOCnqv/XyfOcBmeRUz2Dg==
+                  - '@type': blocks.signature
+                    node_id_short: lyYzkI/e5MhQNFDpR71N1I+TQTpmju2Ya9pt5Rr0+3I=
+                    signature: hwsoO058hyxgeXGN5e8DeGpUg/np3ySkVFJ1UjZYnl462Ry+Q/xiwqYHWAGkyfyrY6p6GlU3+U/yxd7h2hrzBg==
+                  session_id: aDLFVO1R0BUMIZoFKjqh3/MlXAUiObjU6Tk/F1b7X1c=
+                  slot: 214
+                  candidate: 3Lz56P////8AAAAAAAAAgCRQbgYJnvWPYRr8YtaPc1zipgWMfBTlYqehHprw65w/VK0X+xIEmxLKOhQDMBU39wd8iNSnhLunLtiTYsK/8liVpSoHkFNgegHOMAA5Uze+/+7F2dyRc1kG32JZCMJB3ZnjywrxmksaP82RttUAAADnDyASRbeAagMLM83viU1Oblo69/qy...
+                '@extra': 1795684357:_:0.003:c

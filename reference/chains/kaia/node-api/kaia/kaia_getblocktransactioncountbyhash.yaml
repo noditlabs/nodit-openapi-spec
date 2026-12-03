@@ -173,6 +173,7 @@ paths:
                   example: kaia_getBlockTransactionCountByHash
                 params:
                   type: array
+                  x-positional: true
                   items:
                     oneOf:
                     - title: Block Hash
@@ -180,10 +181,6 @@ paths:
                       pattern: ^0[xX][0-9a-fA-F]{64}
                       example: "0x39008d07edf93c03bb9d1cfc80598fcf63f441ec86e9de3733fa6a484980ca48"
                       description: Block hash is a unique identifier for a block. Block hash is expressed as a 64-digit hexadecimal string.
-                    - title: Include Transactions
-                      type: boolean
-                      example: false
-                      description: Whether to include transactions. Set to true to return results with transactions.
                   example:
                   - "0x59f63e3840e0f4a1659074c1a4021e881a268a52d31958688da1d66bfbf6d2ca"
                   description: |-

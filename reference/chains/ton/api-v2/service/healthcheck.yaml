@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: TON - Health check
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/healthcheck:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-healthcheck
+      summary: Health check
+      description: Check whether the API server is up. Returns HTTP 200 with an empty body when the server can handle requests.
+      x-seo-description: Check whether the API server is up. Call healthcheck on TON through the Nodit API v2.
+      tags:
+      - service
+      parameters: []
+      responses:
+        "200":
+          description: Successful Response

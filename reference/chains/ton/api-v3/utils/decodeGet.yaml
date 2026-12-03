@@ -1,0 +1,90 @@
+openapi: 3.1.0
+info:
+  title: TON - Decode opcodes and bodies (GET)
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/decode:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-decodeGet
+      summary: Decode opcodes and bodies (GET)
+      description: Decode opcodes and message bodies. Opcodes can be in hexadecimal (with or without the `0x` prefix) or decimal format. Bodies can be in base64 or hexadecimal format.
+      x-seo-description: Decode opcodes and message bodies. Call decodeGet on TON through the Nodit API v3.
+      tags:
+      - utils
+      parameters:
+      - name: opcodes
+        in: query
+        description: List of opcodes to decode in hexadecimal or decimal format. An unprefixed value that parses as unsigned 32-bit hexadecimal is interpreted as hexadecimal.
+        explode: true
+        schema:
+          type: array
+          maxItems: 1000
+          items:
+            type: string
+        example:
+        - "0x0f8a7ea5"
+        - "0x7362d09c"
+      - name: bodies
+        in: query
+        description: List of message bodies to decode in base64 or hexadecimal format.
+        explode: true
+        schema:
+          type: array
+          maxItems: 1000
+          items:
+            type: string
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bodies:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                    description: Decoded message bodies, in the same order as the `bodies` passed in the request. Each item is an object whose fields depend on the recognized message type.
+                  opcodes:
+                    type: array
+                    items:
+                      type: string
+                    description: Decoded names of the requested opcodes, in the same order as the `opcodes` passed in the request, for example `jetton_transfer`.
+              example:
+                opcodes:
+                - jetton_transfer
+                - jetton_notify
+                bodies: []
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

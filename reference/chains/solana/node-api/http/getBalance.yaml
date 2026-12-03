@@ -30,7 +30,8 @@ components:
       - confirmed
       - finalized
     MinContextSlot:
-      type: string
+      type: integer
+      format: uint64
       description: The minimum slot that the request can be evaluated at.
     SuccessfulResponse:
       type: object
@@ -170,6 +171,7 @@ paths:
                   default: getBalance
                 params:
                   type: array
+                  x-positional: true
                   minItems: 1
                   maxItems: 2
                   description: |
@@ -195,7 +197,6 @@ paths:
                 params:
                 - 3fJ7AiixCoHhaYzaNn1nNoLZMQnrGSMDNmMN4ZNUMpEa
                 - commitment: processed
-                  minContextSlot: "1234567890"
       responses:
         "200":
           description: Successful Response

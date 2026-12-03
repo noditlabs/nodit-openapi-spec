@@ -242,144 +242,148 @@ paths:
                   example: buildTransaction
                 params:
                   type: array
+                  x-positional: true
                   description: |-
                     It contains following parameter in order:
                     1. `transactionObject`: The transaction to create, as an object. (required)
                        Because the required fields differ by transaction type, choose one of the four variants below.
                   items:
                     oneOf:
-                    - title: TransferContract
-                      type: object
-                      description: Creates a transaction that transfers TRX.
-                      required:
-                      - from
-                      - to
-                      - value
-                      properties:
-                        from:
-                          type: string
-                          description: The address of the account sending the transaction.
-                          example: "0xc4db2c9dfbcb6aa344793f1dda7bd656598a06d8"
-                        to:
-                          type: string
-                          description: The address of the account that will receive the TRX.
-                          example: "0x95fd23d3d2221cfef64167938de5e62074719e54"
-                        value:
-                          type: string
-                          description: The amount of TRX to transfer, in sun, passed in hexadecimal.
-                          example: "0x1f4"
-                    - title: TransferAssetContract
-                      type: object
-                      description: Creates a transaction that transfers a TRC-10 token.
-                      required:
-                      - from
-                      - to
-                      - tokenId
-                      - tokenValue
-                      properties:
-                        from:
-                          type: string
-                          description: The address of the account sending the transaction.
-                          example: "0xc4db2c9dfbcb6aa344793f1dda7bd656598a06d8"
-                        to:
-                          type: string
-                          description: The address of the account that will receive the token.
-                          example: "0x95fd23d3d2221cfef64167938de5e62074719e54"
-                        tokenId:
-                          type: integer
-                          description: The ID of the TRC-10 token to transfer.
-                          example: 1000016
-                        tokenValue:
-                          type: integer
-                          description: The amount of the TRC-10 token to transfer.
-                          example: 20
-                    - title: CreateSmartContract
-                      type: object
-                      description: Creates a transaction that deploys a smart contract.
-                      required:
-                      - from
-                      - name
-                      - gas
-                      - abi
-                      properties:
-                        from:
-                          type: string
-                          description: The address of the account that will deploy the contract.
-                          example: "0xc4db2c9dfbcb6aa344793f1dda7bd656598a06d8"
-                        name:
-                          type: string
-                          description: The name of the contract to deploy.
-                          example: transferTokenContract
-                        gas:
-                          type: string
-                          description: The fee limit. Pass it in hexadecimal.
-                          example: "0x245498"
-                        abi:
-                          type: string
-                          description: The ABI of the contract, passed as a JSON string.
-                        data:
-                          type: string
-                          description: The contract bytecode.
-                        input:
-                          type: string
-                          description: |
-                            An alias for `data`. When both are given, they must decode to identical bytes;
-                            otherwise an invalid-parameters error is returned. When a value is given, a `0x` prefix is required.
-                        consumeUserResourcePercent:
-                          type: integer
-                          description: The percentage of resources the user bears.
-                          example: 100
-                        originEnergyLimit:
-                          type: integer
-                          description: The maximum energy the contract deployer bears.
-                        value:
-                          type: string
-                          description: The amount of TRX to send via `call_value`, in sun.
-                        tokenId:
-                          type: integer
-                          description: The ID of the TRC-10 token to send along.
-                        tokenValue:
-                          type: integer
-                          description: The amount of the TRC-10 token to send along.
-                    - title: TriggerSmartContract
-                      type: object
-                      description: Creates a transaction that calls a smart contract function.
-                      required:
-                      - from
-                      - to
-                      - gas
-                      properties:
-                        from:
-                          type: string
-                          description: The address of the account sending the transaction.
-                          example: "0x977c20977f412c2a1aa4ef3d49fee5ec4c31cdfb"
-                        to:
-                          type: string
-                          description: The address of the contract to call.
-                          example: "0x9e62be7f4f103c36507cb2a753418791b1cdc182"
-                        data:
-                          type: string
-                          description: The function selector to call and the ABI-encoded parameters.
-                          example: "0xa9059cbb0000000000000000000000415cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb0000000000000000000000000000000000000000000000000000000000000064"
-                        input:
-                          type: string
-                          description: |
-                            An alias for `data`. When both are given, they must decode to identical bytes;
-                            otherwise an invalid-parameters error is returned.
-                        gas:
-                          type: string
-                          description: The fee limit. Pass it in hexadecimal.
-                          example: "0x245498"
-                        value:
-                          type: string
-                          description: The amount of TRX to send via `call_value`, in sun.
-                          example: "0x0"
-                        tokenId:
-                          type: integer
-                          description: The ID of the TRC-10 token to send along.
-                        tokenValue:
-                          type: integer
-                          description: The amount of the TRC-10 token to send along.
+                    - title: Transaction Object
+                      description: Transaction information to build. Required fields differ by transaction type, so choose one of the 4 types.
+                      oneOf:
+                      - title: TransferContract
+                        type: object
+                        description: Creates a transaction that transfers TRX.
+                        required:
+                        - from
+                        - to
+                        - value
+                        properties:
+                          from:
+                            type: string
+                            description: The address of the account sending the transaction.
+                            example: "0xc4db2c9dfbcb6aa344793f1dda7bd656598a06d8"
+                          to:
+                            type: string
+                            description: The address of the account that will receive the TRX.
+                            example: "0x95fd23d3d2221cfef64167938de5e62074719e54"
+                          value:
+                            type: string
+                            description: The amount of TRX to transfer, in sun, passed in hexadecimal.
+                            example: "0x1f4"
+                      - title: TransferAssetContract
+                        type: object
+                        description: Creates a transaction that transfers a TRC-10 token.
+                        required:
+                        - from
+                        - to
+                        - tokenId
+                        - tokenValue
+                        properties:
+                          from:
+                            type: string
+                            description: The address of the account sending the transaction.
+                            example: "0xc4db2c9dfbcb6aa344793f1dda7bd656598a06d8"
+                          to:
+                            type: string
+                            description: The address of the account that will receive the token.
+                            example: "0x95fd23d3d2221cfef64167938de5e62074719e54"
+                          tokenId:
+                            type: integer
+                            description: The ID of the TRC-10 token to transfer.
+                            example: 1000016
+                          tokenValue:
+                            type: integer
+                            description: The amount of the TRC-10 token to transfer.
+                            example: 20
+                      - title: CreateSmartContract
+                        type: object
+                        description: Creates a transaction that deploys a smart contract.
+                        required:
+                        - from
+                        - name
+                        - gas
+                        - abi
+                        properties:
+                          from:
+                            type: string
+                            description: The address of the account that will deploy the contract.
+                            example: "0xc4db2c9dfbcb6aa344793f1dda7bd656598a06d8"
+                          name:
+                            type: string
+                            description: The name of the contract to deploy.
+                            example: transferTokenContract
+                          gas:
+                            type: string
+                            description: The fee limit. Pass it in hexadecimal.
+                            example: "0x245498"
+                          abi:
+                            type: string
+                            description: The ABI of the contract, passed as a JSON string.
+                          data:
+                            type: string
+                            description: The contract bytecode.
+                          input:
+                            type: string
+                            description: |
+                              An alias for `data`. When both are given, they must decode to identical bytes;
+                              otherwise an invalid-parameters error is returned. When a value is given, a `0x` prefix is required.
+                          consumeUserResourcePercent:
+                            type: integer
+                            description: The percentage of resources the user bears.
+                            example: 100
+                          originEnergyLimit:
+                            type: integer
+                            description: The maximum energy the contract deployer bears.
+                          value:
+                            type: string
+                            description: The amount of TRX to send via `call_value`, in sun.
+                          tokenId:
+                            type: integer
+                            description: The ID of the TRC-10 token to send along.
+                          tokenValue:
+                            type: integer
+                            description: The amount of the TRC-10 token to send along.
+                      - title: TriggerSmartContract
+                        type: object
+                        description: Creates a transaction that calls a smart contract function.
+                        required:
+                        - from
+                        - to
+                        - gas
+                        properties:
+                          from:
+                            type: string
+                            description: The address of the account sending the transaction.
+                            example: "0x977c20977f412c2a1aa4ef3d49fee5ec4c31cdfb"
+                          to:
+                            type: string
+                            description: The address of the contract to call.
+                            example: "0x9e62be7f4f103c36507cb2a753418791b1cdc182"
+                          data:
+                            type: string
+                            description: The function selector to call and the ABI-encoded parameters.
+                            example: "0xa9059cbb0000000000000000000000415cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb0000000000000000000000000000000000000000000000000000000000000064"
+                          input:
+                            type: string
+                            description: |
+                              An alias for `data`. When both are given, they must decode to identical bytes;
+                              otherwise an invalid-parameters error is returned.
+                          gas:
+                            type: string
+                            description: The fee limit. Pass it in hexadecimal.
+                            example: "0x245498"
+                          value:
+                            type: string
+                            description: The amount of TRX to send via `call_value`, in sun.
+                            example: "0x0"
+                          tokenId:
+                            type: integer
+                            description: The ID of the TRC-10 token to send along.
+                          tokenValue:
+                            type: integer
+                            description: The amount of the TRC-10 token to send along.
                   example:
                   - from: "0xc4db2c9dfbcb6aa344793f1dda7bd656598a06d8"
                     to: "0x95fd23d3d2221cfef64167938de5e62074719e54"

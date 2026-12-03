@@ -53,6 +53,15 @@ paths:
                   type: array
                   items:
                     type: object
+                    required:
+                    - object_id
+                    properties:
+                      object_id:
+                        type: string
+                        description: '`ObjectId` of the requested object.'
+                      version:
+                        type: integer
+                        description: Request a specific version of the object. If omitted, the latest version is returned if the object is live.
                   description: The individual object requests.
                 read_mask:
                   type: object
@@ -64,7 +73,8 @@ paths:
                         type: string
                       description: The set of field mask paths (e.g. "object_id", "version", "digest").
             example:
-              requests: []
+              requests:
+              - object_id: "0x0000000000000000000000000000000000000000000000000000000000000001"
               read_mask:
                 paths: []
       responses:

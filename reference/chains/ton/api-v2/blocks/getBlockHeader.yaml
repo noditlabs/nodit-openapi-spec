@@ -1,0 +1,347 @@
+openapi: 3.1.0
+info:
+  title: TON - Get block header
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getBlockHeader:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-getBlockHeader
+      summary: Get block header
+      description: Returns block metadata without the full transaction list. Includes timestamps, validator info, and references to previous blocks. Intended for block explorers and other use cases that require block information without transactions.
+      x-seo-description: Returns block metadata without the full transaction list. Call getBlockHeader on TON through the Nodit API v2.
+      tags:
+      - blocks
+      parameters:
+      - name: workchain
+        in: query
+        description: The workchain to query. Use `-1` for masterchain (validators, system contracts, config) or `0` for basechain (regular accounts and contracts). Most user transactions happen on workchain `0`.
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: -1
+      - name: shard
+        in: query
+        description: The shard identifier. Masterchain always uses `-9223372036854775808`. For basechain, shards split and merge dynamically. Use the `shards` endpoint to discover current shard configuration.
+        required: true
+        schema:
+          type: string
+          x-usrv-cpp-type: std::int64_t
+        example: "-9223372036854775808"
+      - name: seqno
+        in: query
+        description: Block sequence number within the specified workchain and shard.
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: 107892772
+      - name: root_hash
+        in: query
+        description: The block's root hash. Together with `file_hash`, uniquely identifies a block.
+        required: false
+        schema:
+          type: string
+          x-usrv-cpp-type: '#/components/schemas/TonHash'
+      - name: file_hash
+        in: query
+        description: The block's file hash. Together with `root_hash`, uniquely identifies a block.
+        required: false
+        schema:
+          type: string
+          x-usrv-cpp-type: '#/components/schemas/TonHash'
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: true
+                    description: Response data. Present only when `ok` is `true`.
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - blocks.header
+                        default: blocks.header
+                        description: TonLib type identifier for block header objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      id:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ton.blockIdExt
+                            default: ton.blockIdExt
+                            description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          workchain:
+                            type: integer
+                            description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                          shard:
+                            type: string
+                            x-usrv-cpp-type: std::int64_t
+                            description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                          seqno:
+                            type: integer
+                            description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                          root_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: The block's root hash. Together with `file_hash`, uniquely identifies a block.
+                          file_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                        required:
+                        - '@type'
+                        - workchain
+                        - shard
+                        - seqno
+                        - root_hash
+                        - file_hash
+                        description: Full block identifier including workchain, shard, `seqno`, and hashes.
+                      global_id:
+                        type: integer
+                        description: Global network ID (`-239` for mainnet, `-3` for testnet).
+                      version:
+                        type: integer
+                        description: Block format version number.
+                      after_merge:
+                        type: boolean
+                        description: Returns `true` if this block was created immediately after a shard merge; otherwise `false`.
+                      after_split:
+                        type: boolean
+                        description: Returns `true` if this block was created immediately after a shard split; otherwise `false`.
+                      before_split:
+                        type: boolean
+                        description: Returns `true` if this shard will split after this block; otherwise `false`.
+                      want_merge:
+                        type: boolean
+                        description: Returns `true` if validators have signaled a preference to merge this shard; otherwise `false`.
+                      want_split:
+                        type: boolean
+                        description: Returns `true` if validators have signaled a preference to split this shard; otherwise `false`.
+                      validator_list_hash_short:
+                        type: integer
+                        description: Short hash of the validator set active during this block.
+                      catchain_seqno:
+                        type: integer
+                        description: Catchain sequence number used for validator consensus.
+                      min_ref_mc_seqno:
+                        type: integer
+                        description: Minimum masterchain block `seqno` referenced by this block.
+                      is_key_block:
+                        type: boolean
+                        description: Returns `true` if this is a key block containing validator set changes or config updates; otherwise `false`.
+                      prev_key_block_seqno:
+                        type: integer
+                        description: Sequence number of the previous key block.
+                      start_lt:
+                        type: string
+                        description: Logical time at the start of this block.
+                        x-usrv-cpp-type: std::int64_t
+                      end_lt:
+                        type: string
+                        description: Logical time at the end of this block. All transactions in this block have `lt` between `start_lt` and `end_lt`.
+                        x-usrv-cpp-type: std::int64_t
+                      gen_utime:
+                        type: integer
+                        description: Unix timestamp when this block was generated.
+                      prev_blocks:
+                        type: array
+                        description: Array of previous block identifiers (`workchain`, `shard`, `seqno`, `root_hash`, `file_hash`). Usually contains one entry, but two after a shard merge.
+                        items:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - ton.blockIdExt
+                              default: ton.blockIdExt
+                              description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            workchain:
+                              type: integer
+                              description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                            shard:
+                              type: string
+                              x-usrv-cpp-type: std::int64_t
+                              description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                            seqno:
+                              type: integer
+                              description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                            root_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: The block's root hash. Together with `file_hash`, uniquely identifies a block.
+                            file_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                          required:
+                          - '@type'
+                          - workchain
+                          - shard
+                          - seqno
+                          - root_hash
+                          - file_hash
+                          description: A complete block identifier with cryptographic hashes. Contains `workchain`, `shard`, `seqno` (position) plus `root_hash` and `file_hash` (verification).
+                    required:
+                    - '@type'
+                    - id
+                    - global_id
+                    - version
+                    - after_merge
+                    - after_split
+                    - before_split
+                    - want_merge
+                    - want_split
+                    - validator_list_hash_short
+                    - catchain_seqno
+                    - min_ref_mc_seqno
+                    - is_key_block
+                    - prev_key_block_seqno
+                    - start_lt
+                    - end_lt
+                    - gen_utime
+                    - prev_blocks
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': blocks.header
+                  id:
+                    '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "-9223372036854775808"
+                    seqno: 107892772
+                    root_hash: CZ71j2Ea/GLWj3Nc4qYFjHwU5WKnoR6a8OucP1StF/s=
+                    file_hash: EgSbEso6FAMwFTf3B3yI1KeEu6cu2JNiwr/yWJWlKgc=
+                  global_id: -239
+                  version: 0
+                  after_merge: false
+                  after_split: false
+                  before_split: false
+                  want_merge: true
+                  want_split: false
+                  validator_list_hash_short: 1934141625
+                  catchain_seqno: 886372
+                  min_ref_mc_seqno: 107892768
+                  is_key_block: false
+                  prev_key_block_seqno: 107801649
+                  start_lt: "119175322000000"
+                  end_lt: "119175322000004"
+                  gen_utime: 1795684335
+                  prev_blocks:
+                  - '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "-9223372036854775808"
+                    seqno: 107892771
+                    root_hash: rTn6htsbqrGaJjBXM/zTx7m369P/GylmuD1DjFZA2sU=
+                    file_hash: K2kDoQZMjZaBgJInDWm41Xz94SQtbFIABmIBOgGta+M=
+                '@extra': 1795684350:_:0.004:c
+        "422":
+          description: Invalid block query parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - workchain required
+                    - shard required
+                    - seqno required
+                    - failed to parse workchain
+                    - failed to parse shard
+                    - failed to parse root_hash
+                    - failed to parse seqno
+                    - seqno should be positive
+                    - from_seqno should be non-negative
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: workchain required
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

@@ -1,0 +1,142 @@
+openapi: 3.1.0
+info:
+  title: TON - Get address balance
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getAddressBalance:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-getAddressBalance
+      summary: Get address balance
+      description: Returns the GRAM balance of an account in nanograms. 1 GRAM = 1,000,000,000 nanograms. A lightweight endpoint that returns only the balance without contract code, data, or other account details. Returns "0" for addresses that have never received any funds.
+      x-seo-description: Returns the GRAM balance of an account in nanograms. Call getAddressBalance on TON through the Nodit API v2.
+      tags:
+      - accounts
+      parameters:
+      - name: address
+        in: query
+        required: true
+        schema:
+          type: string
+          x-usrv-cpp-type: ton_http::types::ton_addr
+          description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+        description: The account address to query, in raw or user-friendly format.
+        example: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      - name: seqno
+        in: query
+        description: Query state at a specific block height. If omitted, returns the current state. Use this to look up historical data at a specific point in time.
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: string
+                    x-usrv-cpp-type: ton_http::types::int256
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result: "771723719"
+                '@extra': '1795684363:2:8.391'
+        "422":
+          description: Invalid address or `seqno` parameter.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - empty address
+                    - failed to parse address
+                    - failed to parse seqno
+                    - seqno should be positive
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: empty address
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

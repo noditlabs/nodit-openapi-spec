@@ -1528,6 +1528,7 @@
         "supported": true,
         "evmJsonrpc": {
           "apis": [
+            "debug/debug_getrawblockaccesslist",
             "debug/debug_traceblockbyhash",
             "debug/debug_traceblockbynumber",
             "debug/debug_tracecall",
@@ -1540,6 +1541,7 @@
             "eth/eth_feehistory",
             "eth/eth_gasprice",
             "eth/eth_getbalance",
+            "eth/eth_getblockaccesslist",
             "eth/eth_getblockbyhash",
             "eth/eth_getblockbynumber",
             "eth/eth_getblockreceipts",
@@ -2404,6 +2406,7 @@
             "kaia/kaia_blocknumber",
             "kaia/kaia_call",
             "kaia/kaia_chainid",
+            "kaia/kaia_clientversion",
             "kaia/kaia_createaccesslist",
             "kaia/kaia_estimategas",
             "kaia/kaia_feehistory",
@@ -2431,6 +2434,7 @@
             "kaia/kaia_newfilter",
             "kaia/kaia_newpendingtransactionfilter",
             "kaia/kaia_sendrawtransaction",
+            "kaia/kaia_sha3",
             "kaia/kaia_uninstallfilter",
             "klay/klay_blocknumber",
             "klay/klay_call",
@@ -3275,6 +3279,23 @@
         "supported": false
       }
     },
+    "ton": {
+      "nodeApi": {
+        "supported": false
+      },
+      "web3DataApi": {
+        "supported": false
+      },
+      "webhookApi": {
+        "supported": false
+      },
+      "flexibleWebhookApi": {
+        "supported": false
+      },
+      "multichainApi": {
+        "supported": false
+      }
+    },
     "tron": {
       "nodeApi": {
         "supported": true,
@@ -3519,7 +3540,7 @@
     }
   },
   "summary": {
-    "totalChains": 31,
+    "totalChains": 32,
     "nodeApiChains": 27,
     "web3DataApiChains": 19,
     "webhookApiChains": 12,

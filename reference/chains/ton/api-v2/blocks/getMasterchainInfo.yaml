@@ -1,0 +1,195 @@
+openapi: 3.1.0
+info:
+  title: TON - Get masterchain info
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getMasterchainInfo:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-getMasterchainInfo
+      summary: Get masterchain info
+      description: Returns the current state of the TON masterchain. The `last` field contains the latest block used for querying current state. The `seqno` in `last` is the current block height. Use this endpoint to obtain the latest block reference for other queries.
+      x-seo-description: Returns the current state of the TON masterchain. Call getMasterchainInfo on TON through the Nodit API v2.
+      tags:
+      - blocks
+      parameters: []
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - blocks.masterchainInfo
+                        default: blocks.masterchainInfo
+                        description: TonLib type identifier for masterchain state info. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      last:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ton.blockIdExt
+                            default: ton.blockIdExt
+                            description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          workchain:
+                            type: integer
+                            description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                          shard:
+                            type: string
+                            x-usrv-cpp-type: std::int64_t
+                            description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                          seqno:
+                            type: integer
+                            description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                          root_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                          file_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                        required:
+                        - '@type'
+                        - workchain
+                        - shard
+                        - seqno
+                        - root_hash
+                        - file_hash
+                        description: The most recent masterchain block.
+                      state_root_hash:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::ton_hash
+                        description: SHA-256 Merkle root hash of the entire blockchain state at the latest block.
+                      init:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ton.blockIdExt
+                            default: ton.blockIdExt
+                            description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          workchain:
+                            type: integer
+                            description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                          shard:
+                            type: string
+                            x-usrv-cpp-type: std::int64_t
+                            description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                          seqno:
+                            type: integer
+                            description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                          root_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                          file_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                        required:
+                        - '@type'
+                        - workchain
+                        - shard
+                        - seqno
+                        - root_hash
+                        - file_hash
+                        description: The genesis (first) masterchain block.
+                    required:
+                    - '@type'
+                    - last
+                    - state_root_hash
+                    - init
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': blocks.masterchainInfo
+                  last:
+                    '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "-9223372036854775808"
+                    seqno: 107892792
+                    root_hash: MlXHUr8FQ2bVsinJpF1bANaBLPpfm0r/ODqJQmMKhDo=
+                    file_hash: fMYosTjNFrhaT6ApZaTScgCq8Q7O6KIiaH4EmzofPSU=
+                  state_root_hash: a0Mt4f8dJuSaGBWUa3wLD9Byxrnf4VRrAKHeBLfBtQE=
+                  init:
+                    '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "0"
+                    seqno: 0
+                    root_hash: F6OpKZKqvqeFp6CQmFomXNMfMj2EnaUSOXN+Mh+wVWk=
+                    file_hash: XplPz01CXAps5qeSWUtxcyBfdAo5zVb1N979KLSKD24=
+                '@extra': 1795684344:_:0.002:c
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

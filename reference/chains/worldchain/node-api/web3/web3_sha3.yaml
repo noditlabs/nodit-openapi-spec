@@ -170,6 +170,7 @@ paths:
                   example: web3_sha3
                 params:
                   type: array
+                  x-positional: true
                   items:
                     oneOf:
                     - title: Input data
@@ -197,7 +198,7 @@ paths:
               example:
                 jsonrpc: "2.0"
                 id: 1
-                result: "0x274020d2b9b210b079f3898f94123f710f5ab65525f23c7ad9e04e425d3648bd"
+                result: "0xcc28ea57fec9181e3c636b9fcf8517975312129a4cf95422d1c64d5caf68facd"
               schema:
                 $ref: '#/components/schemas/HexString'
         "401":

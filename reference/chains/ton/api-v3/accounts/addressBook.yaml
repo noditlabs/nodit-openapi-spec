@@ -1,0 +1,85 @@
+openapi: 3.1.0
+info:
+  title: TON - Address book
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/addressBook:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-addressBook
+      summary: Address book
+      description: Query the address book for the specified addresses.
+      x-seo-description: Query the address book for the specified addresses. Call addressBook on TON through the Nodit API v3.
+      tags:
+      - accounts
+      parameters:
+      - name: address
+        in: query
+        description: 'List of addresses in any form to include in the address book. Maximum: 1024 addresses.'
+        required: true
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+        example:
+        - EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  '{address}':
+                    type: object
+                    properties:
+                      domain:
+                        type: string
+                        description: TON DNS domain linked to the address. `null` when no domain is associated.
+                      interfaces:
+                        type: array
+                        items:
+                          type: string
+                        description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                      user_friendly:
+                        type: string
+                        description: Address in user-friendly base64url format.
+                    description: Address book entry. The key is the address exactly as it was passed in the request.
+              example:
+                EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN:
+                  user_friendly: UQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqAaI
+                  domain: null
+                  interfaces:
+                  - wallet_v4r2
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

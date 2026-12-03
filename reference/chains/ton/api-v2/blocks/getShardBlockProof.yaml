@@ -1,0 +1,457 @@
+openapi: 3.1.0
+info:
+  title: TON - Get shard block proof
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getShardBlockProof:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-getShardBlockProof
+      summary: Get shard block proof
+      description: Returns a Merkle proof that links a shardchain block to a masterchain block. This proof cryptographically verifies that the shard block is part of the canonical chain. Used by light clients and cross-chain bridges to verify shard data without trusting the API.
+      x-seo-description: Returns a Merkle proof that links a shardchain block to a masterchain block. Call getShardBlockProof on TON through the Nodit API v2.
+      tags:
+      - blocks
+      parameters:
+      - name: workchain
+        in: query
+        description: The workchain to query. Use `-1` for masterchain (validators, system contracts, config) or `0` for basechain (regular accounts and contracts). Most user transactions happen on workchain `0`.
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: 0
+      - name: shard
+        in: query
+        description: The shard identifier. Masterchain always uses `-9223372036854775808`. For basechain, shards split and merge dynamically. Use the `shards` endpoint to discover current shard configuration.
+        required: true
+        schema:
+          type: string
+          x-usrv-cpp-type: std::int64_t
+        example: "-9223372036854775808"
+      - name: seqno
+        in: query
+        description: Block sequence number within the specified workchain and shard.
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: 112794113
+      - name: from_seqno
+        in: query
+        description: Seqno of masterchain block starting from which proof is required. If not specified latest masterchain block is used
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - blocks.shardBlockProof
+                        default: blocks.shardBlockProof
+                        description: TonLib type identifier for shard block proof chains. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      from:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ton.blockIdExt
+                            default: ton.blockIdExt
+                            description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          workchain:
+                            type: integer
+                            description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                          shard:
+                            type: string
+                            x-usrv-cpp-type: std::int64_t
+                            description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                          seqno:
+                            type: integer
+                            description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                          root_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                          file_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                        required:
+                        - '@type'
+                        - workchain
+                        - shard
+                        - seqno
+                        - root_hash
+                        - file_hash
+                        description: The shard block being proven.
+                      mc_id:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ton.blockIdExt
+                            default: ton.blockIdExt
+                            description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          workchain:
+                            type: integer
+                            description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                          shard:
+                            type: string
+                            x-usrv-cpp-type: std::int64_t
+                            description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                          seqno:
+                            type: integer
+                            description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                          root_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                          file_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                        required:
+                        - '@type'
+                        - workchain
+                        - shard
+                        - seqno
+                        - root_hash
+                        - file_hash
+                        description: Masterchain block used as trust anchor for the proof.
+                      links:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - blocks.shardBlockLink
+                              default: blocks.shardBlockLink
+                              description: TonLib type identifier for shard-to-masterchain proof links. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            id:
+                              type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - ton.blockIdExt
+                                  default: ton.blockIdExt
+                                  description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                workchain:
+                                  type: integer
+                                  description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                                shard:
+                                  type: string
+                                  x-usrv-cpp-type: std::int64_t
+                                  description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                                seqno:
+                                  type: integer
+                                  description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                                root_hash:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::ton_hash
+                                  description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                                file_hash:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::ton_hash
+                                  description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                              required:
+                              - '@type'
+                              - workchain
+                              - shard
+                              - seqno
+                              - root_hash
+                              - file_hash
+                              description: Block identifier for this link in the proof chain.
+                            proof:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::bytes
+                              description: Merkle proof data for this shard block link.
+                          required:
+                          - '@type'
+                          - id
+                          - proof
+                        description: Array of cryptographic links forming a proof chain from the shard block to the masterchain. Each link contains a block identifier and a Merkle proof (base64).
+                      mc_proof:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - blocks.blockLinkBack
+                              default: blocks.blockLinkBack
+                              description: TonLib type identifier for backward block link proofs. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            to_key_block:
+                              type: boolean
+                              description: Returns `true` if the destination block is a key block; otherwise `false`.
+                            from:
+                              type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - ton.blockIdExt
+                                  default: ton.blockIdExt
+                                  description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                workchain:
+                                  type: integer
+                                  description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                                shard:
+                                  type: string
+                                  x-usrv-cpp-type: std::int64_t
+                                  description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                                seqno:
+                                  type: integer
+                                  description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                                root_hash:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::ton_hash
+                                  description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                                file_hash:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::ton_hash
+                                  description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                              required:
+                              - '@type'
+                              - workchain
+                              - shard
+                              - seqno
+                              - root_hash
+                              - file_hash
+                              description: Source block in the proof chain.
+                            to:
+                              type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - ton.blockIdExt
+                                  default: ton.blockIdExt
+                                  description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                workchain:
+                                  type: integer
+                                  description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                                shard:
+                                  type: string
+                                  x-usrv-cpp-type: std::int64_t
+                                  description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                                seqno:
+                                  type: integer
+                                  description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                                root_hash:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::ton_hash
+                                  description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                                file_hash:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::ton_hash
+                                  description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                              required:
+                              - '@type'
+                              - workchain
+                              - shard
+                              - seqno
+                              - root_hash
+                              - file_hash
+                              description: Destination block in the proof chain.
+                            dest_proof:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::bytes
+                              description: Cryptographic proof for the destination block.
+                            proof:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::bytes
+                              description: Merkle proof linking the two blocks.
+                            state_proof:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::bytes
+                              description: State proof validating the block link.
+                          required:
+                          - '@type'
+                          - to_key_block
+                          - from
+                          - to
+                          - dest_proof
+                          - proof
+                          - state_proof
+                        description: Array of masterchain block link proofs. Each entry contains source and destination block identifiers with corresponding Merkle proofs (base64) and state proofs (base64).
+                    required:
+                    - '@type'
+                    - from
+                    - mc_id
+                    - links
+                    - mc_proof
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': blocks.shardBlockProof
+                  from:
+                    '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "-9223372036854775808"
+                    seqno: 107892834
+                    root_hash: zUNss/XPQJeQ6q1oZg9NaAu/LnOG4GqpSoDhYr0EjIQ=
+                    file_hash: evpm0y15B/G/qVIV1K1fmUt25NeFNZfHdaGOqdHdhvw=
+                  mc_id:
+                    '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "-9223372036854775808"
+                    seqno: 107892772
+                    root_hash: CZ71j2Ea/GLWj3Nc4qYFjHwU5WKnoR6a8OucP1StF/s=
+                    file_hash: EgSbEso6FAMwFTf3B3yI1KeEu6cu2JNiwr/yWJWlKgc=
+                  links:
+                  - '@type': blocks.shardBlockLink
+                    id:
+                      '@type': ton.blockIdExt
+                      workchain: 0
+                      shard: "-9223372036854775808"
+                      seqno: 112794113
+                      root_hash: 7oWzAvaZmId7sAc6MlML5ClF17FiP3fcGRLRaq3o87g=
+                      file_hash: pC8Wh0FYB5izJ2Wr5OFrvTaqPnmBjaoXtRhWOiweXFI=
+                    proof: te6ccgECEAEAAh8ACUYDCZ71j2Ea/GLWj3Nc4qYFjHwU5WKnoR6a8OucP1StF/sAFQEkEBHvVar///8RAgMEBShIAQFEyT1VyKKEwWfGKbkcWG6CbbddrM7hwiQvJe5XbvqPuAABKEgBAd/YM7nq2CPVxKkoST6cd0I0vqxy4YsKXP7FKYSQJ/0UAAMoSAEBtkZW5RDe...
+                  mc_proof:
+                  - '@type': blocks.blockLinkBack
+                    to_key_block: false
+                    from:
+                      '@type': ton.blockIdExt
+                      workchain: -1
+                      shard: "-9223372036854775808"
+                      seqno: 107892834
+                      root_hash: zUNss/XPQJeQ6q1oZg9NaAu/LnOG4GqpSoDhYr0EjIQ=
+                      file_hash: evpm0y15B/G/qVIV1K1fmUt25NeFNZfHdaGOqdHdhvw=
+                    to:
+                      '@type': ton.blockIdExt
+                      workchain: -1
+                      shard: "-9223372036854775808"
+                      seqno: 107892772
+                      root_hash: CZ71j2Ea/GLWj3Nc4qYFjHwU5WKnoR6a8OucP1StF/s=
+                      file_hash: EgSbEso6FAMwFTf3B3yI1KeEu6cu2JNiwr/yWJWlKgc=
+                    dest_proof: te6ccgECBwEAAR8ACUYDCZ71j2Ea/GLWj3Nc4qYFjHwU5WKnoR6a8OucP1StF/sAFQEkEBHvVar///8RAgMEBSGgm8ephwAAAAAEAQZuUCQAAAABAP////8AAAAAAAAAAGsH9+8AAGxjqrvagAAAbGOqu9qEc0iouQANhmQGblAgBmzsMcQAAAASAAAAAAAAA+4GKEgB...
+                    proof: te6ccgECCQEAAfoACUYDzUNss/XPQJeQ6q1oZg9NaAu/LnOG4GqpSoDhYr0EjIQAFQEkEBHvVar///8RAgMEBQGgm8ephwAAAAAEAQZuUGIAAAABAP////8AAAAAAAAAAGsH+AgAAGxjrn0oQAAAbGOufShEc0iouQANhmQGblBfBmzsMcQAAAASAAAAAAAAA+4GKEgB...
+                    state_proof: te6ccgECYgEACyQACUYDKAYTZx2dF4y7Kq+o4FhKDj7CQbLWp/EqjKIQ8z4JQiwCBgEkW5Ajr+L///8RAP////8AAAAAAAAAAAZuUGIAAAABawf4CAAAbGOufShEBm5QX2ACAwQFKEgBAekoxgIHtD8p7LDk10BKvxRnFxQuGc6A2TkhPpVL8uE1AAEoSAEBWYK9CrK2...
+                '@extra': '1795684361:7:26.502'
+        "422":
+          description: Invalid block query parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - workchain required
+                    - shard required
+                    - seqno required
+                    - failed to parse workchain
+                    - failed to parse shard
+                    - failed to parse root_hash
+                    - failed to parse seqno
+                    - seqno should be positive
+                    - from_seqno should be non-negative
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: workchain required
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

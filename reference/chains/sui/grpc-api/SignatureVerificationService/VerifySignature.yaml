@@ -52,6 +52,16 @@ paths:
                 message:
                   type: object
                   description: The message to verify against. Today the only supported message types are `PersonalMessage` and `TransactionData`, and the `Bcs.name` must be set to indicate which type of message is being verified.
+                  properties:
+                    name:
+                      type: string
+                      enum:
+                      - PersonalMessage
+                      - TransactionData
+                      description: Type name of the BCS-serialized message.
+                    value:
+                      type: string
+                      description: BCS-serialized message bytes, encoded as base64.
                 signature:
                   type: object
                   description: The signature to verify.
@@ -62,6 +72,36 @@ paths:
                   type: array
                   items:
                     type: object
+                    properties:
+                      id:
+                        type: object
+                        description: Issuer and key ID that uniquely identify the JWK.
+                        properties:
+                          iss:
+                            type: string
+                            description: Issuer (OIDC provider) of the JWK.
+                          kid:
+                            type: string
+                            description: Key ID of the JWK.
+                      jwk:
+                        type: object
+                        description: Public key information.
+                        properties:
+                          kty:
+                            type: string
+                            description: Key type (e.g. `RSA`).
+                          e:
+                            type: string
+                            description: RSA public exponent.
+                          n:
+                            type: string
+                            description: RSA modulus.
+                          alg:
+                            type: string
+                            description: Signature algorithm (e.g. `RS256`).
+                      epoch:
+                        type: integer
+                        description: Most recent epoch in which the JWK was validated.
                   description: The set of JWKs to use when verifying Zklogin signatures. If this is empty, the current set of valid JWKs stored on-chain will be used.
             example:
               message:

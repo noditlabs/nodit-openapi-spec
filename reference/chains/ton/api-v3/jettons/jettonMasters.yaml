@@ -1,0 +1,235 @@
+openapi: 3.1.0
+info:
+  title: TON - Get jetton masters
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/jetton/masters:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-jettonMasters
+      summary: Get jetton masters
+      description: |-
+        Query jetton masters that match the specified filters.
+
+        > 🚧 Query range limits
+        > `limit` can be at most 100, `offset` must be 0 or greater, and `offset + limit` must not exceed 10,000. Requests outside this range return `422` instead of truncated results.
+      x-seo-description: Query jetton masters that match the specified filters. Call jettonMasters on TON through the Nodit API v3.
+      tags:
+      - jettons
+      parameters:
+      - name: address
+        in: query
+        description: 'Jetton master address in any form. Maximum: 1024 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+        example: EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs
+      - name: admin_address
+        in: query
+        description: 'Address of the jetton master''s administrator in any form. Maximum: 1024 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: limit
+        in: query
+        description: Limit the number of rows to return. Use with `offset` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 10
+          minimum: 1
+          maximum: 1000
+      - name: offset
+        in: query
+        description: Skip the first N rows. Use with `limit` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: 'Map from each raw address that appears in the response to its address book entry: user-friendly form, linked DNS domain, and detected contract interfaces.'
+                  jetton_masters:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        address:
+                          type: string
+                          description: Address of the Jetton master contract, in raw format `workchain:hex`.
+                        admin_address:
+                          type: string
+                          description: Admin address that can mint tokens or update metadata, in raw format `workchain:hex`. `null` if there is no admin.
+                        code_hash:
+                          type: string
+                          description: Hash of the Jetton master contract code, base64 encoded.
+                        data_hash:
+                          type: string
+                          description: Hash of the Jetton master contract data, base64 encoded.
+                        jetton_content:
+                          type: object
+                          additionalProperties: true
+                          description: Jetton metadata stored in the master contract as key-value pairs, such as `uri` (link to off-chain metadata), `name`, `symbol`, and `decimals`.
+                        jetton_wallet_code_hash:
+                          type: string
+                          description: Hash of the code used to deploy Jetton wallets for this Jetton, base64 encoded. Compare it with a Jetton wallet's `code_hash` to check that the wallet belongs to this Jetton.
+                        last_transaction_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) of the most recent transaction of the Jetton master contract, as a decimal string.
+                        mintable:
+                          type: boolean
+                          description: Returns `true` if new tokens can be minted; otherwise `false`.
+                        total_supply:
+                          type: string
+                          description: Total tokens in circulation, in the Jetton's smallest unit, as a decimal string. Divide by 10^decimals for the human-readable amount.
+                    description: List of Jetton master contracts that match the request.
+                  metadata:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          is_indexed:
+                            type: boolean
+                            description: Whether the metadata for this address has been indexed. When `false`, `token_info` may not be available yet.
+                          token_info:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                description:
+                                  type: string
+                                  description: Description of the token from its metadata.
+                                extra:
+                                  type: object
+                                  additionalProperties: true
+                                  description: Additional metadata fields that are not covered by the other properties, for example `decimals`, `uri`, and resized image URLs.
+                                image:
+                                  type: string
+                                  description: URL of the token image from its metadata.
+                                is_nsfw:
+                                  type: boolean
+                                  description: Whether the token is flagged as NSFW (not safe for work) content.
+                                is_scam:
+                                  type: boolean
+                                  description: Whether the token is flagged as a scam.
+                                name:
+                                  type: string
+                                  description: Name of the token from its metadata.
+                                nft_index:
+                                  type: string
+                                  description: Index of the NFT item within its collection, as a decimal string. Present only for NFT items.
+                                symbol:
+                                  type: string
+                                  description: Ticker symbol of the token from its metadata. Present for Jettons.
+                                type:
+                                  type: string
+                                  description: Kind of token contract the metadata belongs to, for example `jetton_masters`, `nft_collections`, or `nft_items`.
+                                valid:
+                                  type: boolean
+                                  description: Whether the token metadata was retrieved and parsed successfully.
+                            description: List of token metadata entries (Jetton, NFT collection, or NFT item) associated with the address.
+                        description: Metadata entry. The key is the address of the token contract, in raw format `workchain:hex`.
+                    description: Map from address to token metadata (`is_indexed` and `token_info`) for the Jetton-related addresses that appear in the response.
+              example:
+                jetton_masters:
+                - address: 0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE
+                  total_supply: "1429976002510000"
+                  mintable: true
+                  admin_address: 0:6440FE3C69410383963945173C4B11479BF0B9B4D7090E58777BDA581C2F9998
+                  jetton_content:
+                    decimals: "6"
+                    uri: https://tether.to/usdt-ton.json
+                  jetton_wallet_code_hash: iUaPAseOVwgC45l5yFFvw43wfqdqSDV+BTbyuns+43s=
+                  code_hash: GNW254D/C7RRJUwsdg0J1uSFY4zRQHq7lweHUsPBye4=
+                  data_hash: aK3lnA9GAIi/PQc78AkzfBKCm2bogkTMbUXQPZBk4lQ=
+                  last_transaction_lt: "119172099000039"
+                address_book:
+                  0:6440FE3C69410383963945173C4B11479BF0B9B4D7090E58777BDA581C2F9998:
+                    user_friendly: EQBkQP48aUEDg5Y5RRc8SxFHm_C5tNcJDlh3e9pYHC-ZmG2M
+                    domain: null
+                    interfaces:
+                    - multisig_v2
+                  0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE:
+                    user_friendly: EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs
+                    domain: null
+                    interfaces:
+                    - jetton_master
+                metadata:
+                  0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE:
+                    is_indexed: true
+                    token_info:
+                    - valid: true
+                      type: jetton_masters
+                      name: Tether USD
+                      symbol: USD₮
+                      description: Tether Token for Tether USD
+                      image: https://tether.to/images/logoCircle.png
+                      is_nsfw: false
+                      is_scam: false
+                      extra:
+                        _image_big: https://proxy.toncenter.com/yz-3m7auC_anGW1Ym_SF2mjKl-o8Dnss1dQVxz4304k/pr:big/bG9jYWw6Ly8vMTEvZjIvMTFmMjE1ZTc0YWQxMGZkYTI5MmVlMGQwMDhlNzhjZGY0MTViYWVlODBhMDg5ZjUxZjdmYWFmZTliZTBmMjI4NA
+                        _image_medium: https://proxy.toncenter.com/HIgyb4_W9CJmt5bxYup_WyBY0o6hKyjl0sFwJWH2L5w/pr:medium/bG9jYWw6Ly8vMTEvZjIvMTFmMjE1ZTc0YWQxMGZkYTI5MmVlMGQwMDhlNzhjZGY0MTViYWVlODBhMDg5ZjUxZjdmYWFmZTliZTBmMjI4NA
+                        _image_small: https://proxy.toncenter.com/zw1kB_VnqUT_mcakALKtiJ4aCJ9XKhu_WqB7XMGxdD4/pr:small/bG9jYWw6Ly8vMTEvZjIvMTFmMjE1ZTc0YWQxMGZkYTI5MmVlMGQwMDhlNzhjZGY0MTViYWVlODBhMDg5ZjUxZjdmYWFmZTliZTBmMjI4NA
+                        decimals: "6"
+                        uri: https://tether.to/usdt-ton.json
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

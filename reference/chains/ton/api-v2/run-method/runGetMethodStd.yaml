@@ -1,0 +1,1604 @@
+openapi: 3.1.0
+info:
+  title: TON - Run get method (standard)
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/runGetMethodStd:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-runGetMethodStd
+      summary: Run get method (standard)
+      description: 'Executes a read-only method on a smart contract using typed stack entries. Input and output stack entries use explicit types (`TvmStackEntryNumber`, `TvmStackEntryCell`, etc.) for structured input/output handling. Common methods: `seqno` (wallet sequence number), `get_wallet_data` (wallet info), `get_jetton_data` (token info).'
+      x-seo-description: Executes a read-only method on a smart contract using typed stack entries. Call runGetMethodStd on TON through the Nodit API v2.
+      tags:
+      - run-method
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - address
+              - method
+              - stack
+              properties:
+                address:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_addr
+                  description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+                method:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  description: The get method name (e.g., "`seqno`", "get_wallet_data") or its numeric ID.
+                stack:
+                  type: array
+                  items:
+                    oneOf:
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      - slice
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - tvm.stackEntrySlice
+                          default: tvm.stackEntrySlice
+                          description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                        slice:
+                          type: object
+                          additionalProperties: false
+                          required:
+                          - '@type'
+                          - bytes
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - tvm.slice
+                              default: tvm.slice
+                              description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            bytes:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::bytes
+                              description: TVM slice data serialized as base64.
+                          description: The TVM slice value.
+                      x-usrv-cpp-indirect: true
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      - cell
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - tvm.stackEntryCell
+                          default: tvm.stackEntryCell
+                          description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                        cell:
+                          type: object
+                          additionalProperties: false
+                          required:
+                          - '@type'
+                          - bytes
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - tvm.cell
+                              default: tvm.cell
+                              description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            bytes:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::bytes
+                              description: TVM cell data serialized as base64.
+                          description: The TVM cell value.
+                      x-usrv-cpp-indirect: true
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      - number
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - tvm.stackEntryNumber
+                          default: tvm.stackEntryNumber
+                          description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                        number:
+                          type: object
+                          additionalProperties: false
+                          required:
+                          - '@type'
+                          - number
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - tvm.numberDecimal
+                              default: tvm.numberDecimal
+                              description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            number:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::int256
+                              description: Integer value as a decimal string (supports arbitrarily large numbers).
+                          description: The TVM number value (arbitrary-precision decimal).
+                      x-usrv-cpp-indirect: true
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      - tuple
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - tvm.stackEntryTuple
+                          default: tvm.stackEntryTuple
+                          description: TonLib type identifier for tuple-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                        tuple:
+                          type: object
+                          additionalProperties: false
+                          required:
+                          - '@type'
+                          - elements
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - tvm.tuple
+                              default: tvm.tuple
+                              description: TonLib type identifier for TVM tuple structures. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            elements:
+                              type: array
+                              items:
+                                oneOf:
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  - slice
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntrySlice
+                                      default: tvm.stackEntrySlice
+                                      description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    slice:
+                                      type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - bytes
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - tvm.slice
+                                          default: tvm.slice
+                                          description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        bytes:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::bytes
+                                          description: TVM slice data serialized as base64.
+                                      description: The TVM slice value.
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  - cell
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntryCell
+                                      default: tvm.stackEntryCell
+                                      description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    cell:
+                                      type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - bytes
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - tvm.cell
+                                          default: tvm.cell
+                                          description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        bytes:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::bytes
+                                          description: TVM cell data serialized as base64.
+                                      description: The TVM cell value.
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  - number
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntryNumber
+                                      default: tvm.stackEntryNumber
+                                      description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    number:
+                                      type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - number
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - tvm.numberDecimal
+                                          default: tvm.numberDecimal
+                                          description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        number:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::int256
+                                          description: Integer value as a decimal string (supports arbitrarily large numbers).
+                                      description: The TVM number value (arbitrary-precision decimal).
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  - list
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntryList
+                                      default: tvm.stackEntryList
+                                      description: TonLib type identifier for list-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    list:
+                                      type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - elements
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - tvm.list
+                                          default: tvm.list
+                                          description: TonLib type identifier for TVM list structures. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        elements:
+                                          type: array
+                                          items:
+                                            oneOf:
+                                            - type: object
+                                              additionalProperties: false
+                                              required:
+                                              - '@type'
+                                              - slice
+                                              properties:
+                                                '@type':
+                                                  type: string
+                                                  enum:
+                                                  - tvm.stackEntrySlice
+                                                  default: tvm.stackEntrySlice
+                                                  description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                slice:
+                                                  type: object
+                                                  additionalProperties: false
+                                                  required:
+                                                  - '@type'
+                                                  - bytes
+                                                  properties:
+                                                    '@type':
+                                                      type: string
+                                                      enum:
+                                                      - tvm.slice
+                                                      default: tvm.slice
+                                                      description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                    bytes:
+                                                      type: string
+                                                      x-usrv-cpp-type: ton_http::types::bytes
+                                                      description: TVM slice data serialized as base64.
+                                                  description: The TVM slice value.
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              additionalProperties: false
+                                              required:
+                                              - '@type'
+                                              - cell
+                                              properties:
+                                                '@type':
+                                                  type: string
+                                                  enum:
+                                                  - tvm.stackEntryCell
+                                                  default: tvm.stackEntryCell
+                                                  description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                cell:
+                                                  type: object
+                                                  additionalProperties: false
+                                                  required:
+                                                  - '@type'
+                                                  - bytes
+                                                  properties:
+                                                    '@type':
+                                                      type: string
+                                                      enum:
+                                                      - tvm.cell
+                                                      default: tvm.cell
+                                                      description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                    bytes:
+                                                      type: string
+                                                      x-usrv-cpp-type: ton_http::types::bytes
+                                                      description: TVM cell data serialized as base64.
+                                                  description: The TVM cell value.
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              additionalProperties: false
+                                              required:
+                                              - '@type'
+                                              - number
+                                              properties:
+                                                '@type':
+                                                  type: string
+                                                  enum:
+                                                  - tvm.stackEntryNumber
+                                                  default: tvm.stackEntryNumber
+                                                  description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                number:
+                                                  type: object
+                                                  additionalProperties: false
+                                                  required:
+                                                  - '@type'
+                                                  - number
+                                                  properties:
+                                                    '@type':
+                                                      type: string
+                                                      enum:
+                                                      - tvm.numberDecimal
+                                                      default: tvm.numberDecimal
+                                                      description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                    number:
+                                                      type: string
+                                                      x-usrv-cpp-type: ton_http::types::int256
+                                                      description: Integer value as a decimal string (supports arbitrarily large numbers).
+                                                  description: The TVM number value (arbitrary-precision decimal).
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              additionalProperties: false
+                                              required:
+                                              - '@type'
+                                              properties:
+                                                '@type':
+                                                  type: string
+                                                  enum:
+                                                  - tvm.stackEntryUnsupported
+                                                  default: tvm.stackEntryUnsupported
+                                                  description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              x-usrv-cpp-indirect: true
+                                          description: Ordered list of TVM stack entries. Each element is a typed object with `@type` discriminator (`tvm.stackEntryNumber`, `tvm.stackEntryCell`, `tvm.stackEntrySlice`, `tvm.stackEntryTuple`, or `tvm.stackEntryList`).
+                                      description: The TVM list value.
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntryUnsupported
+                                      default: tvm.stackEntryUnsupported
+                                      description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  x-usrv-cpp-indirect: true
+                              description: Ordered tuple of TVM stack entries. Each element is a typed object with `@type` discriminator (`tvm.stackEntryNumber`, `tvm.stackEntryCell`, `tvm.stackEntrySlice`, `tvm.stackEntryTuple`, or `tvm.stackEntryList`).
+                          description: The TVM tuple value.
+                      x-usrv-cpp-indirect: true
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      - list
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - tvm.stackEntryList
+                          default: tvm.stackEntryList
+                          description: TonLib type identifier for list-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                        list:
+                          type: object
+                          additionalProperties: false
+                          required:
+                          - '@type'
+                          - elements
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - tvm.list
+                              default: tvm.list
+                              description: TonLib type identifier for TVM list structures. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            elements:
+                              type: array
+                              items:
+                                oneOf:
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  - slice
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntrySlice
+                                      default: tvm.stackEntrySlice
+                                      description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    slice:
+                                      type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - bytes
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - tvm.slice
+                                          default: tvm.slice
+                                          description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        bytes:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::bytes
+                                          description: TVM slice data serialized as base64.
+                                      description: The TVM slice value.
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  - cell
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntryCell
+                                      default: tvm.stackEntryCell
+                                      description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    cell:
+                                      type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - bytes
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - tvm.cell
+                                          default: tvm.cell
+                                          description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        bytes:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::bytes
+                                          description: TVM cell data serialized as base64.
+                                      description: The TVM cell value.
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  - number
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntryNumber
+                                      default: tvm.stackEntryNumber
+                                      description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    number:
+                                      type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - number
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - tvm.numberDecimal
+                                          default: tvm.numberDecimal
+                                          description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        number:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::int256
+                                          description: Integer value as a decimal string (supports arbitrarily large numbers).
+                                      description: The TVM number value (arbitrary-precision decimal).
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  - tuple
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntryTuple
+                                      default: tvm.stackEntryTuple
+                                      description: TonLib type identifier for tuple-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    tuple:
+                                      type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - elements
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - tvm.tuple
+                                          default: tvm.tuple
+                                          description: TonLib type identifier for TVM tuple structures. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        elements:
+                                          type: array
+                                          items:
+                                            oneOf:
+                                            - type: object
+                                              additionalProperties: false
+                                              required:
+                                              - '@type'
+                                              - slice
+                                              properties:
+                                                '@type':
+                                                  type: string
+                                                  enum:
+                                                  - tvm.stackEntrySlice
+                                                  default: tvm.stackEntrySlice
+                                                  description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                slice:
+                                                  type: object
+                                                  additionalProperties: false
+                                                  required:
+                                                  - '@type'
+                                                  - bytes
+                                                  properties:
+                                                    '@type':
+                                                      type: string
+                                                      enum:
+                                                      - tvm.slice
+                                                      default: tvm.slice
+                                                      description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                    bytes:
+                                                      type: string
+                                                      x-usrv-cpp-type: ton_http::types::bytes
+                                                      description: TVM slice data serialized as base64.
+                                                  description: The TVM slice value.
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              additionalProperties: false
+                                              required:
+                                              - '@type'
+                                              - cell
+                                              properties:
+                                                '@type':
+                                                  type: string
+                                                  enum:
+                                                  - tvm.stackEntryCell
+                                                  default: tvm.stackEntryCell
+                                                  description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                cell:
+                                                  type: object
+                                                  additionalProperties: false
+                                                  required:
+                                                  - '@type'
+                                                  - bytes
+                                                  properties:
+                                                    '@type':
+                                                      type: string
+                                                      enum:
+                                                      - tvm.cell
+                                                      default: tvm.cell
+                                                      description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                    bytes:
+                                                      type: string
+                                                      x-usrv-cpp-type: ton_http::types::bytes
+                                                      description: TVM cell data serialized as base64.
+                                                  description: The TVM cell value.
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              additionalProperties: false
+                                              required:
+                                              - '@type'
+                                              - number
+                                              properties:
+                                                '@type':
+                                                  type: string
+                                                  enum:
+                                                  - tvm.stackEntryNumber
+                                                  default: tvm.stackEntryNumber
+                                                  description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                number:
+                                                  type: object
+                                                  additionalProperties: false
+                                                  required:
+                                                  - '@type'
+                                                  - number
+                                                  properties:
+                                                    '@type':
+                                                      type: string
+                                                      enum:
+                                                      - tvm.numberDecimal
+                                                      default: tvm.numberDecimal
+                                                      description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                    number:
+                                                      type: string
+                                                      x-usrv-cpp-type: ton_http::types::int256
+                                                      description: Integer value as a decimal string (supports arbitrarily large numbers).
+                                                  description: The TVM number value (arbitrary-precision decimal).
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              x-usrv-cpp-indirect: true
+                                            - type: object
+                                              additionalProperties: false
+                                              required:
+                                              - '@type'
+                                              properties:
+                                                '@type':
+                                                  type: string
+                                                  enum:
+                                                  - tvm.stackEntryUnsupported
+                                                  default: tvm.stackEntryUnsupported
+                                                  description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              x-usrv-cpp-indirect: true
+                                          description: Ordered tuple of TVM stack entries. Each element is a typed object with `@type` discriminator (`tvm.stackEntryNumber`, `tvm.stackEntryCell`, `tvm.stackEntrySlice`, `tvm.stackEntryTuple`, or `tvm.stackEntryList`).
+                                      description: The TVM tuple value.
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  x-usrv-cpp-indirect: true
+                                - type: object
+                                  additionalProperties: false
+                                  required:
+                                  - '@type'
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - tvm.stackEntryUnsupported
+                                      default: tvm.stackEntryUnsupported
+                                      description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  x-usrv-cpp-indirect: true
+                              description: Ordered list of TVM stack entries. Each element is a typed object with `@type` discriminator (`tvm.stackEntryNumber`, `tvm.stackEntryCell`, `tvm.stackEntrySlice`, `tvm.stackEntryTuple`, or `tvm.stackEntryList`).
+                          description: The TVM list value.
+                      x-usrv-cpp-indirect: true
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - tvm.stackEntryUnsupported
+                          default: tvm.stackEntryUnsupported
+                          description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      x-usrv-cpp-indirect: true
+                  description: 'Input arguments as a TVM stack. Each entry is a typed object with `@type` discriminator: `tvm.stackEntryNumber` (decimal string), `tvm.stackEntryCell` (base64 BoC), `tvm.stackEntrySlice` (base64 BoC), `tvm.stackEntryTuple`, or `tvm.stackEntryList`.'
+                seqno:
+                  type: integer
+                  description: Masterchain block sequence number. Run the get method against the contract state at this specific block height. If omitted, uses the current state.
+            example:
+              address: EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs
+              method: get_jetton_data
+              stack: []
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - '@type'
+                    - gas_used
+                    - stack
+                    - exit_code
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - smc.runResult
+                        default: smc.runResult
+                        description: TonLib type identifier for standardized get method execution results. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      gas_used:
+                        type: integer
+                        format: int64
+                        description: Gas consumed during execution. Useful for cost estimation.
+                      stack:
+                        type: array
+                        items:
+                          oneOf:
+                          - type: object
+                            additionalProperties: false
+                            required:
+                            - '@type'
+                            - slice
+                            properties:
+                              '@type':
+                                type: string
+                                enum:
+                                - tvm.stackEntrySlice
+                                default: tvm.stackEntrySlice
+                                description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                              slice:
+                                type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - bytes
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - tvm.slice
+                                    default: tvm.slice
+                                    description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  bytes:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::bytes
+                                    description: TVM slice data serialized as base64.
+                                description: The TVM slice value.
+                            x-usrv-cpp-indirect: true
+                          - type: object
+                            additionalProperties: false
+                            required:
+                            - '@type'
+                            - cell
+                            properties:
+                              '@type':
+                                type: string
+                                enum:
+                                - tvm.stackEntryCell
+                                default: tvm.stackEntryCell
+                                description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                              cell:
+                                type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - bytes
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - tvm.cell
+                                    default: tvm.cell
+                                    description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  bytes:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::bytes
+                                    description: TVM cell data serialized as base64.
+                                description: The TVM cell value.
+                            x-usrv-cpp-indirect: true
+                          - type: object
+                            additionalProperties: false
+                            required:
+                            - '@type'
+                            - number
+                            properties:
+                              '@type':
+                                type: string
+                                enum:
+                                - tvm.stackEntryNumber
+                                default: tvm.stackEntryNumber
+                                description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                              number:
+                                type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - number
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - tvm.numberDecimal
+                                    default: tvm.numberDecimal
+                                    description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  number:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::int256
+                                    description: Integer value as a decimal string (supports arbitrarily large numbers).
+                                description: The TVM number value (arbitrary-precision decimal).
+                            x-usrv-cpp-indirect: true
+                          - type: object
+                            additionalProperties: false
+                            required:
+                            - '@type'
+                            - tuple
+                            properties:
+                              '@type':
+                                type: string
+                                enum:
+                                - tvm.stackEntryTuple
+                                default: tvm.stackEntryTuple
+                                description: TonLib type identifier for tuple-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                              tuple:
+                                type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - elements
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - tvm.tuple
+                                    default: tvm.tuple
+                                    description: TonLib type identifier for TVM tuple structures. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  elements:
+                                    type: array
+                                    items:
+                                      oneOf:
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        - slice
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntrySlice
+                                            default: tvm.stackEntrySlice
+                                            description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                          slice:
+                                            type: object
+                                            additionalProperties: false
+                                            required:
+                                            - '@type'
+                                            - bytes
+                                            properties:
+                                              '@type':
+                                                type: string
+                                                enum:
+                                                - tvm.slice
+                                                default: tvm.slice
+                                                description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              bytes:
+                                                type: string
+                                                x-usrv-cpp-type: ton_http::types::bytes
+                                                description: TVM slice data serialized as base64.
+                                            description: The TVM slice value.
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        - cell
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntryCell
+                                            default: tvm.stackEntryCell
+                                            description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                          cell:
+                                            type: object
+                                            additionalProperties: false
+                                            required:
+                                            - '@type'
+                                            - bytes
+                                            properties:
+                                              '@type':
+                                                type: string
+                                                enum:
+                                                - tvm.cell
+                                                default: tvm.cell
+                                                description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              bytes:
+                                                type: string
+                                                x-usrv-cpp-type: ton_http::types::bytes
+                                                description: TVM cell data serialized as base64.
+                                            description: The TVM cell value.
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        - number
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntryNumber
+                                            default: tvm.stackEntryNumber
+                                            description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                          number:
+                                            type: object
+                                            additionalProperties: false
+                                            required:
+                                            - '@type'
+                                            - number
+                                            properties:
+                                              '@type':
+                                                type: string
+                                                enum:
+                                                - tvm.numberDecimal
+                                                default: tvm.numberDecimal
+                                                description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              number:
+                                                type: string
+                                                x-usrv-cpp-type: ton_http::types::int256
+                                                description: Integer value as a decimal string (supports arbitrarily large numbers).
+                                            description: The TVM number value (arbitrary-precision decimal).
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        - list
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntryList
+                                            default: tvm.stackEntryList
+                                            description: TonLib type identifier for list-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                          list:
+                                            type: object
+                                            additionalProperties: false
+                                            required:
+                                            - '@type'
+                                            - elements
+                                            properties:
+                                              '@type':
+                                                type: string
+                                                enum:
+                                                - tvm.list
+                                                default: tvm.list
+                                                description: TonLib type identifier for TVM list structures. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              elements:
+                                                type: array
+                                                items:
+                                                  oneOf:
+                                                  - type: object
+                                                    additionalProperties: false
+                                                    required:
+                                                    - '@type'
+                                                    - slice
+                                                    properties:
+                                                      '@type':
+                                                        type: string
+                                                        enum:
+                                                        - tvm.stackEntrySlice
+                                                        default: tvm.stackEntrySlice
+                                                        description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                      slice:
+                                                        type: object
+                                                        additionalProperties: false
+                                                        required:
+                                                        - '@type'
+                                                        - bytes
+                                                        properties:
+                                                          '@type':
+                                                            type: string
+                                                            enum:
+                                                            - tvm.slice
+                                                            default: tvm.slice
+                                                            description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                          bytes:
+                                                            type: string
+                                                            x-usrv-cpp-type: ton_http::types::bytes
+                                                            description: TVM slice data serialized as base64.
+                                                        description: The TVM slice value.
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    additionalProperties: false
+                                                    required:
+                                                    - '@type'
+                                                    - cell
+                                                    properties:
+                                                      '@type':
+                                                        type: string
+                                                        enum:
+                                                        - tvm.stackEntryCell
+                                                        default: tvm.stackEntryCell
+                                                        description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                      cell:
+                                                        type: object
+                                                        additionalProperties: false
+                                                        required:
+                                                        - '@type'
+                                                        - bytes
+                                                        properties:
+                                                          '@type':
+                                                            type: string
+                                                            enum:
+                                                            - tvm.cell
+                                                            default: tvm.cell
+                                                            description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                          bytes:
+                                                            type: string
+                                                            x-usrv-cpp-type: ton_http::types::bytes
+                                                            description: TVM cell data serialized as base64.
+                                                        description: The TVM cell value.
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    additionalProperties: false
+                                                    required:
+                                                    - '@type'
+                                                    - number
+                                                    properties:
+                                                      '@type':
+                                                        type: string
+                                                        enum:
+                                                        - tvm.stackEntryNumber
+                                                        default: tvm.stackEntryNumber
+                                                        description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                      number:
+                                                        type: object
+                                                        additionalProperties: false
+                                                        required:
+                                                        - '@type'
+                                                        - number
+                                                        properties:
+                                                          '@type':
+                                                            type: string
+                                                            enum:
+                                                            - tvm.numberDecimal
+                                                            default: tvm.numberDecimal
+                                                            description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                          number:
+                                                            type: string
+                                                            x-usrv-cpp-type: ton_http::types::int256
+                                                            description: Integer value as a decimal string (supports arbitrarily large numbers).
+                                                        description: The TVM number value (arbitrary-precision decimal).
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    additionalProperties: false
+                                                    required:
+                                                    - '@type'
+                                                    properties:
+                                                      '@type':
+                                                        type: string
+                                                        enum:
+                                                        - tvm.stackEntryUnsupported
+                                                        default: tvm.stackEntryUnsupported
+                                                        description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                    x-usrv-cpp-indirect: true
+                                                description: Ordered list of TVM stack entries. Each element is a typed object with `@type` discriminator (`tvm.stackEntryNumber`, `tvm.stackEntryCell`, `tvm.stackEntrySlice`, `tvm.stackEntryTuple`, or `tvm.stackEntryList`).
+                                            description: The TVM list value.
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntryUnsupported
+                                            default: tvm.stackEntryUnsupported
+                                            description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        x-usrv-cpp-indirect: true
+                                    description: Ordered tuple of TVM stack entries. Each element is a typed object with `@type` discriminator (`tvm.stackEntryNumber`, `tvm.stackEntryCell`, `tvm.stackEntrySlice`, `tvm.stackEntryTuple`, or `tvm.stackEntryList`).
+                                description: The TVM tuple value.
+                            x-usrv-cpp-indirect: true
+                          - type: object
+                            additionalProperties: false
+                            required:
+                            - '@type'
+                            - list
+                            properties:
+                              '@type':
+                                type: string
+                                enum:
+                                - tvm.stackEntryList
+                                default: tvm.stackEntryList
+                                description: TonLib type identifier for list-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                              list:
+                                type: object
+                                additionalProperties: false
+                                required:
+                                - '@type'
+                                - elements
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - tvm.list
+                                    default: tvm.list
+                                    description: TonLib type identifier for TVM list structures. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  elements:
+                                    type: array
+                                    items:
+                                      oneOf:
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        - slice
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntrySlice
+                                            default: tvm.stackEntrySlice
+                                            description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                          slice:
+                                            type: object
+                                            additionalProperties: false
+                                            required:
+                                            - '@type'
+                                            - bytes
+                                            properties:
+                                              '@type':
+                                                type: string
+                                                enum:
+                                                - tvm.slice
+                                                default: tvm.slice
+                                                description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              bytes:
+                                                type: string
+                                                x-usrv-cpp-type: ton_http::types::bytes
+                                                description: TVM slice data serialized as base64.
+                                            description: The TVM slice value.
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        - cell
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntryCell
+                                            default: tvm.stackEntryCell
+                                            description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                          cell:
+                                            type: object
+                                            additionalProperties: false
+                                            required:
+                                            - '@type'
+                                            - bytes
+                                            properties:
+                                              '@type':
+                                                type: string
+                                                enum:
+                                                - tvm.cell
+                                                default: tvm.cell
+                                                description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              bytes:
+                                                type: string
+                                                x-usrv-cpp-type: ton_http::types::bytes
+                                                description: TVM cell data serialized as base64.
+                                            description: The TVM cell value.
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        - number
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntryNumber
+                                            default: tvm.stackEntryNumber
+                                            description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                          number:
+                                            type: object
+                                            additionalProperties: false
+                                            required:
+                                            - '@type'
+                                            - number
+                                            properties:
+                                              '@type':
+                                                type: string
+                                                enum:
+                                                - tvm.numberDecimal
+                                                default: tvm.numberDecimal
+                                                description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              number:
+                                                type: string
+                                                x-usrv-cpp-type: ton_http::types::int256
+                                                description: Integer value as a decimal string (supports arbitrarily large numbers).
+                                            description: The TVM number value (arbitrary-precision decimal).
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        - tuple
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntryTuple
+                                            default: tvm.stackEntryTuple
+                                            description: TonLib type identifier for tuple-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                          tuple:
+                                            type: object
+                                            additionalProperties: false
+                                            required:
+                                            - '@type'
+                                            - elements
+                                            properties:
+                                              '@type':
+                                                type: string
+                                                enum:
+                                                - tvm.tuple
+                                                default: tvm.tuple
+                                                description: TonLib type identifier for TVM tuple structures. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                              elements:
+                                                type: array
+                                                items:
+                                                  oneOf:
+                                                  - type: object
+                                                    additionalProperties: false
+                                                    required:
+                                                    - '@type'
+                                                    - slice
+                                                    properties:
+                                                      '@type':
+                                                        type: string
+                                                        enum:
+                                                        - tvm.stackEntrySlice
+                                                        default: tvm.stackEntrySlice
+                                                        description: TonLib type identifier for slice-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                      slice:
+                                                        type: object
+                                                        additionalProperties: false
+                                                        required:
+                                                        - '@type'
+                                                        - bytes
+                                                        properties:
+                                                          '@type':
+                                                            type: string
+                                                            enum:
+                                                            - tvm.slice
+                                                            default: tvm.slice
+                                                            description: TonLib type identifier for TVM slice values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                          bytes:
+                                                            type: string
+                                                            x-usrv-cpp-type: ton_http::types::bytes
+                                                            description: TVM slice data serialized as base64.
+                                                        description: The TVM slice value.
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    additionalProperties: false
+                                                    required:
+                                                    - '@type'
+                                                    - cell
+                                                    properties:
+                                                      '@type':
+                                                        type: string
+                                                        enum:
+                                                        - tvm.stackEntryCell
+                                                        default: tvm.stackEntryCell
+                                                        description: TonLib type identifier for cell-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                      cell:
+                                                        type: object
+                                                        additionalProperties: false
+                                                        required:
+                                                        - '@type'
+                                                        - bytes
+                                                        properties:
+                                                          '@type':
+                                                            type: string
+                                                            enum:
+                                                            - tvm.cell
+                                                            default: tvm.cell
+                                                            description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                          bytes:
+                                                            type: string
+                                                            x-usrv-cpp-type: ton_http::types::bytes
+                                                            description: TVM cell data serialized as base64.
+                                                        description: The TVM cell value.
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    additionalProperties: false
+                                                    required:
+                                                    - '@type'
+                                                    - number
+                                                    properties:
+                                                      '@type':
+                                                        type: string
+                                                        enum:
+                                                        - tvm.stackEntryNumber
+                                                        default: tvm.stackEntryNumber
+                                                        description: TonLib type identifier for number-typed stack entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                      number:
+                                                        type: object
+                                                        additionalProperties: false
+                                                        required:
+                                                        - '@type'
+                                                        - number
+                                                        properties:
+                                                          '@type':
+                                                            type: string
+                                                            enum:
+                                                            - tvm.numberDecimal
+                                                            default: tvm.numberDecimal
+                                                            description: TonLib type identifier for TVM decimal number values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                          number:
+                                                            type: string
+                                                            x-usrv-cpp-type: ton_http::types::int256
+                                                            description: Integer value as a decimal string (supports arbitrarily large numbers).
+                                                        description: The TVM number value (arbitrary-precision decimal).
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    x-usrv-cpp-indirect: true
+                                                  - type: object
+                                                    additionalProperties: false
+                                                    required:
+                                                    - '@type'
+                                                    properties:
+                                                      '@type':
+                                                        type: string
+                                                        enum:
+                                                        - tvm.stackEntryUnsupported
+                                                        default: tvm.stackEntryUnsupported
+                                                        description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                                    x-usrv-cpp-indirect: true
+                                                description: Ordered tuple of TVM stack entries. Each element is a typed object with `@type` discriminator (`tvm.stackEntryNumber`, `tvm.stackEntryCell`, `tvm.stackEntrySlice`, `tvm.stackEntryTuple`, or `tvm.stackEntryList`).
+                                            description: The TVM tuple value.
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        x-usrv-cpp-indirect: true
+                                      - type: object
+                                        additionalProperties: false
+                                        required:
+                                        - '@type'
+                                        properties:
+                                          '@type':
+                                            type: string
+                                            enum:
+                                            - tvm.stackEntryUnsupported
+                                            default: tvm.stackEntryUnsupported
+                                            description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        x-usrv-cpp-indirect: true
+                                    description: Ordered list of TVM stack entries. Each element is a typed object with `@type` discriminator (`tvm.stackEntryNumber`, `tvm.stackEntryCell`, `tvm.stackEntrySlice`, `tvm.stackEntryTuple`, or `tvm.stackEntryList`).
+                                description: The TVM list value.
+                            x-usrv-cpp-indirect: true
+                          - type: object
+                            additionalProperties: false
+                            required:
+                            - '@type'
+                            properties:
+                              '@type':
+                                type: string
+                                enum:
+                                - tvm.stackEntryUnsupported
+                                default: tvm.stackEntryUnsupported
+                                description: TonLib type identifier for stack entries with unsupported types. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            x-usrv-cpp-indirect: true
+                        description: 'Output values as a TVM stack. Each entry is a typed object with `@type` discriminator: `tvm.stackEntryNumber` (decimal string), `tvm.stackEntryCell` (base64 BoC), `tvm.stackEntrySlice` (base64 BoC), `tvm.stackEntryTuple`, or `tvm.stackEntryList`.'
+                      exit_code:
+                        type: integer
+                        format: int32
+                        description: TVM exit code. `0` or `1` means success; other values indicate errors. Refer to the [TVM exit code reference](https://docs.ton.org/tvm/exit-codes#exit-codes) for all values.
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': smc.runResult
+                  gas_used: 5679
+                  stack:
+                  - '@type': tvm.stackEntryNumber
+                    number:
+                      '@type': tvm.numberDecimal
+                      number: "1429976002510000"
+                  - '@type': tvm.stackEntryNumber
+                    number:
+                      '@type': tvm.numberDecimal
+                      number: "-1"
+                  exit_code: 0
+                '@extra': '1795684400:2:26.085'
+        "422":
+          description: Invalid get method or stack parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - Stack should be array
+                    - 'Invalid stack format: array expected'
+                    - 'Invalid stack entry format: array of exact 2 elements expected'
+                    - Expected string as first element in stack entry
+                    - Wrong type of number in stack entry
+                    - Invalid tvm.Cell, base64 string expected
+                    - Invalid tvm.Slice, base64 string expected
+                    - Empty tvm.Cell
+                    - Empty tvm.Slice
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: Stack should be array
+        "500":
+          description: Get method or simulation execution failed.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 500
+                    description: HTTP status code `500`.
+                  error:
+                    type: string
+                    enum:
+                    - Exit code <N> != 0
+                    - Stack size <N> < 5
+                    - 'Failed to parse int: <value>'
+                    - stackEntryNumber expected
+                    - stackEntryCell expected at <N> position
+                    - stackEntryCell or stackEntrySlice expected
+                    - addr_ext is not supported
+                    - addr_var is not supported
+                    - anycast is not supported
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 500
+                error: Exit code <N> != 0
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout
+        "542":
+          description: Liteserver-specific error or unsupported stack type.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 542
+                    description: HTTP status code `542`.
+                  error:
+                    type: string
+                    enum:
+                    - 'Unsupported stack entry type: <type>'
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 542
+                error: 'Unsupported stack entry type: <type>'

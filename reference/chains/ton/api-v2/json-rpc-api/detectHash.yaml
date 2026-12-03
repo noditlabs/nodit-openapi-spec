@@ -1,0 +1,103 @@
+openapi: 3.1.0
+info:
+  title: TON - Detect hash
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/detectHash:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-detectHash
+      summary: Detect hash
+      description: Validates a hash and returns it in all standard formats. Use this to convert between hex (64 chars) and base64 (44 chars) representations. Works with any 256-bit hash including transaction hashes, block hashes, and message hashes.
+      x-seo-description: Validates a hash and returns it in all standard formats. Call detectHash on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - hash
+              properties:
+                hash:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_hash
+                  description: Hash value to detect encoding formats for.
+            example:
+              hash: C7wzkIjnoos2+Ar+8AdwpZnDKY9PW59Ic1NwqQ1EWcU=
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - ext.utils.detectedHash
+                        default: ext.utils.detectedHash
+                        description: TonLib type identifier for hash detection results. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      b64:
+                        type: string
+                        title: base64 form
+                        description: Hash in standard base64 encoding (44 characters, uses `+` and `/`).
+                      b64url:
+                        type: string
+                        title: base64 url-safe form
+                        description: Hash in URL-safe base64 encoding (44 characters, uses `-` and `_` instead of `+` and `/`).
+                      hex:
+                        type: string
+                        title: hex form
+                        description: Hash in lowercase hexadecimal encoding (64 characters).
+                    required:
+                    - '@type'
+                    - b64
+                    - b64url
+                    - hex
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': ext.utils.detectedHash
+                  b64: C7wzkIjnoos2+Ar+8AdwpZnDKY9PW59Ic1NwqQ1EWcU=
+                  b64url: C7wzkIjnoos2-Ar-8AdwpZnDKY9PW59Ic1NwqQ1EWcU
+                  hex: 0bbc339088e7a28b36f80afef00770a599c3298f4f5b9f48735370a90d4459c5
+                '@extra': 1795684389:_:0.021

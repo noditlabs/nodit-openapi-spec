@@ -1,0 +1,126 @@
+openapi: 3.1.0
+info:
+  title: TON - Metadata
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/metadata:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-metadata
+      summary: Metadata
+      description: Query metadata for the specified addresses.
+      x-seo-description: Query metadata for the specified addresses. Call metadata on TON through the Nodit API v3.
+      tags:
+      - accounts
+      parameters:
+      - name: address
+        in: query
+        description: 'List of addresses in any form to include in the metadata response. Maximum: 1024 addresses.'
+        required: true
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+        example:
+        - EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  '{address}':
+                    type: object
+                    properties:
+                      is_indexed:
+                        type: boolean
+                        description: Whether the metadata for this address has been indexed. When `false`, `token_info` may not be available yet.
+                      token_info:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            description:
+                              type: string
+                              description: Description of the token from its metadata.
+                            extra:
+                              type: object
+                              additionalProperties: true
+                              description: Additional metadata fields that are not covered by the other properties, for example `decimals`, `uri`, and resized image URLs.
+                            image:
+                              type: string
+                              description: URL of the token image from its metadata.
+                            is_nsfw:
+                              type: boolean
+                              description: Whether the token is flagged as NSFW (not safe for work) content.
+                            is_scam:
+                              type: boolean
+                              description: Whether the token is flagged as a scam.
+                            name:
+                              type: string
+                              description: Name of the token from its metadata.
+                            nft_index:
+                              type: string
+                              description: Index of the NFT item within its collection, as a decimal string. Present only for NFT items.
+                            symbol:
+                              type: string
+                              description: Ticker symbol of the token from its metadata. Present for Jettons.
+                            type:
+                              type: string
+                              description: Kind of token contract the metadata belongs to, for example `jetton_masters`, `nft_collections`, or `nft_items`.
+                            valid:
+                              type: boolean
+                              description: Whether the token metadata was retrieved and parsed successfully.
+                        description: List of token metadata entries (Jetton, NFT collection, or NFT item) associated with the address.
+                    description: Metadata entry. The key is the address of the token contract, in raw format `workchain:hex`.
+              example:
+                0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE:
+                  is_indexed: true
+                  token_info:
+                  - valid: true
+                    type: jetton_masters
+                    name: Tether USD
+                    symbol: USD₮
+                    description: Tether Token for Tether USD
+                    image: https://tether.to/images/logoCircle.png
+                    is_nsfw: false
+                    is_scam: false
+                    extra:
+                      _image_big: https://proxy.toncenter.com/yz-3m7auC_anGW1Ym_SF2mjKl-o8Dnss1dQVxz4304k/pr:big/bG9jYWw6Ly8vMTEvZjIvMTFmMjE1ZTc0YWQxMGZkYTI5MmVlMGQwMDhlNzhjZGY0MTViYWVlODBhMDg5ZjUxZjdmYWFmZTliZTBmMjI4NA
+                      _image_medium: https://proxy.toncenter.com/HIgyb4_W9CJmt5bxYup_WyBY0o6hKyjl0sFwJWH2L5w/pr:medium/bG9jYWw6Ly8vMTEvZjIvMTFmMjE1ZTc0YWQxMGZkYTI5MmVlMGQwMDhlNzhjZGY0MTViYWVlODBhMDg5ZjUxZjdmYWFmZTliZTBmMjI4NA
+                      _image_small: https://proxy.toncenter.com/zw1kB_VnqUT_mcakALKtiJ4aCJ9XKhu_WqB7XMGxdD4/pr:small/bG9jYWw6Ly8vMTEvZjIvMTFmMjE1ZTc0YWQxMGZkYTI5MmVlMGQwMDhlNzhjZGY0MTViYWVlODBhMDg5ZjUxZjdmYWFmZTliZTBmMjI4NA
+                      decimals: "6"
+                      uri: https://tether.to/usdt-ton.json
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

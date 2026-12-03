@@ -1,0 +1,91 @@
+openapi: 3.1.0
+info:
+  title: TON - Get consensus block
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getConsensusBlock:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-getConsensusBlock
+      summary: Get consensus block
+      description: Returns the latest block that has reached consensus and is guaranteed to be final. This block will never be reverted, making it safe for confirming transactions that require absolute finality.
+      x-seo-description: Returns the latest block that has reached consensus and is guaranteed to be final. Call getConsensusBlock on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: []
+              properties: {}
+              description: Empty request body for endpoints that require no parameters.
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - ext.blocks.consensusBlock
+                        default: ext.blocks.consensusBlock
+                        description: TonLib type identifier for consensus block info. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      consensus_block:
+                        type: integer
+                        format: int32
+                        description: Sequence number of the latest consensus block.
+                      timestamp:
+                        type: integer
+                        format: int32
+                        description: Unix timestamp when the consensus block was created.
+                    required:
+                    - '@type'
+                    - consensus_block
+                    - timestamp
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': ext.blocks.consensusBlock
+                  consensus_block: 107892797
+                  timestamp: 1795684345
+                '@extra': 1795684346:_:0.002:c

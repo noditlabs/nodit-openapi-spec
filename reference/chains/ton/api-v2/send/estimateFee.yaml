@@ -1,0 +1,294 @@
+openapi: 3.1.0
+info:
+  title: TON - Estimate fee
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/estimateFee:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-estimateFee
+      summary: Estimate fee
+      description: Calculates the fees required to send a message. Provide the destination address and message body. For new contract deployments, also include init_code and init_data. Set ignore_chksig to true when estimating before signing. Returns a breakdown of storage, gas, and forwarding fees.
+      x-seo-description: Calculates the fees required to send a message. Call estimateFee on TON through the Nodit API v2.
+      tags:
+      - send
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - address
+              - body
+              properties:
+                address:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_addr
+                  description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+                body:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::bytes
+                  description: Message body in BoC format, base64 encoded.
+                init_code:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::bytes
+                  description: Contract code for deployment messages, BoC format, base64 encoded. Omit for regular transfers.
+                init_data:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::bytes
+                  description: Initial contract storage for deployment, BoC format, base64 encoded. Omit for regular transfers.
+                ignore_chksig:
+                  type: boolean
+                  default: true
+                  description: Set to `true` to skip signature verification during fee estimation; otherwise `false`. Useful when a real signature is not yet available.
+              description: Request to estimate transaction fees. Include the target address, message body, and optionally init code/data for contract deployment.
+            example:
+              address: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+              body: te6cckEBAQEAAgAAAEysuc0=
+              ignore_chksig: true
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - '@type'
+                    - source_fees
+                    - destination_fees
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - query.fees
+                        default: query.fees
+                        description: TonLib type identifier for fee estimation results. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      source_fees:
+                        type: object
+                        additionalProperties: false
+                        required:
+                        - '@type'
+                        - in_fwd_fee
+                        - storage_fee
+                        - gas_fee
+                        - fwd_fee
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - fees
+                            default: fees
+                            description: TonLib type identifier for fee breakdown objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          in_fwd_fee:
+                            type: integer
+                            format: int64
+                            description: Fee for importing this inbound message, in nanograms.
+                          storage_fee:
+                            type: integer
+                            format: int64
+                            description: Storage fee charged for keeping the contract state on-chain, in nanograms.
+                          gas_fee:
+                            type: integer
+                            format: int64
+                            description: Computation gas fee for executing contract code, in nanograms.
+                          fwd_fee:
+                            type: integer
+                            format: int64
+                            description: Fee for forwarding outbound messages created by this transaction, in nanograms.
+                        description: Fees charged on the sending account.
+                      destination_fees:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required:
+                          - '@type'
+                          - in_fwd_fee
+                          - storage_fee
+                          - gas_fee
+                          - fwd_fee
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - fees
+                              default: fees
+                              description: TonLib type identifier for fee breakdown objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            in_fwd_fee:
+                              type: integer
+                              format: int64
+                              description: Fee for importing this inbound message, in nanograms.
+                            storage_fee:
+                              type: integer
+                              format: int64
+                              description: Storage fee charged for keeping the contract state on-chain, in nanograms.
+                            gas_fee:
+                              type: integer
+                              format: int64
+                              description: Computation gas fee for executing contract code, in nanograms.
+                            fwd_fee:
+                              type: integer
+                              format: int64
+                              description: Fee for forwarding outbound messages created by this transaction, in nanograms.
+                        description: Array of fee breakdowns charged on the receiving account(s). One entry per destination in multi-hop transactions.
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': query.fees
+                  source_fees:
+                    '@type': fees
+                    in_fwd_fee: 66667
+                    storage_fee: 8
+                    gas_fee: 0
+                    fwd_fee: 0
+                  destination_fees: []
+                '@extra': '1795684555:10:26.576'
+        "422":
+          description: Invalid get method or stack parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - Stack should be array
+                    - 'Invalid stack format: array expected'
+                    - 'Invalid stack entry format: array of exact 2 elements expected'
+                    - Expected string as first element in stack entry
+                    - Wrong type of number in stack entry
+                    - Invalid tvm.Cell, base64 string expected
+                    - Invalid tvm.Slice, base64 string expected
+                    - Empty tvm.Cell
+                    - Empty tvm.Slice
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: Stack should be array
+        "500":
+          description: Get method or simulation execution failed.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 500
+                    description: HTTP status code `500`.
+                  error:
+                    type: string
+                    enum:
+                    - Exit code <N> != 0
+                    - Stack size <N> < 5
+                    - 'Failed to parse int: <value>'
+                    - stackEntryNumber expected
+                    - stackEntryCell expected at <N> position
+                    - stackEntryCell or stackEntrySlice expected
+                    - addr_ext is not supported
+                    - addr_var is not supported
+                    - anycast is not supported
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 500
+                error: Exit code <N> != 0
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

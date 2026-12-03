@@ -1,0 +1,155 @@
+openapi: 3.1.0
+info:
+  title: TON - Get vesting contracts
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/vesting:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-vesting
+      summary: Get vesting contracts
+      description: |-
+        Query vesting contracts that match the specified filters.
+
+        > 🚧 Query range limits
+        > `limit` can be at most 100, `offset` must be 0 or greater, and `offset + limit` must not exceed 10,000. Requests outside this range return `422` instead of truncated results.
+      x-seo-description: Query vesting contracts that match the specified filters. Call vesting on TON through the Nodit API v3.
+      tags:
+      - vesting
+      parameters:
+      - name: contract_address
+        in: query
+        description: 'Vesting contract address in any form. Maximum: 1000 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: wallet_address
+        in: query
+        description: 'Wallet address to filter by owner or sender. Maximum: 1000 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+        example: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      - name: check_whitelist
+        in: query
+        description: Check whether the wallet address is on the whitelist.
+        schema:
+          type: boolean
+          default: false
+      - name: limit
+        in: query
+        description: Limit the number of rows to return. Use with `offset` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 10
+          minimum: 1
+          maximum: 1000
+        example: 1
+      - name: offset
+        in: query
+        description: Skip the first N rows. Use with `limit` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: Address book for the addresses that appear in the response, keyed by raw address. Each entry holds the user-friendly form, the DNS domain, and the detected interfaces of the address.
+                  vesting_contracts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        address:
+                          type: string
+                          description: Address of the vesting contract in raw format `workchain:hex`.
+                        cliff_duration:
+                          type: integer
+                          description: Cliff period in seconds, counted from `start_time`. No coins are unlocked before the cliff ends.
+                        owner_address:
+                          type: string
+                          description: Address of the vesting owner, the account the vesting was issued to, in raw format `workchain:hex`.
+                        sender_address:
+                          type: string
+                          description: Address of the vesting sender, the account that issued the vesting, in raw format `workchain:hex`.
+                        start_time:
+                          type: integer
+                          description: Unix timestamp in seconds at which the vesting starts.
+                        total_amount:
+                          type: string
+                          description: Total amount of coins subject to vesting in nanograms, as a decimal string.
+                        total_duration:
+                          type: integer
+                          description: Total duration of the vesting in seconds, counted from `start_time`.
+                        unlock_period:
+                          type: integer
+                          description: Interval in seconds at which a portion of the vested coins is unlocked.
+                        whitelist:
+                          type: array
+                          items:
+                            type: string
+                          description: Whitelisted addresses in raw format `workchain:hex`. The owner can send coins that are still locked to these addresses under the restrictions of the vesting contract.
+                    description: Array of vesting contracts that match the request filters.
+              example:
+                vesting_contracts: []
+                address_book: {}
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

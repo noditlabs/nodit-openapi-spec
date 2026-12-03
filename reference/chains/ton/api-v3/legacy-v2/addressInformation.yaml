@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: TON - Get address information
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/addressInformation:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-addressInformation
+      summary: Get address information
+      description: Get smart contract information for the specified account.
+      x-seo-description: Get smart contract information for the specified account. Call addressInformation on TON through the Nodit API v3.
+      tags:
+      - legacy-v2
+      parameters:
+      - name: address
+        in: query
+        description: Account address in any form.
+        required: true
+        schema:
+          type: string
+        example: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      - name: use_v2
+        in: query
+        description: Use the API v2 method. This option is not recommended.
+        schema:
+          type: boolean
+          default: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  balance:
+                    type: string
+                    description: Account balance in nanograms as a decimal string. 1 GRAM = 1,000,000,000 nanograms.
+                  code:
+                    type: string
+                    description: Smart contract code in BoC format, base64 encoded. `null` or empty if the account has no code.
+                  data:
+                    type: string
+                    description: Smart contract persistent storage in BoC format, base64 encoded. `null` or empty if the account has no data.
+                  frozen_hash:
+                    type: string
+                    description: Hash of the frozen contract state, base64 encoded. Present only for frozen accounts; otherwise `null`.
+                  last_transaction_hash:
+                    type: string
+                    description: Hash of the most recent transaction of the account, base64 encoded.
+                  last_transaction_lt:
+                    type: string
+                    description: Logical time (lt) of the most recent transaction of the account, as a decimal string.
+                  status:
+                    type: string
+                    description: Account status, such as `active`, `uninit`, or `frozen`.
+                  suspended:
+                    type: boolean
+                    description: Returns `true` if the account has been suspended by a governance decision; otherwise `false`.
+              example:
+                balance: "450160030"
+                code: te6ccgECFAEAAtQAART/APSkE/S88sgLAQIBIAIDAgFIBAUE+PKDCNcYINMf0x/THwL4I7vyZO1E0NMf0x/T//QE0VFDuvKhUVG68qIF+QFUEGT5EPKj+AAkpMjLH1JAyx9SMMv/UhD0AMntVPgPAdMHIcAAn2xRkyDXSpbTB9QC+wDoMOAhwAHjACHAAuMAAcADkTDj...
+                data: te6ccgEBAQEAKwAAUQAAATIpqaMXHdI7VXoYJ+xuiqLSt/SBjcdtHT/DDRyy4Xi10aI/rGhA
+                last_transaction_lt: "119175459000033"
+                last_transaction_hash: RstqIOXPnun8qlq22k20gYz3C0rWFJG844ogiHhM4jc=
+                frozen_hash: null
+                status: active
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

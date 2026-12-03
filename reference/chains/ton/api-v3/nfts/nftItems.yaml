@@ -1,0 +1,310 @@
+openapi: 3.1.0
+info:
+  title: TON - Get NFT items
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/nft/items:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-nftItems
+      summary: Get NFT items
+      description: |-
+        Query NFT items that match the specified filters.
+
+        > 🚧 Query range limits
+        > `limit` can be at most 100, `offset` must be 0 or greater, and `offset + limit` must not exceed 10,000. Requests outside this range return `422` instead of truncated results.
+      x-seo-description: Query NFT items that match the specified filters. Call nftItems on TON through the Nodit API v3.
+      tags:
+      - nfts
+      parameters:
+      - name: address
+        in: query
+        description: 'NFT item address in any form. Maximum: 1000 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: owner_address
+        in: query
+        description: 'Address of the NFT item owner in any form. Maximum: 1000 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: collection_address
+        in: query
+        description: Collection address in any form.
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: index
+        in: query
+        description: 'Item index for the specified collection. Maximum: 1000 indexes.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: include_on_sale
+        in: query
+        description: Include NFT items listed in sales or auctions. Applies only when `owner_address` is provided.
+        schema:
+          type: boolean
+          default: false
+      - name: sort_by_last_transaction_lt
+        in: query
+        description: Sort NFT items by `last_transaction_lt` in descending order. Results may be inconsistent while paginating with `limit` and `offset`.
+        schema:
+          type: boolean
+      - name: limit
+        in: query
+        description: Limit the number of rows to return. Use with `offset` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 10
+          minimum: 1
+          maximum: 1000
+        example: 1
+      - name: offset
+        in: query
+        description: Skip the first N rows. Use with `limit` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: Address book that maps each raw address appearing in the response to its user-friendly form, DNS domain, and detected contract interfaces.
+                  metadata:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          is_indexed:
+                            type: boolean
+                            description: Whether the metadata for this address has been indexed. When `false`, `token_info` may not be available yet.
+                          token_info:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                description:
+                                  type: string
+                                  description: Description of the token from its metadata.
+                                extra:
+                                  type: object
+                                  additionalProperties: true
+                                  description: Additional metadata fields that are not covered by the other properties, for example `decimals`, `uri`, and resized image URLs.
+                                image:
+                                  type: string
+                                  description: URL of the token image from its metadata.
+                                is_nsfw:
+                                  type: boolean
+                                  description: Whether the token is flagged as NSFW (not safe for work) content.
+                                is_scam:
+                                  type: boolean
+                                  description: Whether the token is flagged as a scam.
+                                name:
+                                  type: string
+                                  description: Name of the token from its metadata.
+                                nft_index:
+                                  type: string
+                                  description: Index of the NFT item within its collection, as a decimal string. Present only for NFT items.
+                                symbol:
+                                  type: string
+                                  description: Ticker symbol of the token from its metadata. Present for Jettons.
+                                type:
+                                  type: string
+                                  description: Kind of token contract the metadata belongs to, for example `jetton_masters`, `nft_collections`, or `nft_items`.
+                                valid:
+                                  type: boolean
+                                  description: Whether the token metadata was retrieved and parsed successfully.
+                            description: List of token metadata entries (Jetton, NFT collection, or NFT item) associated with the address.
+                        description: Metadata entry. The key is the address of the token contract, in raw format `workchain:hex`.
+                    description: Metadata map keyed by raw address. Each entry holds the indexing status (`is_indexed`) and token information (`token_info`) for a Jetton or NFT address appearing in the response.
+                  nft_items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        address:
+                          type: string
+                          description: Address of the NFT item contract in raw format `workchain:hex`.
+                        auction_contract_address:
+                          type: string
+                          description: Address of the GetGems auction contract that currently holds the NFT item, in raw format `workchain:hex`. Present only when the item is listed in an auction.
+                        code_hash:
+                          type: string
+                          description: Hash of the NFT item contract code cell, base64 encoded.
+                        collection:
+                          type: object
+                          properties:
+                            address:
+                              type: string
+                              description: Address of the NFT collection contract in raw format `workchain:hex`.
+                            code_hash:
+                              type: string
+                              description: Hash of the NFT collection contract code cell, base64 encoded.
+                            collection_content:
+                              type: object
+                              additionalProperties: true
+                              description: Content data stored in the collection contract, such as the metadata `uri` or on-chain metadata attributes.
+                            data_hash:
+                              type: string
+                              description: Hash of the NFT collection contract data cell, base64 encoded.
+                            last_transaction_lt:
+                              type: string
+                              example: "0"
+                              description: Logical time (lt) of the last transaction of the NFT collection contract, as a decimal string.
+                            next_item_index:
+                              type: string
+                              description: Index that the collection assigns to the next minted NFT item, as a decimal string. It also equals the number of minted items when items are minted sequentially, and is `-1` for collections with non-sequential indexes.
+                            owner_address:
+                              type: string
+                              description: Address of the collection owner in raw format `workchain:hex`. `null` when the collection has no owner.
+                          description: NFT collection that the item belongs to. `null` when the item has no indexed collection.
+                        collection_address:
+                          type: string
+                          description: Address of the NFT collection that the item belongs to, in raw format `workchain:hex`. `null` for a standalone NFT item.
+                        content:
+                          type: object
+                          additionalProperties: true
+                          description: Content data stored in the NFT item contract, such as the metadata `uri` or on-chain metadata attributes.
+                        data_hash:
+                          type: string
+                          description: Hash of the NFT item contract data cell, base64 encoded.
+                        index:
+                          type: string
+                          description: Index of the NFT item within its collection, as a decimal string.
+                        init:
+                          type: boolean
+                          description: Whether the NFT item is initialized.
+                        last_transaction_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) of the last transaction of the NFT item contract, as a decimal string.
+                        on_sale:
+                          type: boolean
+                          description: Whether the NFT item is currently listed in a GetGems sale or auction, that is, the item is owned by a sale or auction contract.
+                        owner_address:
+                          type: string
+                          description: Address of the current owner of the NFT item, in raw format `workchain:hex`. When the item is on sale, this is the address of the sale or auction contract, and `real_owner` holds the seller.
+                        real_owner:
+                          type: string
+                          description: Address of the account that put the NFT item on sale or auction, in raw format `workchain:hex`. Present only when `on_sale` is `true`.
+                        sale_contract_address:
+                          type: string
+                          description: Address of the GetGems sale contract that currently holds the NFT item, in raw format `workchain:hex`. Present only when the item is listed in a fixed-price sale.
+                    description: List of NFT items that match the request filters.
+              example:
+                nft_items:
+                - address: 0:000000F6FCDC61D96265CA6B31BD98505AC3823B77FA8346264A5EBD7D1AB446
+                  init: true
+                  index: "4723"
+                  collection_address: 0:4357CFBB796F7E1CD0FF86111FEA43EAFF16A6184265FAA6A7BBC085CB550F2D
+                  owner_address: 0:BFC8EC1A8F60A38B598DC404B3039B6A51452837DB30ABA5C09C5EEA7ED79013
+                  content:
+                    uri: https://aquabreezewave.com/nft/guzlik0new.json
+                  last_transaction_lt: "46816713000001"
+                  code_hash: Bn/BKm/wQyuuG8RfXTYvb+AegQqlOYtL2Er3eSUWWrI=
+                  data_hash: S3LHQHsX63JZ8VBxtz7vcFFe2YDhycGxxwrSapmQaYg=
+                  collection:
+                    address: 0:4357CFBB796F7E1CD0FF86111FEA43EAFF16A6184265FAA6A7BBC085CB550F2D
+                    owner_address: 0:C71674D0FF9987A1CD71554D1C37B029E124214060B84CCADA068338B42627E9
+                    last_transaction_lt: "46816814000001"
+                    next_item_index: "4897"
+                    collection_content:
+                      uri: https://aquabreezewave.com/colnew.json
+                    data_hash: OoNgxCTmdeSxHdQzKmDE40D7m3+mBgrn9HxTvfNQ3Mk=
+                    code_hash: OshXvoj/zX5LKjBX5ydHu1G6QrsDn98PWZhU0sXLXT0=
+                  on_sale: false
+                  real_owner: 0:BFC8EC1A8F60A38B598DC404B3039B6A51452837DB30ABA5C09C5EEA7ED79013
+                address_book:
+                  0:000000F6FCDC61D96265CA6B31BD98505AC3823B77FA8346264A5EBD7D1AB446:
+                    user_friendly: EQAAAAD2_Nxh2WJlymsxvZhQWsOCO3f6g0YmSl69fRq0RjKj
+                    domain: null
+                    interfaces:
+                    - nft_item
+                  0:4357CFBB796F7E1CD0FF86111FEA43EAFF16A6184265FAA6A7BBC085CB550F2D:
+                    user_friendly: EQBDV8-7eW9-HND_hhEf6kPq_xamGEJl-qanu8CFy1UPLQDG
+                    domain: null
+                    interfaces:
+                    - nft_collection
+                  0:BFC8EC1A8F60A38B598DC404B3039B6A51452837DB30ABA5C09C5EEA7ED79013:
+                    user_friendly: UQC_yOwaj2Cji1mNxASzA5tqUUUoN9swq6XAnF7qfteQE4j7
+                    domain: null
+                    interfaces:
+                    - wallet_v4r2
+                metadata:
+                  0:000000F6FCDC61D96265CA6B31BD98505AC3823B77FA8346264A5EBD7D1AB446:
+                    is_indexed: true
+                    token_info:
+                    - valid: false
+                      type: nft_items
+                      nft_index: "4723"
+                  0:4357CFBB796F7E1CD0FF86111FEA43EAFF16A6184265FAA6A7BBC085CB550F2D:
+                    is_indexed: true
+                    token_info:
+                    - valid: false
+                      type: nft_collections
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

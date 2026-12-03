@@ -1,0 +1,206 @@
+openapi: 3.1.0
+info:
+  title: TON - Get wallet states
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/walletStates:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-walletStates
+      summary: Get wallet states
+      description: Query wallet information for the specified addresses.
+      x-seo-description: Query wallet information for the specified addresses. Call walletStates on TON through the Nodit API v3.
+      tags:
+      - accounts
+      parameters:
+      - name: address
+        in: query
+        description: 'List of addresses in any form. Maximum: 1000 addresses.'
+        required: true
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+        example:
+        - EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      - name: code_hash
+        in: query
+        description: Filter the requested addresses by contract code hash. Repeat the parameter to supply multiple hashes.
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: Address book for the addresses that appear in the response, keyed by raw address. Each entry holds the user-friendly form, the DNS domain, and the detected interfaces of the address.
+                  metadata:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          is_indexed:
+                            type: boolean
+                            description: Whether the metadata for this address has been indexed. When `false`, `token_info` may not be available yet.
+                          token_info:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                description:
+                                  type: string
+                                  description: Description of the token from its metadata.
+                                extra:
+                                  type: object
+                                  additionalProperties: true
+                                  description: Additional metadata fields that are not covered by the other properties, for example `decimals`, `uri`, and resized image URLs.
+                                image:
+                                  type: string
+                                  description: URL of the token image from its metadata.
+                                is_nsfw:
+                                  type: boolean
+                                  description: Whether the token is flagged as NSFW (not safe for work) content.
+                                is_scam:
+                                  type: boolean
+                                  description: Whether the token is flagged as a scam.
+                                name:
+                                  type: string
+                                  description: Name of the token from its metadata.
+                                nft_index:
+                                  type: string
+                                  description: Index of the NFT item within its collection, as a decimal string. Present only for NFT items.
+                                symbol:
+                                  type: string
+                                  description: Ticker symbol of the token from its metadata. Present for Jettons.
+                                type:
+                                  type: string
+                                  description: Kind of token contract the metadata belongs to, for example `jetton_masters`, `nft_collections`, or `nft_items`.
+                                valid:
+                                  type: boolean
+                                  description: Whether the token metadata was retrieved and parsed successfully.
+                            description: List of token metadata entries (Jetton, NFT collection, or NFT item) associated with the address.
+                        description: Metadata entry. The key is the address of the token contract, in raw format `workchain:hex`.
+                    description: Token metadata for the addresses that appear in the response, keyed by raw address. Each entry indicates whether the address is indexed and holds its token information, such as Jetton, NFT collection, or NFT item data.
+                  wallets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        address:
+                          type: string
+                          description: Account address in raw format `workchain:hex`.
+                        balance:
+                          type: string
+                          description: Account balance in nanograms, as a decimal string.
+                        code_hash:
+                          type: string
+                          description: Hash of the smart contract code of the account, in base64.
+                        extra_currencies:
+                          type: object
+                          additionalProperties:
+                            type: string
+                          description: Extra currency balances of the account as a map from currency ID to amount, where the amount is a decimal string.
+                        is_signature_allowed:
+                          type: boolean
+                          description: Whether signature authentication is enabled for the wallet. Present for wallet v5 only.
+                        is_wallet:
+                          type: boolean
+                          description: '`true` if the account is a recognized wallet contract; otherwise `false`.'
+                        last_transaction_hash:
+                          type: string
+                          description: Hash of the most recent transaction of the account, in base64.
+                        last_transaction_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) of the most recent transaction of the account, as a decimal string.
+                        seqno:
+                          type: integer
+                          description: 'Wallet sequence number (seqno). Used for replay protection: each outgoing transaction must include the current `seqno`, which then increases by 1.'
+                        status:
+                          type: string
+                          description: 'Account status: `uninit`, `frozen`, `active`, or `nonexist`.'
+                        suspended:
+                          type: boolean
+                          description: '`true` if the account has been suspended by a governance decision; otherwise `false`.'
+                        wallet_id:
+                          type: integer
+                          description: Subwallet ID of the wallet, which allows several wallets to be created from one key. Present for wallet v3 and later.
+                        wallet_type:
+                          type: string
+                          description: Recognized wallet contract type, such as `wallet v3 r2`, `wallet v4 r2`, or `wallet v5 r1`. Omitted if the account is not a recognized wallet.
+                    description: Array of wallet states for the requested addresses.
+              example:
+                wallets:
+                - address: 0:B941E620DF58205A590B0D6EBE919C66B9BCEA7FCFD34F75633D221B7FA430A8
+                  is_wallet: true
+                  wallet_type: wallet v4 r2
+                  seqno: 306
+                  wallet_id: 698983191
+                  balance: "450160030"
+                  status: active
+                  code_hash: /rX/aCDi/w2Ug+fg1iyBfYRniftK5YDIeIZtlZ2r1cA=
+                  last_transaction_hash: RstqIOXPnun8qlq22k20gYz3C0rWFJG844ogiHhM4jc=
+                  last_transaction_lt: "119175459000033"
+                address_book:
+                  0:B941E620DF58205A590B0D6EBE919C66B9BCEA7FCFD34F75633D221B7FA430A8:
+                    user_friendly: UQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqAaI
+                    domain: null
+                    interfaces:
+                    - wallet_v4r2
+                metadata: {}
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

@@ -1,0 +1,412 @@
+openapi: 3.1.0
+info:
+  title: TON - Get messages
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/messages:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-messages
+      summary: Get messages
+      description: |-
+        Query messages that match the specified filters.
+
+        > 🚧 Query range limits
+        > `limit` can be at most 100, `offset` must be 0 or greater, and `offset + limit` must not exceed 10,000. Requests outside this range return `422` instead of truncated results.
+      x-seo-description: Query messages that match the specified filters. Call messages on TON through the Nodit API v3.
+      tags:
+      - blockchain-data
+      parameters:
+      - name: msg_hash
+        in: query
+        description: Message hash in hex, base64, or base64url form.
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+        example: 3KKIL6PiMzHxz90KQ/9o1PNfvExh0yPB2cjNHu1rXjE=
+      - name: body_hash
+        in: query
+        description: Hash of message body.
+        schema:
+          type: string
+      - name: source
+        in: query
+        description: Source account address in hex, base64, or base64url form. Set this parameter to `null` to return external messages.
+        schema:
+          type: string
+      - name: destination
+        in: query
+        description: Destination account address in hex, base64, or base64url form. Set this parameter to `null` to return log messages.
+        schema:
+          type: string
+      - name: opcode
+        in: query
+        description: Opcode of message in hex or signed 32-bit decimal form. An unprefixed value that parses as unsigned 32-bit hexadecimal is interpreted as hexadecimal.
+        schema:
+          type: string
+      - name: start_utime
+        in: query
+        description: Query messages where `created_at` is at or after the specified timestamp.
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: end_utime
+        in: query
+        description: Query messages where `created_at` is at or before the specified timestamp.
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: start_lt
+        in: query
+        description: Query messages where `created_lt` is at or above the specified value.
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - name: end_lt
+        in: query
+        description: Query messages where `created_lt` is at or below the specified value.
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - name: direction
+        in: query
+        description: Direction of the message.
+        schema:
+          type: string
+          enum:
+          - in
+          - out
+      - name: exclude_externals
+        in: query
+        description: Exclude external messages.
+        schema:
+          type: boolean
+      - name: only_externals
+        in: query
+        description: Return only external messages.
+        schema:
+          type: boolean
+      - name: limit
+        in: query
+        description: Limit the number of rows to return. Use with `offset` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 10
+          minimum: 1
+          maximum: 1000
+        example: 1
+      - name: offset
+        in: query
+        description: Skip the first N rows. Use with `limit` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: sort
+        in: query
+        description: Sort messages by `lt`. To return the latest messages with `sort=desc`, set `start_lt` to `1`.
+        schema:
+          type: string
+          default: desc
+          enum:
+          - asc
+          - desc
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: Address book that maps each raw address appearing in the response to its user-friendly form, DNS domain, and detected contract interfaces.
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        bounce:
+                          type: boolean
+                          description: Bounce flag of an internal message. If `true`, the message is returned to the sender when its processing fails. `null` for external messages.
+                        bounced:
+                          type: boolean
+                          description: Returns `true` if this internal message is itself a bounced message returned after a failed delivery; otherwise `false`. `null` for external messages.
+                        created_at:
+                          type: string
+                          example: "0"
+                          description: Unix timestamp in seconds when the message was created, as a decimal string. `null` for external inbound messages.
+                        created_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) when the message was created, as a decimal string. `null` for external inbound messages.
+                        decoded_opcode:
+                          type: string
+                          description: Human-readable name of `opcode` when it is recognized, for example `jetton_transfer`. `null` if the opcode is unknown.
+                        destination:
+                          type: string
+                          description: Recipient account address in raw format `workchain:hex`. `null` for external outbound messages.
+                        extra_flags:
+                          type: string
+                          description: Extra flags of an internal message as a decimal string. The value occupies the message header field that previously held `ihr_fee`. `null` for external messages.
+                        fwd_fee:
+                          type: string
+                          example: "0"
+                          description: Forwarding fee paid for delivering this internal message, in nanograms. `null` for external messages.
+                        hash:
+                          type: string
+                          description: Hash of the message, base64 encoded.
+                        hash_norm:
+                          type: string
+                          description: Normalized hash of an external inbound message, base64 encoded. It stays the same across re-serializations of the message, as defined in TEP-467. Present only for external inbound messages.
+                        ihr_disabled:
+                          type: boolean
+                          description: Returns `true` if Instant Hypercube Routing (IHR) is disabled for this internal message; otherwise `false`. `null` for external messages.
+                        ihr_fee:
+                          type: string
+                          example: "0"
+                          description: Instant Hypercube Routing (IHR) fee of an internal message, in nanograms. `null` for external messages.
+                        import_fee:
+                          type: string
+                          example: "0"
+                          description: Import fee of an external inbound message, in nanograms. `null` for other message types.
+                        in_msg_tx_hash:
+                          type: string
+                          description: Hash of the transaction that received this message as its inbound message, base64 encoded. Omitted if that transaction is not known.
+                        init_state:
+                          type: object
+                          properties:
+                            body:
+                              type: string
+                              description: Serialized content (the message body, or the `StateInit` when used as `init_state`) in BoC format, base64 encoded.
+                            decoded:
+                              type: object
+                              description: Content decoded into a structured object when its format is recognized, for example a text comment or a known contract message. `null` if it cannot be decoded.
+                            hash:
+                              type: string
+                              description: Hash of the content cell, base64 encoded.
+                          description: '`StateInit` attached to the message (contract code and initial data used for deployment): its hash, base64-encoded BoC, and decoded form. `null` if the message carries no `StateInit`.'
+                        message_content:
+                          type: object
+                          properties:
+                            body:
+                              type: string
+                              description: Serialized content (the message body, or the `StateInit` when used as `init_state`) in BoC format, base64 encoded.
+                            decoded:
+                              type: object
+                              description: Content decoded into a structured object when its format is recognized, for example a text comment or a known contract message. `null` if it cannot be decoded.
+                            hash:
+                              type: string
+                              description: Hash of the content cell, base64 encoded.
+                          description: 'Body of the message: its hash, base64-encoded BoC, and decoded form when the body is recognized.'
+                        opcode:
+                          type: string
+                          description: Operation code (opcode) of the message, taken from the first 32 bits of the message body. The API returns it as a hexadecimal string such as `0x0f8a7ea5`; `null` if the body has no opcode.
+                        out_msg_tx_hash:
+                          type: string
+                          description: Hash of the transaction that created this message as one of its outbound messages, base64 encoded. Omitted for messages that were not sent by a transaction, such as external inbound messages.
+                        source:
+                          type: string
+                          description: Sender account address in raw format `workchain:hex`. `null` for external inbound messages.
+                        value:
+                          type: string
+                          example: "0"
+                          description: Amount of GRAM transferred with this internal message, in nanograms. `null` for external messages.
+                        value_extra_currencies:
+                          type: object
+                          additionalProperties:
+                            type: string
+                          description: Extra currencies transferred with this message, as a map from currency ID to amount (decimal string). Empty if no extra currency is transferred.
+                    description: List of messages that match the request filters.
+                  metadata:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          is_indexed:
+                            type: boolean
+                            description: Whether the metadata for this address has been indexed. When `false`, `token_info` may not be available yet.
+                          token_info:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                description:
+                                  type: string
+                                  description: Description of the token from its metadata.
+                                extra:
+                                  type: object
+                                  additionalProperties: true
+                                  description: Additional metadata fields that are not covered by the other properties, for example `decimals`, `uri`, and resized image URLs.
+                                image:
+                                  type: string
+                                  description: URL of the token image from its metadata.
+                                is_nsfw:
+                                  type: boolean
+                                  description: Whether the token is flagged as NSFW (not safe for work) content.
+                                is_scam:
+                                  type: boolean
+                                  description: Whether the token is flagged as a scam.
+                                name:
+                                  type: string
+                                  description: Name of the token from its metadata.
+                                nft_index:
+                                  type: string
+                                  description: Index of the NFT item within its collection, as a decimal string. Present only for NFT items.
+                                symbol:
+                                  type: string
+                                  description: Ticker symbol of the token from its metadata. Present for Jettons.
+                                type:
+                                  type: string
+                                  description: Kind of token contract the metadata belongs to, for example `jetton_masters`, `nft_collections`, or `nft_items`.
+                                valid:
+                                  type: boolean
+                                  description: Whether the token metadata was retrieved and parsed successfully.
+                            description: List of token metadata entries (Jetton, NFT collection, or NFT item) associated with the address.
+                        description: Metadata entry. The key is the address of the token contract, in raw format `workchain:hex`.
+                    description: Metadata map keyed by raw address. Each entry holds the indexing status (`is_indexed`) and token information (`token_info`) for a Jetton or NFT address appearing in the response.
+              example:
+                messages:
+                - hash: 3KKIL6PiMzHxz90KQ/9o1PNfvExh0yPB2cjNHu1rXjE=
+                  source: null
+                  destination: 0:B941E620DF58205A590B0D6EBE919C66B9BCEA7FCFD34F75633D221B7FA430A8
+                  value: null
+                  value_extra_currencies: null
+                  fwd_fee: null
+                  ihr_fee: null
+                  extra_flags: null
+                  created_lt: null
+                  created_at: null
+                  opcode: "0x68b1f95c"
+                  decoded_opcode: null
+                  ihr_disabled: null
+                  bounce: null
+                  bounced: null
+                  import_fee: "0"
+                  in_msg_tx_hash: RstqIOXPnun8qlq22k20gYz3C0rWFJG844ogiHhM4jc=
+                  message_content:
+                    hash: 3QnjsyV42pPjeluassfNSAGwd5Qs1ezZlXnLQxJoq4c=
+                    body: te6cckEBAgEAjQABnGix+VwC99BrO10ZI5LvT8E5XLId4nLLTUGv8oQJIr9/17UT4xl8/qwq2E4/g18BhBtItKCFHOMKJRtSk7KX2g8pqaMXawf40AAAATEAAwEAc0IAe7DE6mlmE+05R8zgswRwXaRNEWp/P4Hr57GNkJk7qg6gjw0YAAAAAAAAAAAAAAAAAABnE0Yp...
+                    decoded:
+                      '@type': wallet_signed_v4
+                      signature: 68B1F95C02F7D06B3B5D192392EF4FC1395CB21DE272CB4D41AFF2840922BF7FD7B513E3197CFEAC2AD84E3F835F01841B48B4A0851CE30A251B5293B297DA0F
+                      subwallet_id: "698983191"
+                      valid_until: "1795684560"
+                      msg_seqno: "305"
+                      op:
+                        '@type': simple_send
+                        msgs:
+                          '@type': msgs_1
+                          msg_1:
+                            mode: "3"
+                            msg:
+                              '@type': message
+                              info:
+                                '@type': int_msg_info
+                                ihr_disabled: true
+                                bounce: false
+                                bounced: false
+                                src:
+                                  '@type': addr_none
+                                dest:
+                                  '@type': addr_std
+                                  anycast:
+                                    '@type': nothing_from_maybe
+                                  workchain_id: "0"
+                                  address: F76189D4D2CC27DA728F99C16608E0BB489A22D4FE7F03D7CF631B213277541D
+                                value:
+                                  '@type': currencies
+                                  grams:
+                                    '@type': nanograms
+                                    amount:
+                                      '@type': var_uint
+                                      len: "4"
+                                      value: "300000000"
+                                  other:
+                                    '@type': extra_currencies
+                                    dict:
+                                      '@type': hashmap_empty
+                                ihr_fee:
+                                  '@type': nanograms
+                                  amount:
+                                    '@type': var_uint
+                                    len: "0"
+                                    value: "0"
+                                fwd_fee:
+                                  '@type': nanograms
+                                  amount:
+                                    '@type': var_uint
+                                    len: "0"
+                                    value: "0"
+                                created_lt: "0"
+                                created_at: "0"
+                              init:
+                                '@type': nothing_from_maybe
+                              body:
+                                '@type': first_from_either
+                                value: te6ccgEBAQEACAAAC2cTRikwIA==
+                  init_state: null
+                  hash_norm: KWMY2zPsMNxWkvXKWurm/+Pqg9FY7i78e8RLsbeu5eA=
+                address_book:
+                  0:B941E620DF58205A590B0D6EBE919C66B9BCEA7FCFD34F75633D221B7FA430A8:
+                    user_friendly: UQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqAaI
+                    domain: null
+                    interfaces:
+                    - wallet_v4r2
+                metadata: {}
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

@@ -30,7 +30,8 @@ components:
       - confirmed
       - finalized
     MinContextSlot:
-      type: string
+      type: integer
+      format: uint64
       description: The minimum slot that the request can be evaluated at.
     SuccessfulResponse:
       type: object
@@ -160,6 +161,7 @@ paths:
                   default: getEpochInfo
                 params:
                   type: array
+                  x-positional: true
                   minItems: 1
                   maxItems: 1
                   description: |

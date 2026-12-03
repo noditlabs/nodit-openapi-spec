@@ -1,0 +1,499 @@
+openapi: 3.1.0
+info:
+  title: TON - Get multisig orders
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/multisig/orders:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-multisigOrders
+      summary: Get multisig orders
+      description: |-
+        Query multisig orders that match the specified filters.
+
+        > 🚧 Query range limits
+        > `limit` can be at most 100, `offset` must be 0 or greater, and `offset + limit` must not exceed 10,000. Requests outside this range return `422` instead of truncated results.
+      x-seo-description: Query multisig orders that match the specified filters. Call multisigOrders on TON through the Nodit API v3.
+      tags:
+      - multisig
+      parameters:
+      - name: address
+        in: query
+        description: 'Order address in any form. Maximum: 1024 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: multisig_address
+        in: query
+        description: 'Address of the corresponding multisig wallet in any form. Maximum: 1024 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+        example: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      - name: parse_actions
+        in: query
+        description: Parse order actions.
+        schema:
+          type: boolean
+          default: false
+      - name: limit
+        in: query
+        description: Limit the number of rows to return. Use with `offset` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 10
+          minimum: 1
+          maximum: 1024
+        example: 1
+      - name: offset
+        in: query
+        description: Skip the first N rows. Use with `limit` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: sort
+        in: query
+        description: Sort orders by `last_transaction_lt`.
+        schema:
+          type: string
+          default: desc
+          enum:
+          - asc
+          - desc
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: Address book that maps each raw address appearing in the response to its user-friendly form, DNS domain, and detected contract interfaces.
+                  orders:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        actions:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              body_raw:
+                                description: Base64-encoded message body.
+                                anyOf:
+                                - type: string
+                                  format: byte
+                                  nullable: true
+                                - type: array
+                                  items:
+                                    type: integer
+                              destination:
+                                type: string
+                                description: Destination address of the message that the action sends, in raw format `workchain:hex`. `null` for actions that do not send a message, such as `multisig_update_params`.
+                              error:
+                                type: string
+                                description: Error message returned when the action could not be decoded. `null` when `parsed` is `true`.
+                              parsed:
+                                type: boolean
+                                description: Whether the action was decoded successfully. When `false`, `error` contains the reason.
+                              parsed_body:
+                                description: Decoded message body. Fields depend on `parsed_body_type`.
+                                anyOf:
+                                - type: object
+                                  properties:
+                                    comment:
+                                      type: string
+                                      description: Text comment carried in the message body. When `encrypted` is `true`, this holds the encrypted comment data instead of readable text. Empty when the message has no comment.
+                                    encrypted:
+                                      type: boolean
+                                      description: Whether the comment is encrypted, that is, the message body starts with opcode `0x2167da4b`.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    amount:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of jettons to transfer, in the Jetton's base units, as a decimal string.
+                                    destination:
+                                      type: string
+                                      nullable: true
+                                      description: Address of the new owner of the jettons, in raw format `workchain:hex`.
+                                    response:
+                                      type: string
+                                      nullable: true
+                                      description: Response destination address in raw format `workchain:hex`. It receives the confirmation of a successful transfer together with the remaining GRAM.
+                                    custom_payload:
+                                      type: string
+                                      format: byte
+                                      nullable: true
+                                      description: Optional custom data of the transfer, serialized in BoC format and base64 encoded. `null` when it is not set.
+                                    forward_amount:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of GRAM, in nanograms, to forward to the destination address with the transfer notification, as a decimal string.
+                                    comment:
+                                      type: string
+                                      description: Comment decoded from `forward_payload` when `payload_sum_type` is `TextComment` or `EncryptedTextComment`. For an encrypted comment this holds the encrypted data.
+                                    encrypted_comment:
+                                      type: boolean
+                                      description: Whether the comment in `forward_payload` is encrypted.
+                                    forward_payload:
+                                      type: string
+                                      format: byte
+                                      nullable: true
+                                      description: Payload to forward to the destination address with the transfer notification, serialized in BoC format and base64 encoded. `null` when it is not set.
+                                    payload_sum_type:
+                                      type: string
+                                      description: 'Detected type of `forward_payload`: `TextComment`, `EncryptedTextComment`, `StonfiSwap`, or `Unknown`. Empty when the forward payload is empty.'
+                                    stonfi_swap_body:
+                                      type: object
+                                      additionalProperties: true
+                                      nullable: true
+                                      description: Decoded STON.fi swap parameters (`jetton_wallet`, `min_amount`, `user_address`). Present when `payload_sum_type` is `StonfiSwap`, otherwise `null`.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    new_owner:
+                                      type: string
+                                      nullable: true
+                                      description: Address of the new owner of the NFT item, in raw format `workchain:hex`.
+                                    response_destination:
+                                      type: string
+                                      nullable: true
+                                      description: Address that receives the confirmation of a successful transfer together with the remaining GRAM, in raw format `workchain:hex`.
+                                    custom_payload:
+                                      type: string
+                                      format: byte
+                                      nullable: true
+                                      description: Optional custom data of the transfer, serialized in BoC format and base64 encoded. `null` when it is not set.
+                                    forward_amount:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of GRAM, in nanograms, to forward to the new owner with the ownership notification, as a decimal string.
+                                    forward_payload:
+                                      type: string
+                                      format: byte
+                                      nullable: true
+                                      description: Payload to forward to the new owner with the ownership notification, serialized in BoC format and base64 encoded. `null` when it is not set.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    amount:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of jettons to burn, in the Jetton's base units, as a decimal string.
+                                    response_destination:
+                                      type: string
+                                      nullable: true
+                                      description: Address that receives the confirmation of a successful burn together with the remaining GRAM, in raw format `workchain:hex`.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    to_address:
+                                      type: string
+                                      nullable: true
+                                      description: Address of the owner whose Jetton wallet receives the forwarded action, in raw format `workchain:hex`.
+                                    ton_amount:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of GRAM, in nanograms, that the Jetton master attaches to the message sent to the target Jetton wallet, as a decimal string.
+                                    action_type:
+                                      type: string
+                                      description: 'Type of the action that the Jetton master forwards to the Jetton wallet: `JettonTransfer`, `JettonBurn`, `JettonSetStatus`, or `Unknown`.'
+                                    action_data:
+                                      type: string
+                                      format: byte
+                                      nullable: true
+                                      description: Message body of the forwarded action, serialized in BoC format and base64 encoded.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    new_admin_address:
+                                      type: string
+                                      nullable: true
+                                      description: Address of the new admin of the Jetton master, in raw format `workchain:hex`.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    new_metadata_url:
+                                      type: string
+                                      description: New metadata URL to set for the Jetton.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    to_address:
+                                      type: string
+                                      nullable: true
+                                      description: Address of the recipient of the minted jettons, in raw format `workchain:hex`.
+                                    ton_amount:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of GRAM, in nanograms, sent to the recipient's Jetton wallet with the mint message, as a decimal string.
+                                    jetton_amount:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of jettons to mint, in the Jetton's base units, as a decimal string.
+                                - type: object
+                                  properties:
+                                    opcode:
+                                      type: integer
+                                      format: int64
+                                      minimum: 0
+                                      description: Opcode of the mint message, returned as an unsigned 32-bit integer. Either `0x15` or `0x642b7d07`.
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    to_address:
+                                      type: string
+                                      nullable: true
+                                      description: Address of the recipient of the minted jettons, in raw format `workchain:hex`.
+                                    ton_amount:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of GRAM, in nanograms, sent to the recipient's Jetton wallet with the mint message, as a decimal string.
+                                    master_msg_query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: '`query_id` of the nested message that the Jetton master sends to the recipient''s Jetton wallet, as a 64-bit unsigned integer.'
+                                    master_msg_jetton_amount:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of jettons to mint as specified in the nested message, in the Jetton's base units, as a decimal string.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    new_status:
+                                      type: integer
+                                      minimum: 0
+                                      maximum: 255
+                                      description: New status value to set on the Jetton wallet, as an 8-bit unsigned integer. In Jettons with governance, the status controls whether the wallet can send or receive jettons.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                - type: object
+                                  properties:
+                                    new_threshold:
+                                      type: integer
+                                      minimum: 0
+                                      maximum: 255
+                                      description: New number of approvals required to execute an order of the multisig wallet.
+                                    new_signers:
+                                      type: array
+                                      items:
+                                        type: string
+                                        nullable: true
+                                      nullable: true
+                                      description: New list of signer addresses of the multisig wallet, in raw format `workchain:hex`.
+                                    new_proposers:
+                                      type: array
+                                      items:
+                                        type: string
+                                        nullable: true
+                                      nullable: true
+                                      description: New list of proposer addresses of the multisig wallet, in raw format `workchain:hex`. `null` when the action sets no proposers.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    validator_address:
+                                      type: string
+                                      nullable: true
+                                      description: New validator address to set on the single nominator pool, in raw format `workchain:hex`.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    coins:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of GRAM to withdraw from the single nominator pool, in nanograms, as a decimal string.
+                                - type: object
+                                  properties:
+                                    opcode:
+                                      type: integer
+                                      format: int64
+                                      minimum: 0
+                                      description: Opcode read from the first 32 bits of the message body, returned as an unsigned 32-bit integer.
+                                    data:
+                                      type: string
+                                      format: byte
+                                      nullable: true
+                                      description: Full message body, serialized in BoC format and base64 encoded.
+                                - type: object
+                                  properties:
+                                    query_id:
+                                      type: integer
+                                      minimum: 0
+                                      description: Arbitrary request identifier (`query_id`) set by the sender of the message, as a 64-bit unsigned integer.
+                                    send_mode:
+                                      type: integer
+                                      minimum: 0
+                                      maximum: 255
+                                      description: Send mode to use for the message that the vesting contract is asked to send, as an 8-bit unsigned integer.
+                                    destination:
+                                      type: string
+                                      nullable: true
+                                      description: Destination address of the message that the vesting contract is asked to send, in raw format `workchain:hex`.
+                                    value:
+                                      type: string
+                                      nullable: true
+                                      description: Amount of GRAM attached to the message that the vesting contract is asked to send, in nanograms, as a decimal string.
+                                    message_body:
+                                      type: string
+                                      format: byte
+                                      nullable: true
+                                      description: Body of the message that the vesting contract is asked to send, serialized in BoC format and base64 encoded. `null` when the message has no body.
+                                    comment:
+                                      type: string
+                                      description: Text comment decoded from `message_body` when the body is a plain text comment. Empty otherwise.
+                                - description: Other or unrecognized details.
+                              parsed_body_type:
+                                type: string
+                                description: Type of the decoded message body, which determines the fields of `parsed_body`. One of `ton_transfer`, `jetton_transfer`, `jetton_burn`, `jetton_mint`, `jetton_top_up`, `jetton_change_admin`, `jetton_claim_admin`, `jetton_change_content`, `jetton_call_to`, `jetton_set_status`, `nft_transfer`, `single_nominator_withdraw`, `single_nominator_change_validator`, `vesting_internal_transfer`, `multisig_update_params`, or `unknown`.
+                              send_mode:
+                                type: integer
+                                description: Send mode of the message that the action sends, as an 8-bit unsigned integer.
+                              value:
+                                type: string
+                                description: Amount of GRAM attached to the message that the action sends, in nanograms, as a decimal string.
+                          description: List of actions contained in the order, decoded from `order_boc`. Populated only when the request sets `parse_actions` to `true`.
+                        address:
+                          type: string
+                          description: Address of the order contract in raw format `workchain:hex`.
+                        approvals_mask:
+                          type: string
+                          description: Bitmask of the signers that have approved the order, as a decimal string. Bit `i` is set when the signer at index `i` of `signers` has approved.
+                        approvals_num:
+                          type: integer
+                          description: Number of approvals the order has collected so far.
+                        code_hash:
+                          type: string
+                          description: Hash of the order contract code cell, base64 encoded.
+                        data_hash:
+                          type: string
+                          description: Hash of the order contract data cell, base64 encoded.
+                        expiration_date:
+                          type: integer
+                          description: Unix timestamp in seconds after which the order expires and can no longer be approved or executed.
+                        last_transaction_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) of the last transaction of the order contract, as a decimal string.
+                        multisig_address:
+                          type: string
+                          description: Address of the multisig wallet that the order belongs to, in raw format `workchain:hex`.
+                        order_boc:
+                          type: string
+                          description: Order content, a dictionary of the actions to execute, serialized in BoC format and base64 encoded.
+                        order_seqno:
+                          type: string
+                          description: Sequence number of the order within the multisig wallet, as a decimal string.
+                        sent_for_execution:
+                          type: boolean
+                          description: Whether the order has collected enough approvals and has already been sent to the multisig wallet for execution.
+                        signers:
+                          type: array
+                          items:
+                            type: string
+                          description: Addresses of the signers that can approve the order, in raw format `workchain:hex`. The position of an address in this list is the signer index used in `approvals_mask`.
+                        threshold:
+                          type: integer
+                          description: Number of approvals required to execute the order.
+                    description: List of multisig orders that match the request filters.
+              example:
+                orders: []
+                address_book: {}
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

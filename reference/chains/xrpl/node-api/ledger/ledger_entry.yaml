@@ -321,10 +321,24 @@ paths:
                               description: The preauthorized account address.
                             authorized_credentials:
                               type: array
-                              description: The list of credentials used for the preauthorization.
+                              minItems: 1
+                              maxItems: 8
+                              description: List of credentials that received the preauthorization (1 to 8).
                               items:
                                 type: object
                                 description: Credential data.
+                                required:
+                                - issuer
+                                - credential_type
+                                properties:
+                                  issuer:
+                                    type: string
+                                    description: Address of the account that issued the credential.
+                                    example: rsUiUMpnrgxQp24dJYZDhmV4bE3aBtQyt8
+                                  credential_type:
+                                    type: string
+                                    description: Type of the credential as issued, as a hexadecimal string.
+                                    example: 746573742D63726564656E7469616C
                         - title: Deposit Preauth Entry ID
                           type: string
                           description: The ID of the DepositPreauth ledger entry.

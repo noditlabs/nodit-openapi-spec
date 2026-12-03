@@ -114,6 +114,21 @@ components:
         withdrawalsRoot:
           type: string
           description: Root hash of the withdrawals trie (EIP-4895)
+    BlockWithAccessList:
+      allOf:
+      - $ref: '#/components/schemas/Block'
+      - type: object
+        properties:
+          blockAccessListHash:
+            type: string
+            description: |-
+              Hash of the block access list (EIP-7928) (32 bytes, hex). Commits to the accounts, storage, balances, nonces, and code accessed or modified during block execution; retrieve the list itself with `eth_getBlockAccessList`.
+              Included only in blocks after the Glamsterdam hard fork on networks where it is active (Ethereum Sepolia). Ethereum Mainnet and other EVM chains do not return this field.
+          slotNumber:
+            type: string
+            description: |-
+              Beacon chain slot number in which the block was proposed (EIP-7843, hex).
+              Included only in blocks after the Glamsterdam hard fork on networks where it is active (Ethereum Sepolia). Ethereum Mainnet and other EVM chains do not return this field.
     Transaction:
       type: object
       description: An EVM transaction object containing details of a transaction included in a block.
@@ -347,6 +362,7 @@ paths:
                   example: eth_getBlockByNumber
                 params:
                   type: array
+                  x-positional: true
                   items:
                     oneOf:
                     - title: Block Number or Tag
@@ -427,7 +443,7 @@ paths:
                     amount: "0xbd4f74"
                   withdrawalsRoot: "0xfc59eb2b12a8b3b8f5f8cfb03f1c335734883d17edd226cf10d68e2b32b908df"
               schema:
-                $ref: '#/components/schemas/Block'
+                $ref: '#/components/schemas/BlockWithAccessList'
         "401":
           $ref: '#/components/responses/401'
         "403":
