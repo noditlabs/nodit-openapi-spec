@@ -146,18 +146,21 @@ paths:
                   default: getRecentPrioritizationFees
                 params:
                   type: array
+                  x-positional: true
                   minItems: 0
                   maxItems: 1
                   description: |
                     It contains following items:
                     1. Account addresses (`optional`)
                   items:
-                    title: Account addresses
-                    type: array
-                    description: |
-                      An array of Account addresses (up to a maximum of 128 addresses), as base-58 encoded strings. If this parameter is provided, the response will reflect a fee to land a transaction locking all of the provided accounts as writable.
-                    items:
-                      type: string
+                    oneOf:
+                    - title: Account addresses
+                      type: array
+                      maxItems: 128
+                      description: |
+                        An array of Account addresses (up to a maximum of 128 addresses), as base-58 encoded strings. If this parameter is provided, the response will reflect a fee to land a transaction locking all of the provided accounts as writable.
+                      items:
+                        type: string
               example:
                 jsonrpc: "2.0"
                 id: 1

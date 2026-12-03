@@ -1,0 +1,234 @@
+openapi: 3.1.0
+info:
+  title: TON - Get address information
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getAddressInformation:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-getAddressInformation
+      summary: Get address information
+      description: Returns the current state of any account on the TON blockchain. Includes the balance (in nanograms), smart contract code and data (if deployed), account status, and a reference to the last transaction. This is the primary endpoint for checking if an address exists and what's deployed there.
+      x-seo-description: Returns the current state of any account on the TON blockchain. Call getAddressInformation on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - address
+              properties:
+                address:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_addr
+                  description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+                seqno:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Masterchain block sequence number. Query the account state as it was at this block height. If omitted, returns the current state.
+            example:
+              address: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - raw.fullAccountState
+                        default: raw.fullAccountState
+                        description: TonLib type identifier for full account state responses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      balance:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::int256
+                        description: The account balance in nanograms (the smallest unit of GRAM). 1 GRAM = 1,000,000,000 nanograms (10^9), so divide by 10^9 to get the human-readable GRAM amount. Refer to the [units and decimals guide](https://docs.ton.org/onboarding/wallet-apps/deep-links#jetton-transfer) for more context.
+                      extra_currencies:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - extraCurrency
+                              default: extraCurrency
+                              description: TonLib type identifier for extra currency balance entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            id:
+                              type: integer
+                              format: int32
+                              description: A 32-bit integer identifying the extra currency. Currency IDs are defined at the blockchain configuration level and stored in `ConfigParam 7` of the masterchain. The [extra-currency minting documentation](https://docs.ton.org/foundations/extra-currencies#minting) describes the process.
+                            amount:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::int256
+                              description: Currency balance amount as a decimal string.
+                          required:
+                          - '@type'
+                          - id
+                          - amount
+                        description: Array of non-GRAM currency balances held by this account. Each entry contains a currency ID (integer) and balance amount (decimal string). Empty array if the account holds no extra currencies.
+                      last_transaction_id:
+                        type: object
+                        additionalProperties: false
+                        description: Reference to the most recent transaction. Use as starting point for getTransactions.
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - internal.transactionId
+                            default: internal.transactionId
+                            description: TonLib type identifier for transaction ID references. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          lt:
+                            type: string
+                            description: Logical time of the transaction. Use together with its hash for pagination and lookups.
+                            x-usrv-cpp-type: std::int64_t
+                          hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: SHA-256 hash of this transaction, encoded in base64.
+                        required:
+                        - '@type'
+                        - lt
+                        - hash
+                      block_id:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ton.blockIdExt
+                            default: ton.blockIdExt
+                            description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          workchain:
+                            type: integer
+                            description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                          shard:
+                            type: string
+                            x-usrv-cpp-type: std::int64_t
+                            description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                          seqno:
+                            type: integer
+                            description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                          root_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                          file_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                        required:
+                        - '@type'
+                        - workchain
+                        - shard
+                        - seqno
+                        - root_hash
+                        - file_hash
+                        description: Full block identifier where this event occurred.
+                      code:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::bytes
+                        description: Smart contract code in BoC format, base64 encoded.
+                      data:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::bytes
+                        description: Smart contract persistent storage in BoC format, base64 encoded.
+                      frozen_hash:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::ton_hash
+                        description: Hash of the frozen contract state. Only present for frozen accounts.
+                      sync_utime:
+                        type: integer
+                        format: int64
+                        description: Unix timestamp of the block from which this data was read.
+                      state:
+                        type: string
+                        enum:
+                        - uninitialized
+                        - active
+                        - frozen
+                        description: 'Account state: uninitialized, active, or frozen.'
+                      suspended:
+                        type: boolean
+                        description: Returns `true` if the account has been suspended by a governance decision; otherwise `false`.
+                    required:
+                    - '@type'
+                    - balance
+                    - extra_currencies
+                    - code
+                    - data
+                    - last_transaction_id
+                    - block_id
+                    - frozen_hash
+                    - sync_utime
+                    - state
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': raw.fullAccountState
+                  balance: "750551101"
+                  extra_currencies: []
+                  last_transaction_id:
+                    '@type': internal.transactionId
+                    lt: "119175390000011"
+                    hash: C7wzkIjnoos2+Ar+8AdwpZnDKY9PW59Ic1NwqQ1EWcU=
+                  block_id:
+                    '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "-9223372036854775808"
+                    seqno: 107892848
+                    root_hash: qsY6uLqwjHCsTn/Y0PmTjXNTta0LiEgVwIHJ6WeKWkw=
+                    file_hash: KPGzvPV+HF+U1t1JvK16nDkczj1OOTeIdbCBvcUEolE=
+                  code: te6cckECFAEAAtQAART/APSkE/S88sgLAQIBIAIDAgFIBAUE+PKDCNcYINMf0x/THwL4I7vyZO1E0NMf0x/T//QE0VFDuvKhUVG68qIF+QFUEGT5EPKj+AAkpMjLH1JAyx9SMMv/UhD0AMntVPgPAdMHIcAAn2xRkyDXSpbTB9QC+wDoMOAhwAHjACHAAuMAAcADkTDj...
+                  data: te6cckEBAQEAKwAAUQAAATEpqaMXHdI7VXoYJ+xuiqLSt/SBjcdtHT/DDRyy4Xi10aI/rGhAxTET0w==
+                  frozen_hash: ""
+                  sync_utime: 1795684366
+                  state: active
+                  suspended: false
+                '@extra': '1795684367:14:15.326'

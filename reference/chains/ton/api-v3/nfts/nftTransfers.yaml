@@ -1,0 +1,344 @@
+openapi: 3.1.0
+info:
+  title: TON - Get NFT transfers
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/nft/transfers:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-nftTransfers
+      summary: Get NFT transfers
+      description: |-
+        Query NFT transfers that match the specified filters.
+
+        > 🚧 Query range limits
+        > `limit` can be at most 100, `offset` must be 0 or greater, and `offset + limit` must not exceed 10,000. Requests outside this range return `422` instead of truncated results.
+      x-seo-description: Query NFT transfers that match the specified filters. Call nftTransfers on TON through the Nodit API v3.
+      tags:
+      - nfts
+      parameters:
+      - name: owner_address
+        in: query
+        description: 'Address of the NFT owner in any form. Maximum: 1000 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: item_address
+        in: query
+        description: 'Address of the NFT item in any form. Maximum: 1000 addresses.'
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: collection_address
+        in: query
+        description: Collection address in any form.
+        schema:
+          type: string
+      - name: direction
+        in: query
+        description: Direction of the transfer.
+        schema:
+          type: string
+          enum:
+          - in
+          - out
+      - name: start_utime
+        in: query
+        description: Query transactions with a generation timestamp at or after the specified timestamp.
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: end_utime
+        in: query
+        description: Query transactions with a generation timestamp at or before the specified timestamp.
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: start_lt
+        in: query
+        description: Query transactions where `lt` is at or above the specified value.
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - name: end_lt
+        in: query
+        description: Query transactions where `lt` is at or below the specified value.
+        schema:
+          type: integer
+          format: int64
+          minimum: 0
+      - name: limit
+        in: query
+        description: Limit the number of rows to return. Use with `offset` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 10
+          minimum: 1
+          maximum: 1000
+        example: 1
+      - name: offset
+        in: query
+        description: Skip the first N rows. Use with `limit` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: sort
+        in: query
+        description: Sort transactions by `lt`.
+        schema:
+          type: string
+          default: desc
+          enum:
+          - asc
+          - desc
+        example: desc
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: Address book for the addresses that appear in the response, keyed by raw address. Each entry holds the user-friendly form, the DNS domain, and the detected interfaces of the address.
+                  metadata:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          is_indexed:
+                            type: boolean
+                            description: Whether the metadata for this address has been indexed. When `false`, `token_info` may not be available yet.
+                          token_info:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                description:
+                                  type: string
+                                  description: Description of the token from its metadata.
+                                extra:
+                                  type: object
+                                  additionalProperties: true
+                                  description: Additional metadata fields that are not covered by the other properties, for example `decimals`, `uri`, and resized image URLs.
+                                image:
+                                  type: string
+                                  description: URL of the token image from its metadata.
+                                is_nsfw:
+                                  type: boolean
+                                  description: Whether the token is flagged as NSFW (not safe for work) content.
+                                is_scam:
+                                  type: boolean
+                                  description: Whether the token is flagged as a scam.
+                                name:
+                                  type: string
+                                  description: Name of the token from its metadata.
+                                nft_index:
+                                  type: string
+                                  description: Index of the NFT item within its collection, as a decimal string. Present only for NFT items.
+                                symbol:
+                                  type: string
+                                  description: Ticker symbol of the token from its metadata. Present for Jettons.
+                                type:
+                                  type: string
+                                  description: Kind of token contract the metadata belongs to, for example `jetton_masters`, `nft_collections`, or `nft_items`.
+                                valid:
+                                  type: boolean
+                                  description: Whether the token metadata was retrieved and parsed successfully.
+                            description: List of token metadata entries (Jetton, NFT collection, or NFT item) associated with the address.
+                        description: Metadata entry. The key is the address of the token contract, in raw format `workchain:hex`.
+                    description: Token metadata for the addresses that appear in the response, keyed by raw address. Each entry indicates whether the address is indexed and holds its token information, such as Jetton, NFT collection, or NFT item data.
+                  nft_transfers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        custom_payload:
+                          type: string
+                          description: Custom payload of the transfer message as a base64-encoded BoC. `null` if the message has no custom payload.
+                        decoded_custom_payload:
+                          type: object
+                          description: Decoded form of `custom_payload` when its format is recognized; otherwise `null`.
+                        decoded_forward_payload:
+                          type: object
+                          description: Decoded form of `forward_payload` when its format is recognized, for example a text comment; otherwise `null`.
+                        forward_amount:
+                          type: string
+                          description: Amount in nanograms sent to the new owner together with the ownership notification, as a decimal string.
+                        forward_payload:
+                          type: string
+                          description: Payload forwarded to the new owner in the ownership notification, as a base64-encoded BoC. `null` if no payload is forwarded.
+                        new_owner:
+                          type: string
+                          description: Address of the new owner of the NFT item in raw format `workchain:hex`.
+                        nft_address:
+                          type: string
+                          description: Address of the transferred NFT item in raw format `workchain:hex`.
+                        nft_collection:
+                          type: string
+                          description: Address of the NFT collection that the item belongs to, in raw format `workchain:hex`.
+                        old_owner:
+                          type: string
+                          description: Address of the previous owner of the NFT item in raw format `workchain:hex`.
+                        query_id:
+                          type: string
+                          description: Arbitrary request number (`query_id`) set in the transfer message, as a decimal string.
+                        response_destination:
+                          type: string
+                          description: Address that receives the confirmation of a successful transfer and the remaining coins of the incoming message, in raw format `workchain:hex`.
+                        trace_id:
+                          type: string
+                          description: Identifier of the trace that contains the transfer, in base64.
+                        transaction_aborted:
+                          type: boolean
+                          description: '`true` if the transaction that processed the transfer was aborted; otherwise `false`.'
+                        transaction_hash:
+                          type: string
+                          description: Hash of the transaction that processed the transfer, in base64.
+                        transaction_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) of the transaction that processed the transfer, as a decimal string.
+                        transaction_now:
+                          type: integer
+                          description: Unix timestamp in seconds of the transaction that processed the transfer.
+                    description: Array of NFT transfers that match the request filters.
+              example:
+                nft_transfers:
+                - query_id: "1206819379217443843"
+                  nft_address: 0:168C3FAC9624007A31D770810C29A80AB3DEA75B69415A34A2645AD520FEE9F6
+                  nft_collection: 0:0833EE50CD9197613499475446793DA0F6B36962634F434F7F1EDBDA2271DA4F
+                  transaction_hash: Dnipcj7sY8lvtgaV2tUHqzW0QGVHIwfTc5CC5s8LShE=
+                  transaction_lt: "119175631000003"
+                  transaction_now: 1795684459
+                  transaction_aborted: false
+                  old_owner: 0:C50758CA7BE9A9324E2BE1BD46E590FC1E305A48E73990A9CAF0CB242B6B3F69
+                  new_owner: 0:D849C235A6521D94D3149BFD81095971B59104EF038DE406C0AFED2990DAA9FB
+                  response_destination: 0:C50758CA7BE9A9324E2BE1BD46E590FC1E305A48E73990A9CAF0CB242B6B3F69
+                  custom_payload: null
+                  decoded_custom_payload: null
+                  forward_amount: "1"
+                  forward_payload: te6cckEBAQEABgAACAAAAADjAK8P
+                  decoded_forward_payload:
+                    '@type': text_comment
+                    comment: ""
+                    type: text_comment
+                  trace_id: jRr4ZAKnKpfozd6wE+Xrt28lc0LOG4gtpxnfi7tru1g=
+                address_book:
+                  0:0833EE50CD9197613499475446793DA0F6B36962634F434F7F1EDBDA2271DA4F:
+                    user_friendly: EQAIM-5QzZGXYTSZR1RGeT2g9rNpYmNPQ09_HtvaInHaTyPX
+                    domain: null
+                    interfaces:
+                    - nft_collection
+                  0:168C3FAC9624007A31D770810C29A80AB3DEA75B69415A34A2645AD520FEE9F6:
+                    user_friendly: EQAWjD-sliQAejHXcIEMKagKs96nW2lBWjSiZFrVIP7p9tpx
+                    domain: null
+                    interfaces: []
+                  0:C50758CA7BE9A9324E2BE1BD46E590FC1E305A48E73990A9CAF0CB242B6B3F69:
+                    user_friendly: UQDFB1jKe-mpMk4r4b1G5ZD8HjBaSOc5kKnK8MskK2s_acfM
+                    domain: null
+                    interfaces:
+                    - wallet_v5r1
+                  0:D849C235A6521D94D3149BFD81095971B59104EF038DE406C0AFED2990DAA9FB:
+                    user_friendly: UQDYScI1plIdlNMUm_2BCVlxtZEE7wON5AbAr-0pkNqp-1Jm
+                    domain: null
+                    interfaces:
+                    - wallet_v5r1
+                metadata:
+                  0:0833EE50CD9197613499475446793DA0F6B36962634F434F7F1EDBDA2271DA4F:
+                    is_indexed: true
+                    token_info:
+                    - valid: true
+                      type: nft_collections
+                      name: Snow Mittens
+                      description: Snow Mittens is an exclusive NFT collection by Telegram. Owners can showcase these unique NFTs in the Gifts section of their Telegram account and ‘wear’ them — displaying them next to their names and ...
+                      image: https://nft.fragment.com/collection/snowmittens.webp
+                      is_nsfw: false
+                      is_scam: false
+                      extra:
+                        _image_big: https://proxy.toncenter.com/-wO2GEINd4KfDCzSF_0FbAsYpGkXuRn4HLEFtxN0KqU/pr:big/bG9jYWw6Ly8vNjcvMjAvNjcyMDFjN2M1YmE2MjI1ZmMyODFhNjU2MzA0NzA1ODFhYTU5MTVkOWJhMjUxYmMxZmNlMTU3ZGEzM2UxNGNjNg
+                        _image_medium: https://proxy.toncenter.com/sfGqMndRRfhMecCHI4Ah2JdyGRSmKQYQKxJBVcxvJRc/pr:medium/bG9jYWw6Ly8vNjcvMjAvNjcyMDFjN2M1YmE2MjI1ZmMyODFhNjU2MzA0NzA1ODFhYTU5MTVkOWJhMjUxYmMxZmNlMTU3ZGEzM2UxNGNjNg
+                        _image_small: https://proxy.toncenter.com/2zW7ypOxQKi5H0XLxGXeo0p-rLr6C1aO22iDMvTF6Ps/pr:small/bG9jYWw6Ly8vNjcvMjAvNjcyMDFjN2M1YmE2MjI1ZmMyODFhNjU2MzA0NzA1ODFhYTU5MTVkOWJhMjUxYmMxZmNlMTU3ZGEzM2UxNGNjNg
+                        external_link: https://fragment.com/gifts/snowmittens
+                        uri: https://nft.fragment.com/collection/snowmittens.json
+                  0:168C3FAC9624007A31D770810C29A80AB3DEA75B69415A34A2645AD520FEE9F6:
+                    is_indexed: true
+                    token_info:
+                    - valid: true
+                      type: nft_items
+                      name: 'Snow Mittens #24968'
+                      description: An exclusive Snow Mittens with the appearance Amethyst on a Jade Green background with Cupcake icons.
+                      image: https://nft.fragment.com/gift/snowmittens-24968.webp
+                      nft_index: "16619104337104824187425898606182207748357513062264624752240607274326133091791"
+                      is_nsfw: false
+                      is_scam: false
+                      extra:
+                        _image_big: https://proxy.toncenter.com/gfEJfXAPS9Mx6lLO_xZmxRwrIHOAzuI9I0cYuVakIcs/pr:big/bG9jYWw6Ly8vYTQvNjQvYTQ2NGQ3YzEyN2ZlZDM4NDZlZTdiYjRhY2JmZDY4ZTQ3NWExYjQ4ODE0MGY0YWQ4ZGIwZTE1NmRiM2M5YmIwNQ
+                        _image_medium: https://proxy.toncenter.com/zDvM7FXBP132zA9MJDMZ0A6E679xE326u_OW0GFFm0A/pr:medium/bG9jYWw6Ly8vYTQvNjQvYTQ2NGQ3YzEyN2ZlZDM4NDZlZTdiYjRhY2JmZDY4ZTQ3NWExYjQ4ODE0MGY0YWQ4ZGIwZTE1NmRiM2M5YmIwNQ
+                        _image_small: https://proxy.toncenter.com/hxvjyamrBmt_2QVYxkzIrS6TdGoAn7khxK4iPCdJ7pA/pr:small/bG9jYWw6Ly8vYTQvNjQvYTQ2NGQ3YzEyN2ZlZDM4NDZlZTdiYjRhY2JmZDY4ZTQ3NWExYjQ4ODE0MGY0YWQ4ZGIwZTE1NmRiM2M5YmIwNQ
+                        attributes:
+                        - trait_type: Model
+                          value: Amethyst
+                        - trait_type: Backdrop
+                          value: Jade Green
+                        lottie: https://nft.fragment.com/gift/snowmittens-24968.lottie.json
+                        uri: https://nft.fragment.com/gift/snowmittens-24968.json
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

@@ -1,0 +1,137 @@
+openapi: 3.1.0
+info:
+  title: TON - Run get method
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/runGetMethod:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-runGetMethod
+      summary: Run get method
+      description: |-
+        Run a get method for a smart contract. The stack supports only `num`, `cell`, and `slice` types:
+        ```
+        [
+        {
+        "type": "num",
+        "value": "0x12a"
+        },
+        {
+        "type": "cell",
+        "value": "te6..." // base64-encoded BoC with cell
+        },
+        {
+        "type": "slice",
+        "value": "te6..." // base64-encoded BoC with slice
+        }
+        ]
+        ```
+      x-seo-description: Run a get method for a smart contract. Call runGetMethod on TON through the Nodit API v3.
+      tags:
+      - legacy-v2
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                address:
+                  type: string
+                  description: Address of the smart contract to run the get method on, in any form.
+                method:
+                  type: string
+                  description: Name of the get method to run, such as `seqno` or `get_wallet_data`.
+                stack:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        description: Type of the stack entry. Input stacks support `num`, `cell`, and `slice`.
+                      value:
+                        description: 'Value of the stack entry: a number string such as `0x12a` for `num`, or a base64-encoded BoC for `cell` and `slice`.'
+                        oneOf:
+                        - title: Number (hex string), cell or slice (base64-encoded BoC)
+                          type: string
+                        - title: List or tuple (array of stack entries)
+                          type: array
+                          items:
+                            type: object
+                  description: Input arguments of the get method as a TVM stack. Each entry has a `type` of `num`, `cell`, or `slice` and a `value`.
+            example:
+              address: EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs
+              method: get_jetton_data
+              stack: []
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address:
+                    type: string
+                    description: Address of the smart contract to run the get method on, in any form.
+                  method:
+                    type: string
+                    description: Name of the get method to run, such as `seqno` or `get_wallet_data`.
+                  stack:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type:
+                          type: string
+                          description: Type of the stack entry. Input stacks support `num`, `cell`, and `slice`.
+                        value:
+                          description: 'Value of the stack entry: a number string such as `0x12a` for `num`, or a base64-encoded BoC for `cell` and `slice`.'
+                          oneOf:
+                          - title: Number (hex string), cell or slice (base64-encoded BoC)
+                            type: string
+                          - title: List or tuple (array of stack entries)
+                            type: array
+                            items:
+                              type: object
+                    description: Input arguments of the get method as a TVM stack. Each entry has a `type` of `num`, `cell`, or `slice` and a `value`.
+              example:
+                gas_used: 5679
+                exit_code: 0
+                stack:
+                - type: num
+                  value: "0x5148e3baabcb0"
+                - type: num
+                  value: '-0x1'
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

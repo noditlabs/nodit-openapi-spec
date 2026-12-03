@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: TON - Get wallet
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/wallet:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-wallet
+      summary: Get wallet
+      description: 'Alias of `walletInformation`. Get wallet smart contract information. Supports the following wallet versions: `v1r1`, `v1r2`, `v1r3`, `v2r1`, `v2r2`, `v3r1`, `v3r2`, `v4r1`, `v4r2`, `v5beta`, `v5r1`, and `tg-wallet`. If the account is not a wallet, returns error code `409`.'
+      x-seo-description: Alias of walletInformation. Call wallet on TON through the Nodit API v3.
+      tags:
+      - legacy-v2
+      parameters:
+      - name: address
+        in: query
+        description: Account address in any form.
+        required: true
+        schema:
+          type: string
+        example: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      - name: use_v2
+        in: query
+        description: Use the API v2 method. This option is not recommended.
+        schema:
+          type: boolean
+          default: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  balance:
+                    type: string
+                    description: Wallet balance in nanograms, as a decimal string.
+                  last_transaction_hash:
+                    type: string
+                    description: Hash of the most recent transaction of the account, in base64.
+                  last_transaction_lt:
+                    type: string
+                    description: Logical time (lt) of the most recent transaction of the account, as a decimal string.
+                  seqno:
+                    type: integer
+                    description: 'Wallet sequence number (seqno). Used for replay protection: each outgoing transaction must include the current `seqno`, which then increases by 1.'
+                  status:
+                    type: string
+                    description: 'Account status: `uninit`, `frozen`, `active`, or `nonexist`.'
+                  suspended:
+                    type: boolean
+                    description: '`true` if the account has been suspended by a governance decision; otherwise `false`.'
+                  wallet_id:
+                    type: integer
+                    description: Subwallet ID of the wallet, which allows several wallets to be created from one key. Present for wallet v3 and later.
+                  wallet_type:
+                    type: string
+                    description: Recognized wallet contract type, such as `wallet v4 r2`, `wallet v5 r1`, or `tg-wallet`.
+              example:
+                balance: "450160030"
+                wallet_type: wallet v4 r2
+                seqno: 306
+                wallet_id: 698983191
+                last_transaction_lt: "119175459000033"
+                last_transaction_hash: RstqIOXPnun8qlq22k20gYz3C0rWFJG844ogiHhM4jc=
+                status: active
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

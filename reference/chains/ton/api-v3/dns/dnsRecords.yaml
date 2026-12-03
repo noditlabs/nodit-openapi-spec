@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  title: TON - Get DNS records
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/dns/records:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-dnsRecords
+      summary: Get DNS records
+      description: |-
+        Query DNS records matching the specified filters. Supports `.ton` and `.t.me` records.
+
+        > 🚧 Query range limits
+        > `limit` can be at most 100, `offset` must be 0 or greater, and `offset + limit` must not exceed 10,000. Requests outside this range return `422` instead of truncated results.
+      x-seo-description: Query DNS records matching the specified filters. Call dnsRecords on TON through the Nodit API v3.
+      tags:
+      - dns
+      parameters:
+      - name: wallet
+        in: query
+        description: Wallet address in any form. Returns DNS records in the wallet category that contain this address.
+        schema:
+          type: string
+      - name: domain
+        in: query
+        description: Domain name to search for. Returns DNS records with this exact domain name.
+        schema:
+          type: string
+        example: foundation.ton
+      - name: limit
+        in: query
+        description: Limit the number of rows to return. Use with `offset` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 100
+          minimum: 1
+          maximum: 1000
+      - name: offset
+        in: query
+        description: Skip the first N rows. Use with `limit` to batch requests.
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: 'Map from each raw address that appears in the response to its address book entry: user-friendly form, linked DNS domain, and detected contract interfaces.'
+                  records:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        dns_next_resolver:
+                          type: string
+                          description: Address of the next resolver contract set for this domain (`dns_next_resolver` record), in raw format `workchain:hex`. `null` if not set.
+                        dns_site_adnl:
+                          type: string
+                          description: 256-bit ADNL address of the TON Site linked to this domain (`site` record), base64 encoded. `null` if not set.
+                        dns_storage_bag_id:
+                          type: string
+                          description: 256-bit TON Storage bag ID linked to this domain (`storage` record), base64 encoded. `null` if not set.
+                        dns_wallet:
+                          type: string
+                          description: Wallet address linked to this domain (`wallet` record), in raw format `workchain:hex`. `null` if not set.
+                        domain:
+                          type: string
+                          description: Full domain name, for example `foundation.ton`.
+                        nft_item_address:
+                          type: string
+                          description: Address of the NFT item contract that represents this domain, in raw format `workchain:hex`.
+                        nft_item_owner:
+                          type: string
+                          description: Address of the owner of the domain NFT item, in raw format `workchain:hex`. `null` if the owner is not known.
+                        self_assigned:
+                          description: Whether the owner, wallet, and last wallet writer are the same. Available only when the server uses `-dns-self-assigned-only`.
+                          type: boolean
+                    description: List of DNS records that match the request.
+              example:
+                records:
+                - nft_item_address: 0:78DFE54299FD7B3BB60C779D5F02F3A370C902C38E8DFF724C0A87A01FF643A3
+                  nft_item_owner: 0:9DA971AF38D2F03ABDF308D5F91636A97E5A2B07A66C39D71D7CBAE3B032EDDC
+                  domain: foundation.ton
+                  dns_next_resolver: null
+                  dns_wallet: 0:83DFD552E63729B472FCBCC8C45EBCC6691702558B68EC7527E1BA403A0F31A8
+                  dns_site_adnl: UWYYz2y+kAT2iD50LJouPKU+0C4+NvTO9iqY7h5EkXQ=
+                  dns_storage_bag_id: f+p68jJfCltpCJOcnXL5LbTAylLMqM4sSLsnCL8YhUE=
+                  self_assigned: false
+                address_book:
+                  0:78DFE54299FD7B3BB60C779D5F02F3A370C902C38E8DFF724C0A87A01FF643A3:
+                    user_friendly: EQB43-VCmf17O7YMd51fAvOjcMkCw46N_3JMCoegH_ZDo40e
+                    domain: null
+                    interfaces:
+                    - dns
+                    - editable
+                  0:83DFD552E63729B472FCBCC8C45EBCC6691702558B68EC7527E1BA403A0F31A8:
+                    user_friendly: UQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqEBI
+                    domain: null
+                    interfaces:
+                    - wallet_v3r2
+                  0:9DA971AF38D2F03ABDF308D5F91636A97E5A2B07A66C39D71D7CBAE3B032EDDC:
+                    user_friendly: UQCdqXGvONLwOr3zCNX5FjapflorB6ZsOdcdfLrjsDLt3AF4
+                    domain: tolya.ton
+                    interfaces:
+                    - wallet_v4r2
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

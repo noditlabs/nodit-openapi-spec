@@ -439,9 +439,9 @@ paths:
                     type: integer
                     description: |
                       A field that represents when the block was created.
-                      Provided as a UNIX timestamp, used for block creation order and time tracking.
+                      Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                       Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                    example: 1749003732416395
+                    example: 1749003732416
                   firstVersion:
                     type: integer
                     description: |
@@ -481,7 +481,7 @@ paths:
                 example:
                   hash: "0xfaed12ecb5ac7b0bc87508d4a0bb562523b599e5ffd4719e159087985b184042"
                   height: 160155267
-                  timestamp: 1749003732416395
+                  timestamp: 1749003732416
                   firstVersion: 2820166554
                   lastVersion: 987654325
                   transactionsCount: 5
@@ -723,9 +723,9 @@ paths:
                             type: integer
                             description: |
                               A field that represents when the block was created.
-                              Provided as a UNIX timestamp, used for block creation order and time tracking.
+                              Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                               Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                            example: 1749003732416395
+                            example: 1749003732416
                           firstVersion:
                             type: integer
                             description: |
@@ -765,7 +765,7 @@ paths:
                         example:
                           hash: "0xfaed12ecb5ac7b0bc87508d4a0bb562523b599e5ffd4719e159087985b184042"
                           height: 160155267
-                          timestamp: 1749003732416395
+                          timestamp: 1749003732416
                           firstVersion: 2820166554
                           lastVersion: 987654325
                           transactionsCount: 5
@@ -1027,9 +1027,9 @@ paths:
                               type: integer
                               description: |
                                 A field that represents the block creation time.
-                                Provided as a UNIX timestamp, used for block creation order and time tracking.
+                                Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                                 Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                              example: 1749003732416395
+                              example: 1749003732416
                         - type: object
                           required:
                           - eventIndex
@@ -1063,11 +1063,18 @@ paths:
                                 The account that owns the event handle; can be used as a filter condition when querying events.
                               example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                             data:
-                              type: object
                               description: |
                                 A field that represents the specific data of the event.
-                                The fields of the event struct defined in eventType are provided as a JSON object.
-                                Contains the event details and may have different structures depending on the event type.
+                                Provided as the same JSON value as the node response. For most events, it is an object that holds the fields of the event struct defined in eventType.
+                                For events whose eventType is `vector<…>`, `address`, or `0x1::string::String`, it is provided as an array or a string.
+                              oneOf:
+                              - title: Object
+                                type: object
+                              - title: Array
+                                type: array
+                                items: {}
+                              - title: String
+                                type: string
                               example:
                                 amount: "1000000"
                                 from: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -1091,14 +1098,16 @@ paths:
                               description: |
                                 A field that represents the address of the Object when the event is for an Object resource.
                                 Provided as a 64-character hexadecimal string prefixed with 0x; the unique identifier for Object-based resources.
-                                Used to track and query events related to Object resources.
+                                Used to track and query events related to Object resources. It is null for events that are not related to an Object.
+                              nullable: true
                               example: "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"
                             objectOwnerAddress:
                               type: string
                               description: |
                                 A field that represents the owner address of the Object identified by objectAddress.
                                 Provided as a 64-character hexadecimal string prefixed with 0x; identifies the current owner of the Object.
-                                Used for Object ownership tracking and permission verification.
+                                Used for Object ownership tracking and permission verification. It is null for events that are not related to an Object.
+                              nullable: true
                               example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
         "400":
           $ref: '#/components/responses/400'
@@ -1344,9 +1353,9 @@ paths:
                               type: integer
                               description: |
                                 A field that represents the block creation time.
-                                Provided as a UNIX timestamp, used for block creation order and time tracking.
+                                Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                                 Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                              example: 1749003732416395
+                              example: 1749003732416
                         - type: object
                           required:
                           - eventIndex
@@ -1380,11 +1389,18 @@ paths:
                                 The account that owns the event handle; can be used as a filter condition when querying events.
                               example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                             data:
-                              type: object
                               description: |
                                 A field that represents the specific data of the event.
-                                The fields of the event struct defined in eventType are provided as a JSON object.
-                                Contains the event details and may have different structures depending on the event type.
+                                Provided as the same JSON value as the node response. For most events, it is an object that holds the fields of the event struct defined in eventType.
+                                For events whose eventType is `vector<…>`, `address`, or `0x1::string::String`, it is provided as an array or a string.
+                              oneOf:
+                              - title: Object
+                                type: object
+                              - title: Array
+                                type: array
+                                items: {}
+                              - title: String
+                                type: string
                               example:
                                 amount: "1000000"
                                 from: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -1408,14 +1424,16 @@ paths:
                               description: |
                                 A field that represents the address of the Object when the event is for an Object resource.
                                 Provided as a 64-character hexadecimal string prefixed with 0x; the unique identifier for Object-based resources.
-                                Used to track and query events related to Object resources.
+                                Used to track and query events related to Object resources. It is null for events that are not related to an Object.
+                              nullable: true
                               example: "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"
                             objectOwnerAddress:
                               type: string
                               description: |
                                 A field that represents the owner address of the Object identified by objectAddress.
                                 Provided as a 64-character hexadecimal string prefixed with 0x; identifies the current owner of the Object.
-                                Used for Object ownership tracking and permission verification.
+                                Used for Object ownership tracking and permission verification. It is null for events that are not related to an Object.
+                              nullable: true
                               example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
         "400":
           $ref: '#/components/responses/400'
@@ -1632,8 +1650,8 @@ paths:
                     type: integer
                     description: |
                       A field that represents the creation time of the block containing the transaction.
-                      Provided as a UNIX timestamp; this value means both when the block was created and when the transactions in that block were processed.
-                    example: 1749003732416395
+                      Provided as a UNIX timestamp in milliseconds; this value means both when the block was created and when the transactions in that block were processed.
+                    example: 1749003732416
                   expirationTimestampSecs:
                     type: integer
                     description: |
@@ -1685,8 +1703,61 @@ paths:
                     description: |
                       A field that represents the current sequence number of the sender account.
                       Starts at 0 and increments by 1 per transaction per account; prevents replay attacks and ensures transaction order.
-                      Transactions with the same sequence number cannot be executed redundantly.
+                      Orderless transactions (AIP-123) prevent replay with `replayProtectionNonce` instead of a sequence number, so this field is always `-1` for them.
                     example: 42
+                  replayProtectionNonce:
+                    type: string
+                    description: |
+                      A field that represents the replay protection nonce of an orderless transaction (AIP-123).
+                      Provided as a decimal string in the u64 range.
+                      Only provided for orderless transactions; a transaction that has this field is an orderless transaction.
+                    example: "5411611714985468774"
+                  txnLimitsRequest:
+                    type: object
+                    description: |
+                      A field that represents a request to raise the gas limits according to the staked amount.
+                      Only provided for gas limit request transactions (AIP-146).
+                    required:
+                    - type
+                    - multipliers
+                    properties:
+                      type:
+                        type: string
+                        description: |
+                          A field that represents the type of the gas limit request.
+                          One of `stake_pool_owner`, `delegated_voter`, or `delegation_pool_delegator`.
+                        enum:
+                        - stake_pool_owner
+                        - delegated_voter
+                        - delegation_pool_delegator
+                        example: delegation_pool_delegator
+                      poolAddress:
+                        type: string
+                        description: |
+                          A field that represents the address of the staking pool.
+                          Only provided when `type` is `delegated_voter` or `delegation_pool_delegator`.
+                      multipliers:
+                        type: object
+                        description: |
+                          A field that represents the multipliers applied to the gas limits.
+                        required:
+                        - executionMultiplierPercent
+                        - ioMultiplierPercent
+                        properties:
+                          executionMultiplierPercent:
+                            type: string
+                            description: |
+                              A field that represents the multiplier of the execution gas limit as a percentage. Provided as a decimal string.
+                          ioMultiplierPercent:
+                            type: string
+                            description: |
+                              A field that represents the multiplier of the IO gas limit as a percentage. Provided as a decimal string.
+                  feePayer:
+                    type: string
+                    description: |
+                      A field that represents the address of the account that paid the transaction fee on behalf of the sender.
+                      Only provided for sponsored transactions.
+                    example: "0x44e1bffdb2908db04c6c85ee1cc7f676ef61cc07414e910e3241b2fd9585d300"
                   success:
                     type: boolean
                     description: |
@@ -1740,11 +1811,18 @@ paths:
                             The account that owns the event handle; can be used as a filter condition when querying events.
                           example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                         data:
-                          type: object
                           description: |
                             A field that represents the specific data of the event.
-                            The fields of the event struct defined in eventType are provided as a JSON object.
-                            Contains the event details and may have different structures depending on the event type.
+                            Provided as the same JSON value as the node response. For most events, it is an object that holds the fields of the event struct defined in eventType.
+                            For events whose eventType is `vector<…>`, `address`, or `0x1::string::String`, it is provided as an array or a string.
+                          oneOf:
+                          - title: Object
+                            type: object
+                          - title: Array
+                            type: array
+                            items: {}
+                          - title: String
+                            type: string
                           example:
                             amount: "1000000"
                             from: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -1768,14 +1846,16 @@ paths:
                           description: |
                             A field that represents the address of the Object when the event is for an Object resource.
                             Provided as a 64-character hexadecimal string prefixed with 0x; the unique identifier for Object-based resources.
-                            Used to track and query events related to Object resources.
+                            Used to track and query events related to Object resources. It is null for events that are not related to an Object.
+                          nullable: true
                           example: "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"
                         objectOwnerAddress:
                           type: string
                           description: |
                             A field that represents the owner address of the Object identified by objectAddress.
                             Provided as a 64-character hexadecimal string prefixed with 0x; identifies the current owner of the Object.
-                            Used for Object ownership tracking and permission verification.
+                            Used for Object ownership tracking and permission verification. It is null for events that are not related to an Object.
+                          nullable: true
                           example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                   balanceInAccounts:
                     type: array
@@ -1812,7 +1892,7 @@ paths:
                     description: |
                       A field that represents the transaction payload.
                       Contains the execution content of the transaction, such as entry function calls or script executions.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig transactions and encrypted transactions (AIP-144), the function and arguments of the inner payload are provided.
                     type: object
                     required:
                     - function
@@ -1820,12 +1900,6 @@ paths:
                     - typeArguments
                     - arguments
                     properties:
-                      function:
-                        type: string
-                        description: |
-                          A field that represents the full identifier of the on-chain function being invoked.
-                          Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
-                        example: 0x1::coin::transfer
                       type:
                         type: string
                         description: |
@@ -1834,12 +1908,97 @@ paths:
                           - entry_function_payload: Directly invokes an entry function of a Move module
                           - script_payload: Executes a Move script
                           - multisig_payload: Transaction requiring multi-signature
-                          The execution method and required arguments of the transaction are determined by this value.
+                          For encrypted transactions (AIP-144), the type of the decrypted inner payload is provided.
                         example: entry_function_payload
+                      encryptedState:
+                        type: string
+                        description: |
+                          A field that represents the decryption state of an encrypted transaction (AIP-144).
+                          Only provided for encrypted transactions; it is `decrypted` for a decrypted transaction.
+                        example: decrypted
+                      multisigAddress:
+                        type: string
+                        description: |
+                          A field that represents the address of the multisig account that executes the transaction.
+                          Only provided for multisig transactions.
+                        example: "0x333d1890e0aa3762bb256f5caeeb142431862628c63063801f44c152ef154700"
+                      function:
+                        type: string
+                        nullable: true
+                        description: |
+                          A field that represents the full identifier of the on-chain function being invoked.
+                          Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
+                          For multisig and encrypted transactions, the function of the inner payload is provided; for script transactions, it is an empty string. It is null when there is no value.
+                        example: 0x1::coin::transfer
+                      code:
+                        type: object
+                        description: |
+                          A field that represents the Move script submitted with the transaction.
+                          Only provided for script transactions.
+                        required:
+                        - bytecode
+                        - abi
+                        properties:
+                          bytecode:
+                            type: string
+                            description: |
+                              A field that represents the bytecode of the script. Provided as a hexadecimal string prefixed with 0x.
+                            example: "0xa11ceb0b0700000a0601000402040403080c051416072a53087d400000010100"
+                          abi:
+                            type: object
+                            nullable: true
+                            description: |
+                              A field that represents the ABI of the script's main function. It is null when there is no value.
+                            properties:
+                              name:
+                                type: string
+                                description: |
+                                  A field that represents the name of the function.
+                                example: main
+                              visibility:
+                                type: string
+                                description: |
+                                  A field that represents the visibility of the function.
+                                example: public
+                              isEntry:
+                                type: boolean
+                                description: |
+                                  A field that indicates whether the function is an entry function.
+                                example: true
+                              isView:
+                                type: boolean
+                                description: |
+                                  A field that indicates whether the function is a view function.
+                                example: false
+                              genericTypeParams:
+                                type: array
+                                description: |
+                                  A field that represents the list of generic type parameters.
+                                items: {}
+                                example: []
+                              params:
+                                type: array
+                                description: |
+                                  A field that represents the list of parameter types of the function.
+                                  Excluding the first element, `&signer`, the remaining elements correspond to `arguments` in order.
+                                items:
+                                  type: string
+                                example:
+                                - '&signer'
+                                - vector<u8>
+                                - vector<u8>
+                              return:
+                                type: array
+                                description: |
+                                  A field that represents the list of return types of the function.
+                                items:
+                                  type: string
+                                example: []
                       typeArguments:
                         type: array
+                        nullable: true
                         description: |
-                          A field that represents the type arguments used when calling a generic function.
+                          A field that represents the type arguments used when calling a generic function. It is null when there is no value.
                         items:
                           type: string
                         default: []
@@ -1847,11 +2006,12 @@ paths:
                         - 0x1::aptos_coin::AptosCoin
                       arguments:
                         type: array
+                        nullable: true
                         description: |
                           A field that represents the arguments passed to the invoked function.
-                          Values must be provided in order matching the function parameters; parameter types and count differ per function.
-                        items:
-                          type: string
+                          Values are provided in order matching the function parameters; each element is the same JSON value as in the node response (object, string, number, boolean, or array).
+                          For multisig and encrypted transactions, the arguments of the inner payload are provided. It is null when there is no value.
+                        items: {}
                         default: []
                         example:
                         - "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -1860,26 +2020,26 @@ paths:
                     type: string
                     description: |
                       A field that represents the module address of the called entry function.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                     example: "0x1"
                   entryFunctionIdStr:
                     type: string
                     description: |
                       A field that represents the full identifier of the called entry function.
                       Provided in 'moduleAddress::moduleName::functionName' format.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                     example: 0x1::coin::transfer
                   entryFunctionModuleName:
                     type: string
                     description: |
                       A field that represents the module name of the called entry function.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                     example: coin
                   entryFunctionName:
                     type: string
                     description: |
                       A field that represents the name of the called entry function.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                     example: transfer
                   balanceChanges:
                     type: array
@@ -1909,9 +2069,9 @@ paths:
                           type: integer
                           description: |
                             A field that represents the block creation time.
-                            Provided as a UNIX timestamp, used for block creation order and time tracking.
+                            Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                             Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                          example: 1749003732416395
+                          example: 1749003732416
                         transactionHash:
                           type: string
                           description: |
@@ -2126,8 +2286,8 @@ paths:
                     type: integer
                     description: |
                       A field that represents the creation time of the block containing the transaction.
-                      Provided as a UNIX timestamp; this value means both when the block was created and when the transactions in that block were processed.
-                    example: 1749003732416395
+                      Provided as a UNIX timestamp in milliseconds; this value means both when the block was created and when the transactions in that block were processed.
+                    example: 1749003732416
                   expirationTimestampSecs:
                     type: integer
                     description: |
@@ -2179,8 +2339,61 @@ paths:
                     description: |
                       A field that represents the current sequence number of the sender account.
                       Starts at 0 and increments by 1 per transaction per account; prevents replay attacks and ensures transaction order.
-                      Transactions with the same sequence number cannot be executed redundantly.
+                      Orderless transactions (AIP-123) prevent replay with `replayProtectionNonce` instead of a sequence number, so this field is always `-1` for them.
                     example: 42
+                  replayProtectionNonce:
+                    type: string
+                    description: |
+                      A field that represents the replay protection nonce of an orderless transaction (AIP-123).
+                      Provided as a decimal string in the u64 range.
+                      Only provided for orderless transactions; a transaction that has this field is an orderless transaction.
+                    example: "5411611714985468774"
+                  txnLimitsRequest:
+                    type: object
+                    description: |
+                      A field that represents a request to raise the gas limits according to the staked amount.
+                      Only provided for gas limit request transactions (AIP-146).
+                    required:
+                    - type
+                    - multipliers
+                    properties:
+                      type:
+                        type: string
+                        description: |
+                          A field that represents the type of the gas limit request.
+                          One of `stake_pool_owner`, `delegated_voter`, or `delegation_pool_delegator`.
+                        enum:
+                        - stake_pool_owner
+                        - delegated_voter
+                        - delegation_pool_delegator
+                        example: delegation_pool_delegator
+                      poolAddress:
+                        type: string
+                        description: |
+                          A field that represents the address of the staking pool.
+                          Only provided when `type` is `delegated_voter` or `delegation_pool_delegator`.
+                      multipliers:
+                        type: object
+                        description: |
+                          A field that represents the multipliers applied to the gas limits.
+                        required:
+                        - executionMultiplierPercent
+                        - ioMultiplierPercent
+                        properties:
+                          executionMultiplierPercent:
+                            type: string
+                            description: |
+                              A field that represents the multiplier of the execution gas limit as a percentage. Provided as a decimal string.
+                          ioMultiplierPercent:
+                            type: string
+                            description: |
+                              A field that represents the multiplier of the IO gas limit as a percentage. Provided as a decimal string.
+                  feePayer:
+                    type: string
+                    description: |
+                      A field that represents the address of the account that paid the transaction fee on behalf of the sender.
+                      Only provided for sponsored transactions.
+                    example: "0x44e1bffdb2908db04c6c85ee1cc7f676ef61cc07414e910e3241b2fd9585d300"
                   success:
                     type: boolean
                     description: |
@@ -2234,11 +2447,18 @@ paths:
                             The account that owns the event handle; can be used as a filter condition when querying events.
                           example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                         data:
-                          type: object
                           description: |
                             A field that represents the specific data of the event.
-                            The fields of the event struct defined in eventType are provided as a JSON object.
-                            Contains the event details and may have different structures depending on the event type.
+                            Provided as the same JSON value as the node response. For most events, it is an object that holds the fields of the event struct defined in eventType.
+                            For events whose eventType is `vector<…>`, `address`, or `0x1::string::String`, it is provided as an array or a string.
+                          oneOf:
+                          - title: Object
+                            type: object
+                          - title: Array
+                            type: array
+                            items: {}
+                          - title: String
+                            type: string
                           example:
                             amount: "1000000"
                             from: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -2262,14 +2482,16 @@ paths:
                           description: |
                             A field that represents the address of the Object when the event is for an Object resource.
                             Provided as a 64-character hexadecimal string prefixed with 0x; the unique identifier for Object-based resources.
-                            Used to track and query events related to Object resources.
+                            Used to track and query events related to Object resources. It is null for events that are not related to an Object.
+                          nullable: true
                           example: "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"
                         objectOwnerAddress:
                           type: string
                           description: |
                             A field that represents the owner address of the Object identified by objectAddress.
                             Provided as a 64-character hexadecimal string prefixed with 0x; identifies the current owner of the Object.
-                            Used for Object ownership tracking and permission verification.
+                            Used for Object ownership tracking and permission verification. It is null for events that are not related to an Object.
+                          nullable: true
                           example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                   balanceInAccounts:
                     type: array
@@ -2306,7 +2528,7 @@ paths:
                     description: |
                       A field that represents the transaction payload.
                       Contains the execution content of the transaction, such as entry function calls or script executions.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig transactions and encrypted transactions (AIP-144), the function and arguments of the inner payload are provided.
                     type: object
                     required:
                     - function
@@ -2314,12 +2536,6 @@ paths:
                     - typeArguments
                     - arguments
                     properties:
-                      function:
-                        type: string
-                        description: |
-                          A field that represents the full identifier of the on-chain function being invoked.
-                          Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
-                        example: 0x1::coin::transfer
                       type:
                         type: string
                         description: |
@@ -2328,12 +2544,97 @@ paths:
                           - entry_function_payload: Directly invokes an entry function of a Move module
                           - script_payload: Executes a Move script
                           - multisig_payload: Transaction requiring multi-signature
-                          The execution method and required arguments of the transaction are determined by this value.
+                          For encrypted transactions (AIP-144), the type of the decrypted inner payload is provided.
                         example: entry_function_payload
+                      encryptedState:
+                        type: string
+                        description: |
+                          A field that represents the decryption state of an encrypted transaction (AIP-144).
+                          Only provided for encrypted transactions; it is `decrypted` for a decrypted transaction.
+                        example: decrypted
+                      multisigAddress:
+                        type: string
+                        description: |
+                          A field that represents the address of the multisig account that executes the transaction.
+                          Only provided for multisig transactions.
+                        example: "0x333d1890e0aa3762bb256f5caeeb142431862628c63063801f44c152ef154700"
+                      function:
+                        type: string
+                        nullable: true
+                        description: |
+                          A field that represents the full identifier of the on-chain function being invoked.
+                          Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
+                          For multisig and encrypted transactions, the function of the inner payload is provided; for script transactions, it is an empty string. It is null when there is no value.
+                        example: 0x1::coin::transfer
+                      code:
+                        type: object
+                        description: |
+                          A field that represents the Move script submitted with the transaction.
+                          Only provided for script transactions.
+                        required:
+                        - bytecode
+                        - abi
+                        properties:
+                          bytecode:
+                            type: string
+                            description: |
+                              A field that represents the bytecode of the script. Provided as a hexadecimal string prefixed with 0x.
+                            example: "0xa11ceb0b0700000a0601000402040403080c051416072a53087d400000010100"
+                          abi:
+                            type: object
+                            nullable: true
+                            description: |
+                              A field that represents the ABI of the script's main function. It is null when there is no value.
+                            properties:
+                              name:
+                                type: string
+                                description: |
+                                  A field that represents the name of the function.
+                                example: main
+                              visibility:
+                                type: string
+                                description: |
+                                  A field that represents the visibility of the function.
+                                example: public
+                              isEntry:
+                                type: boolean
+                                description: |
+                                  A field that indicates whether the function is an entry function.
+                                example: true
+                              isView:
+                                type: boolean
+                                description: |
+                                  A field that indicates whether the function is a view function.
+                                example: false
+                              genericTypeParams:
+                                type: array
+                                description: |
+                                  A field that represents the list of generic type parameters.
+                                items: {}
+                                example: []
+                              params:
+                                type: array
+                                description: |
+                                  A field that represents the list of parameter types of the function.
+                                  Excluding the first element, `&signer`, the remaining elements correspond to `arguments` in order.
+                                items:
+                                  type: string
+                                example:
+                                - '&signer'
+                                - vector<u8>
+                                - vector<u8>
+                              return:
+                                type: array
+                                description: |
+                                  A field that represents the list of return types of the function.
+                                items:
+                                  type: string
+                                example: []
                       typeArguments:
                         type: array
+                        nullable: true
                         description: |
-                          A field that represents the type arguments used when calling a generic function.
+                          A field that represents the type arguments used when calling a generic function. It is null when there is no value.
                         items:
                           type: string
                         default: []
@@ -2341,11 +2642,12 @@ paths:
                         - 0x1::aptos_coin::AptosCoin
                       arguments:
                         type: array
+                        nullable: true
                         description: |
                           A field that represents the arguments passed to the invoked function.
-                          Values must be provided in order matching the function parameters; parameter types and count differ per function.
-                        items:
-                          type: string
+                          Values are provided in order matching the function parameters; each element is the same JSON value as in the node response (object, string, number, boolean, or array).
+                          For multisig and encrypted transactions, the arguments of the inner payload are provided. It is null when there is no value.
+                        items: {}
                         default: []
                         example:
                         - "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -2354,26 +2656,26 @@ paths:
                     type: string
                     description: |
                       A field that represents the module address of the called entry function.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                     example: "0x1"
                   entryFunctionIdStr:
                     type: string
                     description: |
                       A field that represents the full identifier of the called entry function.
                       Provided in 'moduleAddress::moduleName::functionName' format.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                     example: 0x1::coin::transfer
                   entryFunctionModuleName:
                     type: string
                     description: |
                       A field that represents the module name of the called entry function.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                     example: coin
                   entryFunctionName:
                     type: string
                     description: |
                       A field that represents the name of the called entry function.
-                      Only provided when the payload type is entry_function_payload.
+                      For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                     example: transfer
                   balanceChanges:
                     type: array
@@ -2403,9 +2705,9 @@ paths:
                           type: integer
                           description: |
                             A field that represents the block creation time.
-                            Provided as a UNIX timestamp, used for block creation order and time tracking.
+                            Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                             Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                          example: 1749003732416395
+                          example: 1749003732416
                         transactionHash:
                           type: string
                           description: |
@@ -2770,8 +3072,8 @@ paths:
                             type: integer
                             description: |
                               A field that represents the creation time of the block containing the transaction.
-                              Provided as a UNIX timestamp; this value means both when the block was created and when the transactions in that block were processed.
-                            example: 1749003732416395
+                              Provided as a UNIX timestamp in milliseconds; this value means both when the block was created and when the transactions in that block were processed.
+                            example: 1749003732416
                           expirationTimestampSecs:
                             type: integer
                             description: |
@@ -2823,8 +3125,61 @@ paths:
                             description: |
                               A field that represents the current sequence number of the sender account.
                               Starts at 0 and increments by 1 per transaction per account; prevents replay attacks and ensures transaction order.
-                              Transactions with the same sequence number cannot be executed redundantly.
+                              Orderless transactions (AIP-123) prevent replay with `replayProtectionNonce` instead of a sequence number, so this field is always `-1` for them.
                             example: 42
+                          replayProtectionNonce:
+                            type: string
+                            description: |
+                              A field that represents the replay protection nonce of an orderless transaction (AIP-123).
+                              Provided as a decimal string in the u64 range.
+                              Only provided for orderless transactions; a transaction that has this field is an orderless transaction.
+                            example: "5411611714985468774"
+                          txnLimitsRequest:
+                            type: object
+                            description: |
+                              A field that represents a request to raise the gas limits according to the staked amount.
+                              Only provided for gas limit request transactions (AIP-146).
+                            required:
+                            - type
+                            - multipliers
+                            properties:
+                              type:
+                                type: string
+                                description: |
+                                  A field that represents the type of the gas limit request.
+                                  One of `stake_pool_owner`, `delegated_voter`, or `delegation_pool_delegator`.
+                                enum:
+                                - stake_pool_owner
+                                - delegated_voter
+                                - delegation_pool_delegator
+                                example: delegation_pool_delegator
+                              poolAddress:
+                                type: string
+                                description: |
+                                  A field that represents the address of the staking pool.
+                                  Only provided when `type` is `delegated_voter` or `delegation_pool_delegator`.
+                              multipliers:
+                                type: object
+                                description: |
+                                  A field that represents the multipliers applied to the gas limits.
+                                required:
+                                - executionMultiplierPercent
+                                - ioMultiplierPercent
+                                properties:
+                                  executionMultiplierPercent:
+                                    type: string
+                                    description: |
+                                      A field that represents the multiplier of the execution gas limit as a percentage. Provided as a decimal string.
+                                  ioMultiplierPercent:
+                                    type: string
+                                    description: |
+                                      A field that represents the multiplier of the IO gas limit as a percentage. Provided as a decimal string.
+                          feePayer:
+                            type: string
+                            description: |
+                              A field that represents the address of the account that paid the transaction fee on behalf of the sender.
+                              Only provided for sponsored transactions.
+                            example: "0x44e1bffdb2908db04c6c85ee1cc7f676ef61cc07414e910e3241b2fd9585d300"
                           success:
                             type: boolean
                             description: |
@@ -2878,11 +3233,18 @@ paths:
                                     The account that owns the event handle; can be used as a filter condition when querying events.
                                   example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                                 data:
-                                  type: object
                                   description: |
                                     A field that represents the specific data of the event.
-                                    The fields of the event struct defined in eventType are provided as a JSON object.
-                                    Contains the event details and may have different structures depending on the event type.
+                                    Provided as the same JSON value as the node response. For most events, it is an object that holds the fields of the event struct defined in eventType.
+                                    For events whose eventType is `vector<…>`, `address`, or `0x1::string::String`, it is provided as an array or a string.
+                                  oneOf:
+                                  - title: Object
+                                    type: object
+                                  - title: Array
+                                    type: array
+                                    items: {}
+                                  - title: String
+                                    type: string
                                   example:
                                     amount: "1000000"
                                     from: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -2906,14 +3268,16 @@ paths:
                                   description: |
                                     A field that represents the address of the Object when the event is for an Object resource.
                                     Provided as a 64-character hexadecimal string prefixed with 0x; the unique identifier for Object-based resources.
-                                    Used to track and query events related to Object resources.
+                                    Used to track and query events related to Object resources. It is null for events that are not related to an Object.
+                                  nullable: true
                                   example: "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"
                                 objectOwnerAddress:
                                   type: string
                                   description: |
                                     A field that represents the owner address of the Object identified by objectAddress.
                                     Provided as a 64-character hexadecimal string prefixed with 0x; identifies the current owner of the Object.
-                                    Used for Object ownership tracking and permission verification.
+                                    Used for Object ownership tracking and permission verification. It is null for events that are not related to an Object.
+                                  nullable: true
                                   example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                           balanceInAccounts:
                             type: array
@@ -2950,7 +3314,7 @@ paths:
                             description: |
                               A field that represents the transaction payload.
                               Contains the execution content of the transaction, such as entry function calls or script executions.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig transactions and encrypted transactions (AIP-144), the function and arguments of the inner payload are provided.
                             type: object
                             required:
                             - function
@@ -2958,12 +3322,6 @@ paths:
                             - typeArguments
                             - arguments
                             properties:
-                              function:
-                                type: string
-                                description: |
-                                  A field that represents the full identifier of the on-chain function being invoked.
-                                  Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
-                                example: 0x1::coin::transfer
                               type:
                                 type: string
                                 description: |
@@ -2972,12 +3330,97 @@ paths:
                                   - entry_function_payload: Directly invokes an entry function of a Move module
                                   - script_payload: Executes a Move script
                                   - multisig_payload: Transaction requiring multi-signature
-                                  The execution method and required arguments of the transaction are determined by this value.
+                                  For encrypted transactions (AIP-144), the type of the decrypted inner payload is provided.
                                 example: entry_function_payload
+                              encryptedState:
+                                type: string
+                                description: |
+                                  A field that represents the decryption state of an encrypted transaction (AIP-144).
+                                  Only provided for encrypted transactions; it is `decrypted` for a decrypted transaction.
+                                example: decrypted
+                              multisigAddress:
+                                type: string
+                                description: |
+                                  A field that represents the address of the multisig account that executes the transaction.
+                                  Only provided for multisig transactions.
+                                example: "0x333d1890e0aa3762bb256f5caeeb142431862628c63063801f44c152ef154700"
+                              function:
+                                type: string
+                                nullable: true
+                                description: |
+                                  A field that represents the full identifier of the on-chain function being invoked.
+                                  Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
+                                  For multisig and encrypted transactions, the function of the inner payload is provided; for script transactions, it is an empty string. It is null when there is no value.
+                                example: 0x1::coin::transfer
+                              code:
+                                type: object
+                                description: |
+                                  A field that represents the Move script submitted with the transaction.
+                                  Only provided for script transactions.
+                                required:
+                                - bytecode
+                                - abi
+                                properties:
+                                  bytecode:
+                                    type: string
+                                    description: |
+                                      A field that represents the bytecode of the script. Provided as a hexadecimal string prefixed with 0x.
+                                    example: "0xa11ceb0b0700000a0601000402040403080c051416072a53087d400000010100"
+                                  abi:
+                                    type: object
+                                    nullable: true
+                                    description: |
+                                      A field that represents the ABI of the script's main function. It is null when there is no value.
+                                    properties:
+                                      name:
+                                        type: string
+                                        description: |
+                                          A field that represents the name of the function.
+                                        example: main
+                                      visibility:
+                                        type: string
+                                        description: |
+                                          A field that represents the visibility of the function.
+                                        example: public
+                                      isEntry:
+                                        type: boolean
+                                        description: |
+                                          A field that indicates whether the function is an entry function.
+                                        example: true
+                                      isView:
+                                        type: boolean
+                                        description: |
+                                          A field that indicates whether the function is a view function.
+                                        example: false
+                                      genericTypeParams:
+                                        type: array
+                                        description: |
+                                          A field that represents the list of generic type parameters.
+                                        items: {}
+                                        example: []
+                                      params:
+                                        type: array
+                                        description: |
+                                          A field that represents the list of parameter types of the function.
+                                          Excluding the first element, `&signer`, the remaining elements correspond to `arguments` in order.
+                                        items:
+                                          type: string
+                                        example:
+                                        - '&signer'
+                                        - vector<u8>
+                                        - vector<u8>
+                                      return:
+                                        type: array
+                                        description: |
+                                          A field that represents the list of return types of the function.
+                                        items:
+                                          type: string
+                                        example: []
                               typeArguments:
                                 type: array
+                                nullable: true
                                 description: |
-                                  A field that represents the type arguments used when calling a generic function.
+                                  A field that represents the type arguments used when calling a generic function. It is null when there is no value.
                                 items:
                                   type: string
                                 default: []
@@ -2985,11 +3428,12 @@ paths:
                                 - 0x1::aptos_coin::AptosCoin
                               arguments:
                                 type: array
+                                nullable: true
                                 description: |
                                   A field that represents the arguments passed to the invoked function.
-                                  Values must be provided in order matching the function parameters; parameter types and count differ per function.
-                                items:
-                                  type: string
+                                  Values are provided in order matching the function parameters; each element is the same JSON value as in the node response (object, string, number, boolean, or array).
+                                  For multisig and encrypted transactions, the arguments of the inner payload are provided. It is null when there is no value.
+                                items: {}
                                 default: []
                                 example:
                                 - "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -2998,26 +3442,26 @@ paths:
                             type: string
                             description: |
                               A field that represents the module address of the called entry function.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                             example: "0x1"
                           entryFunctionIdStr:
                             type: string
                             description: |
                               A field that represents the full identifier of the called entry function.
                               Provided in 'moduleAddress::moduleName::functionName' format.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                             example: 0x1::coin::transfer
                           entryFunctionModuleName:
                             type: string
                             description: |
                               A field that represents the module name of the called entry function.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                             example: coin
                           entryFunctionName:
                             type: string
                             description: |
                               A field that represents the name of the called entry function.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                             example: transfer
                           balanceChanges:
                             type: array
@@ -3047,9 +3491,9 @@ paths:
                                   type: integer
                                   description: |
                                     A field that represents the block creation time.
-                                    Provided as a UNIX timestamp, used for block creation order and time tracking.
+                                    Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                                     Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                                  example: 1749003732416395
+                                  example: 1749003732416
                                 transactionHash:
                                   type: string
                                   description: |
@@ -3278,8 +3722,8 @@ paths:
                       type: integer
                       description: |
                         A field that represents the creation time of the block containing the transaction.
-                        Provided as a UNIX timestamp; this value means both when the block was created and when the transactions in that block were processed.
-                      example: 1749003732416395
+                        Provided as a UNIX timestamp in milliseconds; this value means both when the block was created and when the transactions in that block were processed.
+                      example: 1749003732416
                     expirationTimestampSecs:
                       type: integer
                       description: |
@@ -3331,8 +3775,61 @@ paths:
                       description: |
                         A field that represents the current sequence number of the sender account.
                         Starts at 0 and increments by 1 per transaction per account; prevents replay attacks and ensures transaction order.
-                        Transactions with the same sequence number cannot be executed redundantly.
+                        Orderless transactions (AIP-123) prevent replay with `replayProtectionNonce` instead of a sequence number, so this field is always `-1` for them.
                       example: 42
+                    replayProtectionNonce:
+                      type: string
+                      description: |
+                        A field that represents the replay protection nonce of an orderless transaction (AIP-123).
+                        Provided as a decimal string in the u64 range.
+                        Only provided for orderless transactions; a transaction that has this field is an orderless transaction.
+                      example: "5411611714985468774"
+                    txnLimitsRequest:
+                      type: object
+                      description: |
+                        A field that represents a request to raise the gas limits according to the staked amount.
+                        Only provided for gas limit request transactions (AIP-146).
+                      required:
+                      - type
+                      - multipliers
+                      properties:
+                        type:
+                          type: string
+                          description: |
+                            A field that represents the type of the gas limit request.
+                            One of `stake_pool_owner`, `delegated_voter`, or `delegation_pool_delegator`.
+                          enum:
+                          - stake_pool_owner
+                          - delegated_voter
+                          - delegation_pool_delegator
+                          example: delegation_pool_delegator
+                        poolAddress:
+                          type: string
+                          description: |
+                            A field that represents the address of the staking pool.
+                            Only provided when `type` is `delegated_voter` or `delegation_pool_delegator`.
+                        multipliers:
+                          type: object
+                          description: |
+                            A field that represents the multipliers applied to the gas limits.
+                          required:
+                          - executionMultiplierPercent
+                          - ioMultiplierPercent
+                          properties:
+                            executionMultiplierPercent:
+                              type: string
+                              description: |
+                                A field that represents the multiplier of the execution gas limit as a percentage. Provided as a decimal string.
+                            ioMultiplierPercent:
+                              type: string
+                              description: |
+                                A field that represents the multiplier of the IO gas limit as a percentage. Provided as a decimal string.
+                    feePayer:
+                      type: string
+                      description: |
+                        A field that represents the address of the account that paid the transaction fee on behalf of the sender.
+                        Only provided for sponsored transactions.
+                      example: "0x44e1bffdb2908db04c6c85ee1cc7f676ef61cc07414e910e3241b2fd9585d300"
                     success:
                       type: boolean
                       description: |
@@ -3386,11 +3883,18 @@ paths:
                               The account that owns the event handle; can be used as a filter condition when querying events.
                             example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                           data:
-                            type: object
                             description: |
                               A field that represents the specific data of the event.
-                              The fields of the event struct defined in eventType are provided as a JSON object.
-                              Contains the event details and may have different structures depending on the event type.
+                              Provided as the same JSON value as the node response. For most events, it is an object that holds the fields of the event struct defined in eventType.
+                              For events whose eventType is `vector<…>`, `address`, or `0x1::string::String`, it is provided as an array or a string.
+                            oneOf:
+                            - title: Object
+                              type: object
+                            - title: Array
+                              type: array
+                              items: {}
+                            - title: String
+                              type: string
                             example:
                               amount: "1000000"
                               from: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -3414,14 +3918,16 @@ paths:
                             description: |
                               A field that represents the address of the Object when the event is for an Object resource.
                               Provided as a 64-character hexadecimal string prefixed with 0x; the unique identifier for Object-based resources.
-                              Used to track and query events related to Object resources.
+                              Used to track and query events related to Object resources. It is null for events that are not related to an Object.
+                            nullable: true
                             example: "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"
                           objectOwnerAddress:
                             type: string
                             description: |
                               A field that represents the owner address of the Object identified by objectAddress.
                               Provided as a 64-character hexadecimal string prefixed with 0x; identifies the current owner of the Object.
-                              Used for Object ownership tracking and permission verification.
+                              Used for Object ownership tracking and permission verification. It is null for events that are not related to an Object.
+                            nullable: true
                             example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                     balanceInAccounts:
                       type: array
@@ -3458,7 +3964,7 @@ paths:
                       description: |
                         A field that represents the transaction payload.
                         Contains the execution content of the transaction, such as entry function calls or script executions.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig transactions and encrypted transactions (AIP-144), the function and arguments of the inner payload are provided.
                       type: object
                       required:
                       - function
@@ -3466,12 +3972,6 @@ paths:
                       - typeArguments
                       - arguments
                       properties:
-                        function:
-                          type: string
-                          description: |
-                            A field that represents the full identifier of the on-chain function being invoked.
-                            Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
-                          example: 0x1::coin::transfer
                         type:
                           type: string
                           description: |
@@ -3480,12 +3980,97 @@ paths:
                             - entry_function_payload: Directly invokes an entry function of a Move module
                             - script_payload: Executes a Move script
                             - multisig_payload: Transaction requiring multi-signature
-                            The execution method and required arguments of the transaction are determined by this value.
+                            For encrypted transactions (AIP-144), the type of the decrypted inner payload is provided.
                           example: entry_function_payload
+                        encryptedState:
+                          type: string
+                          description: |
+                            A field that represents the decryption state of an encrypted transaction (AIP-144).
+                            Only provided for encrypted transactions; it is `decrypted` for a decrypted transaction.
+                          example: decrypted
+                        multisigAddress:
+                          type: string
+                          description: |
+                            A field that represents the address of the multisig account that executes the transaction.
+                            Only provided for multisig transactions.
+                          example: "0x333d1890e0aa3762bb256f5caeeb142431862628c63063801f44c152ef154700"
+                        function:
+                          type: string
+                          nullable: true
+                          description: |
+                            A field that represents the full identifier of the on-chain function being invoked.
+                            Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
+                            For multisig and encrypted transactions, the function of the inner payload is provided; for script transactions, it is an empty string. It is null when there is no value.
+                          example: 0x1::coin::transfer
+                        code:
+                          type: object
+                          description: |
+                            A field that represents the Move script submitted with the transaction.
+                            Only provided for script transactions.
+                          required:
+                          - bytecode
+                          - abi
+                          properties:
+                            bytecode:
+                              type: string
+                              description: |
+                                A field that represents the bytecode of the script. Provided as a hexadecimal string prefixed with 0x.
+                              example: "0xa11ceb0b0700000a0601000402040403080c051416072a53087d400000010100"
+                            abi:
+                              type: object
+                              nullable: true
+                              description: |
+                                A field that represents the ABI of the script's main function. It is null when there is no value.
+                              properties:
+                                name:
+                                  type: string
+                                  description: |
+                                    A field that represents the name of the function.
+                                  example: main
+                                visibility:
+                                  type: string
+                                  description: |
+                                    A field that represents the visibility of the function.
+                                  example: public
+                                isEntry:
+                                  type: boolean
+                                  description: |
+                                    A field that indicates whether the function is an entry function.
+                                  example: true
+                                isView:
+                                  type: boolean
+                                  description: |
+                                    A field that indicates whether the function is a view function.
+                                  example: false
+                                genericTypeParams:
+                                  type: array
+                                  description: |
+                                    A field that represents the list of generic type parameters.
+                                  items: {}
+                                  example: []
+                                params:
+                                  type: array
+                                  description: |
+                                    A field that represents the list of parameter types of the function.
+                                    Excluding the first element, `&signer`, the remaining elements correspond to `arguments` in order.
+                                  items:
+                                    type: string
+                                  example:
+                                  - '&signer'
+                                  - vector<u8>
+                                  - vector<u8>
+                                return:
+                                  type: array
+                                  description: |
+                                    A field that represents the list of return types of the function.
+                                  items:
+                                    type: string
+                                  example: []
                         typeArguments:
                           type: array
+                          nullable: true
                           description: |
-                            A field that represents the type arguments used when calling a generic function.
+                            A field that represents the type arguments used when calling a generic function. It is null when there is no value.
                           items:
                             type: string
                           default: []
@@ -3493,11 +4078,12 @@ paths:
                           - 0x1::aptos_coin::AptosCoin
                         arguments:
                           type: array
+                          nullable: true
                           description: |
                             A field that represents the arguments passed to the invoked function.
-                            Values must be provided in order matching the function parameters; parameter types and count differ per function.
-                          items:
-                            type: string
+                            Values are provided in order matching the function parameters; each element is the same JSON value as in the node response (object, string, number, boolean, or array).
+                            For multisig and encrypted transactions, the arguments of the inner payload are provided. It is null when there is no value.
+                          items: {}
                           default: []
                           example:
                           - "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -3506,26 +4092,26 @@ paths:
                       type: string
                       description: |
                         A field that represents the module address of the called entry function.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                       example: "0x1"
                     entryFunctionIdStr:
                       type: string
                       description: |
                         A field that represents the full identifier of the called entry function.
                         Provided in 'moduleAddress::moduleName::functionName' format.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                       example: 0x1::coin::transfer
                     entryFunctionModuleName:
                       type: string
                       description: |
                         A field that represents the module name of the called entry function.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                       example: coin
                     entryFunctionName:
                       type: string
                       description: |
                         A field that represents the name of the called entry function.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                       example: transfer
                     balanceChanges:
                       type: array
@@ -3555,9 +4141,9 @@ paths:
                             type: integer
                             description: |
                               A field that represents the block creation time.
-                              Provided as a UNIX timestamp, used for block creation order and time tracking.
+                              Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                               Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                            example: 1749003732416395
+                            example: 1749003732416
                           transactionHash:
                             type: string
                             description: |
@@ -3789,8 +4375,8 @@ paths:
                       type: integer
                       description: |
                         A field that represents the creation time of the block containing the transaction.
-                        Provided as a UNIX timestamp; this value means both when the block was created and when the transactions in that block were processed.
-                      example: 1749003732416395
+                        Provided as a UNIX timestamp in milliseconds; this value means both when the block was created and when the transactions in that block were processed.
+                      example: 1749003732416
                     expirationTimestampSecs:
                       type: integer
                       description: |
@@ -3842,8 +4428,61 @@ paths:
                       description: |
                         A field that represents the current sequence number of the sender account.
                         Starts at 0 and increments by 1 per transaction per account; prevents replay attacks and ensures transaction order.
-                        Transactions with the same sequence number cannot be executed redundantly.
+                        Orderless transactions (AIP-123) prevent replay with `replayProtectionNonce` instead of a sequence number, so this field is always `-1` for them.
                       example: 42
+                    replayProtectionNonce:
+                      type: string
+                      description: |
+                        A field that represents the replay protection nonce of an orderless transaction (AIP-123).
+                        Provided as a decimal string in the u64 range.
+                        Only provided for orderless transactions; a transaction that has this field is an orderless transaction.
+                      example: "5411611714985468774"
+                    txnLimitsRequest:
+                      type: object
+                      description: |
+                        A field that represents a request to raise the gas limits according to the staked amount.
+                        Only provided for gas limit request transactions (AIP-146).
+                      required:
+                      - type
+                      - multipliers
+                      properties:
+                        type:
+                          type: string
+                          description: |
+                            A field that represents the type of the gas limit request.
+                            One of `stake_pool_owner`, `delegated_voter`, or `delegation_pool_delegator`.
+                          enum:
+                          - stake_pool_owner
+                          - delegated_voter
+                          - delegation_pool_delegator
+                          example: delegation_pool_delegator
+                        poolAddress:
+                          type: string
+                          description: |
+                            A field that represents the address of the staking pool.
+                            Only provided when `type` is `delegated_voter` or `delegation_pool_delegator`.
+                        multipliers:
+                          type: object
+                          description: |
+                            A field that represents the multipliers applied to the gas limits.
+                          required:
+                          - executionMultiplierPercent
+                          - ioMultiplierPercent
+                          properties:
+                            executionMultiplierPercent:
+                              type: string
+                              description: |
+                                A field that represents the multiplier of the execution gas limit as a percentage. Provided as a decimal string.
+                            ioMultiplierPercent:
+                              type: string
+                              description: |
+                                A field that represents the multiplier of the IO gas limit as a percentage. Provided as a decimal string.
+                    feePayer:
+                      type: string
+                      description: |
+                        A field that represents the address of the account that paid the transaction fee on behalf of the sender.
+                        Only provided for sponsored transactions.
+                      example: "0x44e1bffdb2908db04c6c85ee1cc7f676ef61cc07414e910e3241b2fd9585d300"
                     success:
                       type: boolean
                       description: |
@@ -3897,11 +4536,18 @@ paths:
                               The account that owns the event handle; can be used as a filter condition when querying events.
                             example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                           data:
-                            type: object
                             description: |
                               A field that represents the specific data of the event.
-                              The fields of the event struct defined in eventType are provided as a JSON object.
-                              Contains the event details and may have different structures depending on the event type.
+                              Provided as the same JSON value as the node response. For most events, it is an object that holds the fields of the event struct defined in eventType.
+                              For events whose eventType is `vector<…>`, `address`, or `0x1::string::String`, it is provided as an array or a string.
+                            oneOf:
+                            - title: Object
+                              type: object
+                            - title: Array
+                              type: array
+                              items: {}
+                            - title: String
+                              type: string
                             example:
                               amount: "1000000"
                               from: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -3925,14 +4571,16 @@ paths:
                             description: |
                               A field that represents the address of the Object when the event is for an Object resource.
                               Provided as a 64-character hexadecimal string prefixed with 0x; the unique identifier for Object-based resources.
-                              Used to track and query events related to Object resources.
+                              Used to track and query events related to Object resources. It is null for events that are not related to an Object.
+                            nullable: true
                             example: "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"
                           objectOwnerAddress:
                             type: string
                             description: |
                               A field that represents the owner address of the Object identified by objectAddress.
                               Provided as a 64-character hexadecimal string prefixed with 0x; identifies the current owner of the Object.
-                              Used for Object ownership tracking and permission verification.
+                              Used for Object ownership tracking and permission verification. It is null for events that are not related to an Object.
+                            nullable: true
                             example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                     balanceInAccounts:
                       type: array
@@ -3969,7 +4617,7 @@ paths:
                       description: |
                         A field that represents the transaction payload.
                         Contains the execution content of the transaction, such as entry function calls or script executions.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig transactions and encrypted transactions (AIP-144), the function and arguments of the inner payload are provided.
                       type: object
                       required:
                       - function
@@ -3977,12 +4625,6 @@ paths:
                       - typeArguments
                       - arguments
                       properties:
-                        function:
-                          type: string
-                          description: |
-                            A field that represents the full identifier of the on-chain function being invoked.
-                            Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
-                          example: 0x1::coin::transfer
                         type:
                           type: string
                           description: |
@@ -3991,12 +4633,97 @@ paths:
                             - entry_function_payload: Directly invokes an entry function of a Move module
                             - script_payload: Executes a Move script
                             - multisig_payload: Transaction requiring multi-signature
-                            The execution method and required arguments of the transaction are determined by this value.
+                            For encrypted transactions (AIP-144), the type of the decrypted inner payload is provided.
                           example: entry_function_payload
+                        encryptedState:
+                          type: string
+                          description: |
+                            A field that represents the decryption state of an encrypted transaction (AIP-144).
+                            Only provided for encrypted transactions; it is `decrypted` for a decrypted transaction.
+                          example: decrypted
+                        multisigAddress:
+                          type: string
+                          description: |
+                            A field that represents the address of the multisig account that executes the transaction.
+                            Only provided for multisig transactions.
+                          example: "0x333d1890e0aa3762bb256f5caeeb142431862628c63063801f44c152ef154700"
+                        function:
+                          type: string
+                          nullable: true
+                          description: |
+                            A field that represents the full identifier of the on-chain function being invoked.
+                            Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
+                            For multisig and encrypted transactions, the function of the inner payload is provided; for script transactions, it is an empty string. It is null when there is no value.
+                          example: 0x1::coin::transfer
+                        code:
+                          type: object
+                          description: |
+                            A field that represents the Move script submitted with the transaction.
+                            Only provided for script transactions.
+                          required:
+                          - bytecode
+                          - abi
+                          properties:
+                            bytecode:
+                              type: string
+                              description: |
+                                A field that represents the bytecode of the script. Provided as a hexadecimal string prefixed with 0x.
+                              example: "0xa11ceb0b0700000a0601000402040403080c051416072a53087d400000010100"
+                            abi:
+                              type: object
+                              nullable: true
+                              description: |
+                                A field that represents the ABI of the script's main function. It is null when there is no value.
+                              properties:
+                                name:
+                                  type: string
+                                  description: |
+                                    A field that represents the name of the function.
+                                  example: main
+                                visibility:
+                                  type: string
+                                  description: |
+                                    A field that represents the visibility of the function.
+                                  example: public
+                                isEntry:
+                                  type: boolean
+                                  description: |
+                                    A field that indicates whether the function is an entry function.
+                                  example: true
+                                isView:
+                                  type: boolean
+                                  description: |
+                                    A field that indicates whether the function is a view function.
+                                  example: false
+                                genericTypeParams:
+                                  type: array
+                                  description: |
+                                    A field that represents the list of generic type parameters.
+                                  items: {}
+                                  example: []
+                                params:
+                                  type: array
+                                  description: |
+                                    A field that represents the list of parameter types of the function.
+                                    Excluding the first element, `&signer`, the remaining elements correspond to `arguments` in order.
+                                  items:
+                                    type: string
+                                  example:
+                                  - '&signer'
+                                  - vector<u8>
+                                  - vector<u8>
+                                return:
+                                  type: array
+                                  description: |
+                                    A field that represents the list of return types of the function.
+                                  items:
+                                    type: string
+                                  example: []
                         typeArguments:
                           type: array
+                          nullable: true
                           description: |
-                            A field that represents the type arguments used when calling a generic function.
+                            A field that represents the type arguments used when calling a generic function. It is null when there is no value.
                           items:
                             type: string
                           default: []
@@ -4004,11 +4731,12 @@ paths:
                           - 0x1::aptos_coin::AptosCoin
                         arguments:
                           type: array
+                          nullable: true
                           description: |
                             A field that represents the arguments passed to the invoked function.
-                            Values must be provided in order matching the function parameters; parameter types and count differ per function.
-                          items:
-                            type: string
+                            Values are provided in order matching the function parameters; each element is the same JSON value as in the node response (object, string, number, boolean, or array).
+                            For multisig and encrypted transactions, the arguments of the inner payload are provided. It is null when there is no value.
+                          items: {}
                           default: []
                           example:
                           - "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -4017,26 +4745,26 @@ paths:
                       type: string
                       description: |
                         A field that represents the module address of the called entry function.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                       example: "0x1"
                     entryFunctionIdStr:
                       type: string
                       description: |
                         A field that represents the full identifier of the called entry function.
                         Provided in 'moduleAddress::moduleName::functionName' format.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                       example: 0x1::coin::transfer
                     entryFunctionModuleName:
                       type: string
                       description: |
                         A field that represents the module name of the called entry function.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                       example: coin
                     entryFunctionName:
                       type: string
                       description: |
                         A field that represents the name of the called entry function.
-                        Only provided when the payload type is entry_function_payload.
+                        For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                       example: transfer
                     balanceChanges:
                       type: array
@@ -4066,9 +4794,9 @@ paths:
                             type: integer
                             description: |
                               A field that represents the block creation time.
-                              Provided as a UNIX timestamp, used for block creation order and time tracking.
+                              Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                               Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                            example: 1749003732416395
+                            example: 1749003732416
                           transactionHash:
                             type: string
                             description: |
@@ -4340,8 +5068,8 @@ paths:
                             type: integer
                             description: |
                               A field that represents the creation time of the block containing the transaction.
-                              Provided as a UNIX timestamp; this value means both when the block was created and when the transactions in that block were processed.
-                            example: 1749003732416395
+                              Provided as a UNIX timestamp in milliseconds; this value means both when the block was created and when the transactions in that block were processed.
+                            example: 1749003732416
                           expirationTimestampSecs:
                             type: integer
                             description: |
@@ -4393,8 +5121,61 @@ paths:
                             description: |
                               A field that represents the current sequence number of the sender account.
                               Starts at 0 and increments by 1 per transaction per account; prevents replay attacks and ensures transaction order.
-                              Transactions with the same sequence number cannot be executed redundantly.
+                              Orderless transactions (AIP-123) prevent replay with `replayProtectionNonce` instead of a sequence number, so this field is always `-1` for them.
                             example: 42
+                          replayProtectionNonce:
+                            type: string
+                            description: |
+                              A field that represents the replay protection nonce of an orderless transaction (AIP-123).
+                              Provided as a decimal string in the u64 range.
+                              Only provided for orderless transactions; a transaction that has this field is an orderless transaction.
+                            example: "5411611714985468774"
+                          txnLimitsRequest:
+                            type: object
+                            description: |
+                              A field that represents a request to raise the gas limits according to the staked amount.
+                              Only provided for gas limit request transactions (AIP-146).
+                            required:
+                            - type
+                            - multipliers
+                            properties:
+                              type:
+                                type: string
+                                description: |
+                                  A field that represents the type of the gas limit request.
+                                  One of `stake_pool_owner`, `delegated_voter`, or `delegation_pool_delegator`.
+                                enum:
+                                - stake_pool_owner
+                                - delegated_voter
+                                - delegation_pool_delegator
+                                example: delegation_pool_delegator
+                              poolAddress:
+                                type: string
+                                description: |
+                                  A field that represents the address of the staking pool.
+                                  Only provided when `type` is `delegated_voter` or `delegation_pool_delegator`.
+                              multipliers:
+                                type: object
+                                description: |
+                                  A field that represents the multipliers applied to the gas limits.
+                                required:
+                                - executionMultiplierPercent
+                                - ioMultiplierPercent
+                                properties:
+                                  executionMultiplierPercent:
+                                    type: string
+                                    description: |
+                                      A field that represents the multiplier of the execution gas limit as a percentage. Provided as a decimal string.
+                                  ioMultiplierPercent:
+                                    type: string
+                                    description: |
+                                      A field that represents the multiplier of the IO gas limit as a percentage. Provided as a decimal string.
+                          feePayer:
+                            type: string
+                            description: |
+                              A field that represents the address of the account that paid the transaction fee on behalf of the sender.
+                              Only provided for sponsored transactions.
+                            example: "0x44e1bffdb2908db04c6c85ee1cc7f676ef61cc07414e910e3241b2fd9585d300"
                           success:
                             type: boolean
                             description: |
@@ -4448,11 +5229,18 @@ paths:
                                     The account that owns the event handle; can be used as a filter condition when querying events.
                                   example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                                 data:
-                                  type: object
                                   description: |
                                     A field that represents the specific data of the event.
-                                    The fields of the event struct defined in eventType are provided as a JSON object.
-                                    Contains the event details and may have different structures depending on the event type.
+                                    Provided as the same JSON value as the node response. For most events, it is an object that holds the fields of the event struct defined in eventType.
+                                    For events whose eventType is `vector<…>`, `address`, or `0x1::string::String`, it is provided as an array or a string.
+                                  oneOf:
+                                  - title: Object
+                                    type: object
+                                  - title: Array
+                                    type: array
+                                    items: {}
+                                  - title: String
+                                    type: string
                                   example:
                                     amount: "1000000"
                                     from: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -4476,14 +5264,16 @@ paths:
                                   description: |
                                     A field that represents the address of the Object when the event is for an Object resource.
                                     Provided as a 64-character hexadecimal string prefixed with 0x; the unique identifier for Object-based resources.
-                                    Used to track and query events related to Object resources.
+                                    Used to track and query events related to Object resources. It is null for events that are not related to an Object.
+                                  nullable: true
                                   example: "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"
                                 objectOwnerAddress:
                                   type: string
                                   description: |
                                     A field that represents the owner address of the Object identified by objectAddress.
                                     Provided as a 64-character hexadecimal string prefixed with 0x; identifies the current owner of the Object.
-                                    Used for Object ownership tracking and permission verification.
+                                    Used for Object ownership tracking and permission verification. It is null for events that are not related to an Object.
+                                  nullable: true
                                   example: "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
                           balanceInAccounts:
                             type: array
@@ -4520,7 +5310,7 @@ paths:
                             description: |
                               A field that represents the transaction payload.
                               Contains the execution content of the transaction, such as entry function calls or script executions.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig transactions and encrypted transactions (AIP-144), the function and arguments of the inner payload are provided.
                             type: object
                             required:
                             - function
@@ -4528,12 +5318,6 @@ paths:
                             - typeArguments
                             - arguments
                             properties:
-                              function:
-                                type: string
-                                description: |
-                                  A field that represents the full identifier of the on-chain function being invoked.
-                                  Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
-                                example: 0x1::coin::transfer
                               type:
                                 type: string
                                 description: |
@@ -4542,12 +5326,97 @@ paths:
                                   - entry_function_payload: Directly invokes an entry function of a Move module
                                   - script_payload: Executes a Move script
                                   - multisig_payload: Transaction requiring multi-signature
-                                  The execution method and required arguments of the transaction are determined by this value.
+                                  For encrypted transactions (AIP-144), the type of the decrypted inner payload is provided.
                                 example: entry_function_payload
+                              encryptedState:
+                                type: string
+                                description: |
+                                  A field that represents the decryption state of an encrypted transaction (AIP-144).
+                                  Only provided for encrypted transactions; it is `decrypted` for a decrypted transaction.
+                                example: decrypted
+                              multisigAddress:
+                                type: string
+                                description: |
+                                  A field that represents the address of the multisig account that executes the transaction.
+                                  Only provided for multisig transactions.
+                                example: "0x333d1890e0aa3762bb256f5caeeb142431862628c63063801f44c152ef154700"
+                              function:
+                                type: string
+                                nullable: true
+                                description: |
+                                  A field that represents the full identifier of the on-chain function being invoked.
+                                  Provided in 'address::moduleName::functionName' format; uniquely identifies the Module function to be executed.
+                                  For multisig and encrypted transactions, the function of the inner payload is provided; for script transactions, it is an empty string. It is null when there is no value.
+                                example: 0x1::coin::transfer
+                              code:
+                                type: object
+                                description: |
+                                  A field that represents the Move script submitted with the transaction.
+                                  Only provided for script transactions.
+                                required:
+                                - bytecode
+                                - abi
+                                properties:
+                                  bytecode:
+                                    type: string
+                                    description: |
+                                      A field that represents the bytecode of the script. Provided as a hexadecimal string prefixed with 0x.
+                                    example: "0xa11ceb0b0700000a0601000402040403080c051416072a53087d400000010100"
+                                  abi:
+                                    type: object
+                                    nullable: true
+                                    description: |
+                                      A field that represents the ABI of the script's main function. It is null when there is no value.
+                                    properties:
+                                      name:
+                                        type: string
+                                        description: |
+                                          A field that represents the name of the function.
+                                        example: main
+                                      visibility:
+                                        type: string
+                                        description: |
+                                          A field that represents the visibility of the function.
+                                        example: public
+                                      isEntry:
+                                        type: boolean
+                                        description: |
+                                          A field that indicates whether the function is an entry function.
+                                        example: true
+                                      isView:
+                                        type: boolean
+                                        description: |
+                                          A field that indicates whether the function is a view function.
+                                        example: false
+                                      genericTypeParams:
+                                        type: array
+                                        description: |
+                                          A field that represents the list of generic type parameters.
+                                        items: {}
+                                        example: []
+                                      params:
+                                        type: array
+                                        description: |
+                                          A field that represents the list of parameter types of the function.
+                                          Excluding the first element, `&signer`, the remaining elements correspond to `arguments` in order.
+                                        items:
+                                          type: string
+                                        example:
+                                        - '&signer'
+                                        - vector<u8>
+                                        - vector<u8>
+                                      return:
+                                        type: array
+                                        description: |
+                                          A field that represents the list of return types of the function.
+                                        items:
+                                          type: string
+                                        example: []
                               typeArguments:
                                 type: array
+                                nullable: true
                                 description: |
-                                  A field that represents the type arguments used when calling a generic function.
+                                  A field that represents the type arguments used when calling a generic function. It is null when there is no value.
                                 items:
                                   type: string
                                 default: []
@@ -4555,11 +5424,12 @@ paths:
                                 - 0x1::aptos_coin::AptosCoin
                               arguments:
                                 type: array
+                                nullable: true
                                 description: |
                                   A field that represents the arguments passed to the invoked function.
-                                  Values must be provided in order matching the function parameters; parameter types and count differ per function.
-                                items:
-                                  type: string
+                                  Values are provided in order matching the function parameters; each element is the same JSON value as in the node response (object, string, number, boolean, or array).
+                                  For multisig and encrypted transactions, the arguments of the inner payload are provided. It is null when there is no value.
+                                items: {}
                                 default: []
                                 example:
                                 - "0x948592877d14d0fde0a42e2fc15a56959f30ea35d0b87c7ee8e98e0cce756f1a"
@@ -4568,26 +5438,26 @@ paths:
                             type: string
                             description: |
                               A field that represents the module address of the called entry function.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                             example: "0x1"
                           entryFunctionIdStr:
                             type: string
                             description: |
                               A field that represents the full identifier of the called entry function.
                               Provided in 'moduleAddress::moduleName::functionName' format.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                             example: 0x1::coin::transfer
                           entryFunctionModuleName:
                             type: string
                             description: |
                               A field that represents the module name of the called entry function.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                             example: coin
                           entryFunctionName:
                             type: string
                             description: |
                               A field that represents the name of the called entry function.
-                              Only provided when the payload type is entry_function_payload.
+                              For multisig and encrypted transactions, it is based on the function of the inner payload; it is not provided for script transactions.
                             example: transfer
                           balanceChanges:
                             type: array
@@ -4617,9 +5487,9 @@ paths:
                                   type: integer
                                   description: |
                                     A field that represents the block creation time.
-                                    Provided as a UNIX timestamp, used for block creation order and time tracking.
+                                    Provided as a UNIX timestamp in milliseconds, used for block creation order and time tracking.
                                     Block timestamps are used to ensure transaction order and measure inter-block creation intervals.
-                                  example: 1749003732416395
+                                  example: 1749003732416
                                 transactionHash:
                                   type: string
                                   description: |

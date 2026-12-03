@@ -30,7 +30,8 @@ components:
       - confirmed
       - finalized
     MinContextSlot:
-      type: string
+      type: integer
+      format: uint64
       description: The minimum slot that the request can be evaluated at.
     Encoding:
       type: string
@@ -213,6 +214,7 @@ paths:
                   default: getProgramAccounts
                 params:
                   type: array
+                  x-positional: true
                   minItems: 1
                   maxItems: 2
                   description: |
@@ -240,10 +242,51 @@ paths:
                           $ref: '#/components/schemas/DataSlice'
                         filters:
                           type: array
+                          maxItems: 4
                           description: |
-                            Filter results using up to 4 filter objects.
+                            Filter results using up to 4 filter objects. Only accounts that satisfy all filters are returned.
                           items:
-                            type: object
+                            oneOf:
+                            - title: memcmp
+                              type: object
+                              description: Returns only accounts whose data matches the given bytes at the specified offset.
+                              required:
+                              - memcmp
+                              properties:
+                                memcmp:
+                                  type: object
+                                  required:
+                                  - offset
+                                  - bytes
+                                  properties:
+                                    offset:
+                                      type: integer
+                                      description: Byte offset into the account data at which to start the comparison.
+                                      example: 4
+                                    bytes:
+                                      type: string
+                                      description: |-
+                                        Data to compare, as a string encoded in the `encoding` format. The decoded size must be 128 bytes or less.
+                                        The example value `3Mc6vR` is a base58 string. If `encoding` is set to `base64`, this value cannot be decoded and an error is returned.
+                                      example: 3Mc6vR
+                                    encoding:
+                                      type: string
+                                      enum:
+                                      - base58
+                                      - base64
+                                      default: base58
+                                      description: Encoding of `bytes`. If omitted, `base58` is assumed. `base64` must be standard encoding including padding (`=`).
+                            - title: dataSize
+                              type: object
+                              description: Returns only accounts whose data size equals the specified number of bytes.
+                              required:
+                              - dataSize
+                              properties:
+                                dataSize:
+                                  type: integer
+                                  format: uint64
+                                  description: Account data size to compare, in bytes.
+                                  example: 17
               example:
                 jsonrpc: "2.0"
                 id: 1

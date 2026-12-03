@@ -419,145 +419,154 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - hash
-                - number
-                - timestamp
-                - parentHash
-                - stateRoot
-                - receiptsRoot
-                - transactionsRoot
-                - miner
-                - mixHash
-                - gasLimit
-                - gasUsed
-                - size
-                - logsBloom
-                - extraData
-                - transactionsCount
-                - transactions
-                properties:
-                  hash:
-                    type: string
-                    description: A field representing the block hash. Provided as a 64-character hexadecimal string prefixed with 0x.
-                  number:
-                    type: integer
-                    description: A field representing the block number or block height. Provided as a decimal string.
-                  timestamp:
-                    type: integer
-                    description: A field representing the time when the block was created. This field is provided as a UNIX timestamp.
-                  parentHash:
-                    type: string
-                    description: A field representing the hash of the parent block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                  nonce:
-                    type: string
-                    description: A value used to prove block validity in Proof of Work (PoW). Returns 0x0000000000000000 for blocks after the transition to Proof of Stake (PoS).
-                  stateRoot:
-                    type: string
-                    description: A field representing the root hash of the block state. Provided as a 64-character hexadecimal string prefixed with 0x.
-                  receiptsRoot:
-                    type: string
-                    description: A field representing the root hash of all transaction receipts in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                  transactionsRoot:
-                    type: string
-                    description: A field representing the root hash of all transactions in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                  miner:
-                    type: string
-                    description: A field representing the address of the miner who created the block. Provided as a 40-character hexadecimal string prefixed with 0x.
-                  difficulty:
-                    type: string
-                    description: A field representing the block creation difficulty. Returns the difficulty value for Proof of Work (PoW), and 0 for blocks after the transition to Proof of Stake (PoS).
-                  totalDifficulty:
-                    type: string
-                    description: A field representing the cumulative block creation difficulty. Returns the sum of difficulty from block 0 to the current block. Provided as a hexadecimal string prefixed with 0x.
-                  mixHash:
-                    type: string
-                    description: A value used to prove block validity in Proof of Work (PoW). Provided as a 64-character hexadecimal string prefixed with 0x.
-                  gasLimit:
-                    type: string
-                    description: A field representing the maximum gas allowed for the block. The sum of gas used by all transactions in the block must be less than this value. Provided as a hexadecimal string prefixed with 0x.
-                  gasUsed:
-                    type: string
-                    description: A field representing the total gas used by all transactions in the block. Provided as a hexadecimal string prefixed with 0x.
-                  baseFeePerGas:
-                    type: string
-                    description: A field representing the block base gas fee. Part of the variable fee model introduced in EIP-1559 (London Hard fork). This field is not provided for blocks before this introduction. Provided as a hexadecimal string prefixed with 0x.
-                  size:
-                    type: string
-                    description: A field representing the size of the block in bytes. Provided as a hexadecimal string prefixed with 0x.
-                  logsBloom:
-                    type: string
-                    description: A field representing the logs bloom of all transactions in the block. Provided as a 512-character hexadecimal string prefixed with 0x.
-                  extraData:
-                    type: string
-                    description: A field representing additional data added by the block creator. Returns 0x when no value was added. Provided as a hexadecimal string prefixed with 0x.
-                  sha3Uncles:
-                    type: string
-                    description: A field representing the hash of all uncle blocks in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                  transactionsCount:
-                    type: integer
-                    description: A field representing the number of transactions in the block.
-                  transactions:
-                    type: array
-                    description: A field representing the list of transactions in the block.
-                    items:
+                allOf:
+                - type: object
+                  required:
+                  - hash
+                  - number
+                  - timestamp
+                  - parentHash
+                  - stateRoot
+                  - receiptsRoot
+                  - transactionsRoot
+                  - miner
+                  - mixHash
+                  - gasLimit
+                  - gasUsed
+                  - size
+                  - logsBloom
+                  - extraData
+                  - transactionsCount
+                  - transactions
+                  properties:
+                    hash:
                       type: string
-                      description: A field representing the hash of a transaction in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                  withdrawalsRoot:
-                    type: string
-                    description: A field representing the root hash of all withdrawal transactions in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                  withdrawalsCount:
-                    type: integer
-                    description: A field representing the number of withdrawal transactions included in the block.
-                  withdrawals:
-                    type: array
-                    description: A field representing the list of withdrawals of staked assets by validators.
-                    items:
-                      type: object
-                      required:
-                      - index
-                      - validatorIndex
-                      - address
-                      - amount
-                      properties:
-                        index:
-                          type: string
-                          description: A field representing the index of the withdrawal transaction. Provided as an integer starting from 0, in decimal string format.
-                        validatorIndex:
-                          type: string
-                          description: A field representing the index of the validator who requested the withdrawal. Provided in decimal string format.
-                        address:
-                          type: string
-                          description: A field representing the address that receives the withdrawn Native Token. Provided as a 40-character hexadecimal string prefixed with 0x.
-                        amount:
-                          type: string
-                          description: A field representing the withdrawn amount. Provided in decimal string format.
-                  requestsHash:
-                    type: string
-                    description: A field in the block header that is a cryptographic commitment of the order and content of all requests in the block. This allows verification of the integrity of the request list within the block without downloading the full data.
-                example:
-                  hash: "0x91c90676cab257a59cd956d7cb0bceb9b1a71d79755c23c7277a0697ccfaf8c4"
-                  number: 100000
-                  timestamp: 1439799138
-                  parentHash: "0xfbafb4b7b6f6789338d15ff046f40dc608a42b1a33b093e109c6d7a36cd76f61"
-                  nonce: "0x9f63aafeec219854"
-                  stateRoot: "0x209230089ff328b2d87b721c48dbede5fd163c3fae29920188a7118275ab2013"
-                  receiptsRoot: "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
-                  transactionsRoot: "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
-                  miner: "0xe6a7a1d47ff21b6321162aea7c6cb457d5476bca"
-                  difficulty: "0x37f5c0b3e61"
-                  totalDifficulty: "0x259ec16a4e5ec78"
-                  mixHash: "0x9769104bc21358e422d8b0938334c16072e5168cfdbba49614e4cb821ff26176"
-                  gasLimit: "0x2fefd8"
-                  gasUsed: "0x0"
-                  size: "0x225"
-                  logsBloom: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
-                  extraData: "0x476574682f76312e302e312d38326566323666362f6c696e75782f676f312e34"
-                  sha3Uncles: "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347"
-                  transactionsCount: 0
-                  transactions: []
-                  withdrawals: null
+                      description: A field representing the block hash. Provided as a 64-character hexadecimal string prefixed with 0x.
+                    number:
+                      type: integer
+                      description: A field representing the block number or block height. Provided as a decimal string.
+                    timestamp:
+                      type: integer
+                      description: A field representing the time when the block was created. This field is provided as a UNIX timestamp.
+                    parentHash:
+                      type: string
+                      description: A field representing the hash of the parent block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                    nonce:
+                      type: string
+                      description: A value used to prove block validity in Proof of Work (PoW). Returns 0x0000000000000000 for blocks after the transition to Proof of Stake (PoS).
+                    stateRoot:
+                      type: string
+                      description: A field representing the root hash of the block state. Provided as a 64-character hexadecimal string prefixed with 0x.
+                    receiptsRoot:
+                      type: string
+                      description: A field representing the root hash of all transaction receipts in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                    transactionsRoot:
+                      type: string
+                      description: A field representing the root hash of all transactions in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                    miner:
+                      type: string
+                      description: A field representing the address of the miner who created the block. Provided as a 40-character hexadecimal string prefixed with 0x.
+                    difficulty:
+                      type: string
+                      description: A field representing the block creation difficulty. Returns the difficulty value for Proof of Work (PoW), and 0 for blocks after the transition to Proof of Stake (PoS).
+                    totalDifficulty:
+                      type: string
+                      description: A field representing the cumulative block creation difficulty. Returns the sum of difficulty from block 0 to the current block. Provided as a hexadecimal string prefixed with 0x.
+                    mixHash:
+                      type: string
+                      description: A value used to prove block validity in Proof of Work (PoW). Provided as a 64-character hexadecimal string prefixed with 0x.
+                    gasLimit:
+                      type: string
+                      description: A field representing the maximum gas allowed for the block. The sum of gas used by all transactions in the block must be less than this value. Provided as a hexadecimal string prefixed with 0x.
+                    gasUsed:
+                      type: string
+                      description: A field representing the total gas used by all transactions in the block. Provided as a hexadecimal string prefixed with 0x.
+                    baseFeePerGas:
+                      type: string
+                      description: A field representing the block base gas fee. Part of the variable fee model introduced in EIP-1559 (London Hard fork). This field is not provided for blocks before this introduction. Provided as a hexadecimal string prefixed with 0x.
+                    size:
+                      type: string
+                      description: A field representing the size of the block in bytes. Provided as a hexadecimal string prefixed with 0x.
+                    logsBloom:
+                      type: string
+                      description: A field representing the logs bloom of all transactions in the block. Provided as a 512-character hexadecimal string prefixed with 0x.
+                    extraData:
+                      type: string
+                      description: A field representing additional data added by the block creator. Returns 0x when no value was added. Provided as a hexadecimal string prefixed with 0x.
+                    sha3Uncles:
+                      type: string
+                      description: A field representing the hash of all uncle blocks in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                    transactionsCount:
+                      type: integer
+                      description: A field representing the number of transactions in the block.
+                    transactions:
+                      type: array
+                      description: A field representing the list of transactions in the block.
+                      items:
+                        type: string
+                        description: A field representing the hash of a transaction in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                    withdrawalsRoot:
+                      type: string
+                      description: A field representing the root hash of all withdrawal transactions in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                    withdrawalsCount:
+                      type: integer
+                      description: A field representing the number of withdrawal transactions included in the block.
+                    withdrawals:
+                      type: array
+                      description: A field representing the list of withdrawals of staked assets by validators.
+                      items:
+                        type: object
+                        required:
+                        - index
+                        - validatorIndex
+                        - address
+                        - amount
+                        properties:
+                          index:
+                            type: string
+                            description: A field representing the index of the withdrawal transaction. Provided as an integer starting from 0, in decimal string format.
+                          validatorIndex:
+                            type: string
+                            description: A field representing the index of the validator who requested the withdrawal. Provided in decimal string format.
+                          address:
+                            type: string
+                            description: A field representing the address that receives the withdrawn Native Token. Provided as a 40-character hexadecimal string prefixed with 0x.
+                          amount:
+                            type: string
+                            description: A field representing the withdrawn amount. Provided in decimal string format.
+                    requestsHash:
+                      type: string
+                      description: A field in the block header that is a cryptographic commitment of the order and content of all requests in the block. This allows verification of the integrity of the request list within the block without downloading the full data.
+                  example:
+                    hash: "0x91c90676cab257a59cd956d7cb0bceb9b1a71d79755c23c7277a0697ccfaf8c4"
+                    number: 100000
+                    timestamp: 1439799138
+                    parentHash: "0xfbafb4b7b6f6789338d15ff046f40dc608a42b1a33b093e109c6d7a36cd76f61"
+                    nonce: "0x9f63aafeec219854"
+                    stateRoot: "0x209230089ff328b2d87b721c48dbede5fd163c3fae29920188a7118275ab2013"
+                    receiptsRoot: "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+                    transactionsRoot: "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+                    miner: "0xe6a7a1d47ff21b6321162aea7c6cb457d5476bca"
+                    difficulty: "0x37f5c0b3e61"
+                    totalDifficulty: "0x259ec16a4e5ec78"
+                    mixHash: "0x9769104bc21358e422d8b0938334c16072e5168cfdbba49614e4cb821ff26176"
+                    gasLimit: "0x2fefd8"
+                    gasUsed: "0x0"
+                    size: "0x225"
+                    logsBloom: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+                    extraData: "0x476574682f76312e302e312d38326566323666362f6c696e75782f676f312e34"
+                    sha3Uncles: "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347"
+                    transactionsCount: 0
+                    transactions: []
+                    withdrawals: null
+                - type: object
+                  properties:
+                    blockAccessListHash:
+                      type: string
+                      description: Hash of the block access list. Commits to the accounts, storage, balances, nonces, and code accessed or modified during block execution, provided as a 0x-prefixed 64-character hex string. Included only in blocks after the Glamsterdam hard fork on networks where it is active (Ethereum Sepolia); other blocks and chains do not have this field.
+                    slotNumber:
+                      type: integer
+                      description: Beacon chain slot number in which the block was proposed. Included only in blocks after the Glamsterdam hard fork on networks where it is active (Ethereum Sepolia); other blocks and chains do not have this field.
         "400":
           $ref: '#/components/responses/400'
         "401":
@@ -769,145 +778,154 @@ paths:
                     items:
                       type: array
                       items:
-                        type: object
-                        required:
-                        - hash
-                        - number
-                        - timestamp
-                        - parentHash
-                        - stateRoot
-                        - receiptsRoot
-                        - transactionsRoot
-                        - miner
-                        - mixHash
-                        - gasLimit
-                        - gasUsed
-                        - size
-                        - logsBloom
-                        - extraData
-                        - transactionsCount
-                        - transactions
-                        properties:
-                          hash:
-                            type: string
-                            description: A field representing the block hash. Provided as a 64-character hexadecimal string prefixed with 0x.
-                          number:
-                            type: integer
-                            description: A field representing the block number or block height. Provided as a decimal string.
-                          timestamp:
-                            type: integer
-                            description: A field representing the time when the block was created. This field is provided as a UNIX timestamp.
-                          parentHash:
-                            type: string
-                            description: A field representing the hash of the parent block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                          nonce:
-                            type: string
-                            description: A value used to prove block validity in Proof of Work (PoW). Returns 0x0000000000000000 for blocks after the transition to Proof of Stake (PoS).
-                          stateRoot:
-                            type: string
-                            description: A field representing the root hash of the block state. Provided as a 64-character hexadecimal string prefixed with 0x.
-                          receiptsRoot:
-                            type: string
-                            description: A field representing the root hash of all transaction receipts in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                          transactionsRoot:
-                            type: string
-                            description: A field representing the root hash of all transactions in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                          miner:
-                            type: string
-                            description: A field representing the address of the miner who created the block. Provided as a 40-character hexadecimal string prefixed with 0x.
-                          difficulty:
-                            type: string
-                            description: A field representing the block creation difficulty. Returns the difficulty value for Proof of Work (PoW), and 0 for blocks after the transition to Proof of Stake (PoS).
-                          totalDifficulty:
-                            type: string
-                            description: A field representing the cumulative block creation difficulty. Returns the sum of difficulty from block 0 to the current block. Provided as a hexadecimal string prefixed with 0x.
-                          mixHash:
-                            type: string
-                            description: A value used to prove block validity in Proof of Work (PoW). Provided as a 64-character hexadecimal string prefixed with 0x.
-                          gasLimit:
-                            type: string
-                            description: A field representing the maximum gas allowed for the block. The sum of gas used by all transactions in the block must be less than this value. Provided as a hexadecimal string prefixed with 0x.
-                          gasUsed:
-                            type: string
-                            description: A field representing the total gas used by all transactions in the block. Provided as a hexadecimal string prefixed with 0x.
-                          baseFeePerGas:
-                            type: string
-                            description: A field representing the block base gas fee. Part of the variable fee model introduced in EIP-1559 (London Hard fork). This field is not provided for blocks before this introduction. Provided as a hexadecimal string prefixed with 0x.
-                          size:
-                            type: string
-                            description: A field representing the size of the block in bytes. Provided as a hexadecimal string prefixed with 0x.
-                          logsBloom:
-                            type: string
-                            description: A field representing the logs bloom of all transactions in the block. Provided as a 512-character hexadecimal string prefixed with 0x.
-                          extraData:
-                            type: string
-                            description: A field representing additional data added by the block creator. Returns 0x when no value was added. Provided as a hexadecimal string prefixed with 0x.
-                          sha3Uncles:
-                            type: string
-                            description: A field representing the hash of all uncle blocks in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                          transactionsCount:
-                            type: integer
-                            description: A field representing the number of transactions in the block.
-                          transactions:
-                            type: array
-                            description: A field representing the list of transactions in the block.
-                            items:
+                        allOf:
+                        - type: object
+                          required:
+                          - hash
+                          - number
+                          - timestamp
+                          - parentHash
+                          - stateRoot
+                          - receiptsRoot
+                          - transactionsRoot
+                          - miner
+                          - mixHash
+                          - gasLimit
+                          - gasUsed
+                          - size
+                          - logsBloom
+                          - extraData
+                          - transactionsCount
+                          - transactions
+                          properties:
+                            hash:
                               type: string
-                              description: A field representing the hash of a transaction in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                          withdrawalsRoot:
-                            type: string
-                            description: A field representing the root hash of all withdrawal transactions in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
-                          withdrawalsCount:
-                            type: integer
-                            description: A field representing the number of withdrawal transactions included in the block.
-                          withdrawals:
-                            type: array
-                            description: A field representing the list of withdrawals of staked assets by validators.
-                            items:
-                              type: object
-                              required:
-                              - index
-                              - validatorIndex
-                              - address
-                              - amount
-                              properties:
-                                index:
-                                  type: string
-                                  description: A field representing the index of the withdrawal transaction. Provided as an integer starting from 0, in decimal string format.
-                                validatorIndex:
-                                  type: string
-                                  description: A field representing the index of the validator who requested the withdrawal. Provided in decimal string format.
-                                address:
-                                  type: string
-                                  description: A field representing the address that receives the withdrawn Native Token. Provided as a 40-character hexadecimal string prefixed with 0x.
-                                amount:
-                                  type: string
-                                  description: A field representing the withdrawn amount. Provided in decimal string format.
-                          requestsHash:
-                            type: string
-                            description: A field in the block header that is a cryptographic commitment of the order and content of all requests in the block. This allows verification of the integrity of the request list within the block without downloading the full data.
-                        example:
-                          hash: "0x91c90676cab257a59cd956d7cb0bceb9b1a71d79755c23c7277a0697ccfaf8c4"
-                          number: 100000
-                          timestamp: 1439799138
-                          parentHash: "0xfbafb4b7b6f6789338d15ff046f40dc608a42b1a33b093e109c6d7a36cd76f61"
-                          nonce: "0x9f63aafeec219854"
-                          stateRoot: "0x209230089ff328b2d87b721c48dbede5fd163c3fae29920188a7118275ab2013"
-                          receiptsRoot: "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
-                          transactionsRoot: "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
-                          miner: "0xe6a7a1d47ff21b6321162aea7c6cb457d5476bca"
-                          difficulty: "0x37f5c0b3e61"
-                          totalDifficulty: "0x259ec16a4e5ec78"
-                          mixHash: "0x9769104bc21358e422d8b0938334c16072e5168cfdbba49614e4cb821ff26176"
-                          gasLimit: "0x2fefd8"
-                          gasUsed: "0x0"
-                          size: "0x225"
-                          logsBloom: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
-                          extraData: "0x476574682f76312e302e312d38326566323666362f6c696e75782f676f312e34"
-                          sha3Uncles: "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347"
-                          transactionsCount: 0
-                          transactions: []
-                          withdrawals: null
+                              description: A field representing the block hash. Provided as a 64-character hexadecimal string prefixed with 0x.
+                            number:
+                              type: integer
+                              description: A field representing the block number or block height. Provided as a decimal string.
+                            timestamp:
+                              type: integer
+                              description: A field representing the time when the block was created. This field is provided as a UNIX timestamp.
+                            parentHash:
+                              type: string
+                              description: A field representing the hash of the parent block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                            nonce:
+                              type: string
+                              description: A value used to prove block validity in Proof of Work (PoW). Returns 0x0000000000000000 for blocks after the transition to Proof of Stake (PoS).
+                            stateRoot:
+                              type: string
+                              description: A field representing the root hash of the block state. Provided as a 64-character hexadecimal string prefixed with 0x.
+                            receiptsRoot:
+                              type: string
+                              description: A field representing the root hash of all transaction receipts in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                            transactionsRoot:
+                              type: string
+                              description: A field representing the root hash of all transactions in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                            miner:
+                              type: string
+                              description: A field representing the address of the miner who created the block. Provided as a 40-character hexadecimal string prefixed with 0x.
+                            difficulty:
+                              type: string
+                              description: A field representing the block creation difficulty. Returns the difficulty value for Proof of Work (PoW), and 0 for blocks after the transition to Proof of Stake (PoS).
+                            totalDifficulty:
+                              type: string
+                              description: A field representing the cumulative block creation difficulty. Returns the sum of difficulty from block 0 to the current block. Provided as a hexadecimal string prefixed with 0x.
+                            mixHash:
+                              type: string
+                              description: A value used to prove block validity in Proof of Work (PoW). Provided as a 64-character hexadecimal string prefixed with 0x.
+                            gasLimit:
+                              type: string
+                              description: A field representing the maximum gas allowed for the block. The sum of gas used by all transactions in the block must be less than this value. Provided as a hexadecimal string prefixed with 0x.
+                            gasUsed:
+                              type: string
+                              description: A field representing the total gas used by all transactions in the block. Provided as a hexadecimal string prefixed with 0x.
+                            baseFeePerGas:
+                              type: string
+                              description: A field representing the block base gas fee. Part of the variable fee model introduced in EIP-1559 (London Hard fork). This field is not provided for blocks before this introduction. Provided as a hexadecimal string prefixed with 0x.
+                            size:
+                              type: string
+                              description: A field representing the size of the block in bytes. Provided as a hexadecimal string prefixed with 0x.
+                            logsBloom:
+                              type: string
+                              description: A field representing the logs bloom of all transactions in the block. Provided as a 512-character hexadecimal string prefixed with 0x.
+                            extraData:
+                              type: string
+                              description: A field representing additional data added by the block creator. Returns 0x when no value was added. Provided as a hexadecimal string prefixed with 0x.
+                            sha3Uncles:
+                              type: string
+                              description: A field representing the hash of all uncle blocks in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                            transactionsCount:
+                              type: integer
+                              description: A field representing the number of transactions in the block.
+                            transactions:
+                              type: array
+                              description: A field representing the list of transactions in the block.
+                              items:
+                                type: string
+                                description: A field representing the hash of a transaction in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                            withdrawalsRoot:
+                              type: string
+                              description: A field representing the root hash of all withdrawal transactions in the block. Provided as a 64-character hexadecimal string prefixed with 0x.
+                            withdrawalsCount:
+                              type: integer
+                              description: A field representing the number of withdrawal transactions included in the block.
+                            withdrawals:
+                              type: array
+                              description: A field representing the list of withdrawals of staked assets by validators.
+                              items:
+                                type: object
+                                required:
+                                - index
+                                - validatorIndex
+                                - address
+                                - amount
+                                properties:
+                                  index:
+                                    type: string
+                                    description: A field representing the index of the withdrawal transaction. Provided as an integer starting from 0, in decimal string format.
+                                  validatorIndex:
+                                    type: string
+                                    description: A field representing the index of the validator who requested the withdrawal. Provided in decimal string format.
+                                  address:
+                                    type: string
+                                    description: A field representing the address that receives the withdrawn Native Token. Provided as a 40-character hexadecimal string prefixed with 0x.
+                                  amount:
+                                    type: string
+                                    description: A field representing the withdrawn amount. Provided in decimal string format.
+                            requestsHash:
+                              type: string
+                              description: A field in the block header that is a cryptographic commitment of the order and content of all requests in the block. This allows verification of the integrity of the request list within the block without downloading the full data.
+                          example:
+                            hash: "0x91c90676cab257a59cd956d7cb0bceb9b1a71d79755c23c7277a0697ccfaf8c4"
+                            number: 100000
+                            timestamp: 1439799138
+                            parentHash: "0xfbafb4b7b6f6789338d15ff046f40dc608a42b1a33b093e109c6d7a36cd76f61"
+                            nonce: "0x9f63aafeec219854"
+                            stateRoot: "0x209230089ff328b2d87b721c48dbede5fd163c3fae29920188a7118275ab2013"
+                            receiptsRoot: "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+                            transactionsRoot: "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+                            miner: "0xe6a7a1d47ff21b6321162aea7c6cb457d5476bca"
+                            difficulty: "0x37f5c0b3e61"
+                            totalDifficulty: "0x259ec16a4e5ec78"
+                            mixHash: "0x9769104bc21358e422d8b0938334c16072e5168cfdbba49614e4cb821ff26176"
+                            gasLimit: "0x2fefd8"
+                            gasUsed: "0x0"
+                            size: "0x225"
+                            logsBloom: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+                            extraData: "0x476574682f76312e302e312d38326566323666362f6c696e75782f676f312e34"
+                            sha3Uncles: "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347"
+                            transactionsCount: 0
+                            transactions: []
+                            withdrawals: null
+                        - type: object
+                          properties:
+                            blockAccessListHash:
+                              type: string
+                              description: Hash of the block access list. Commits to the accounts, storage, balances, nonces, and code accessed or modified during block execution, provided as a 0x-prefixed 64-character hex string. Included only in blocks after the Glamsterdam hard fork on networks where it is active (Ethereum Sepolia); other blocks and chains do not have this field.
+                            slotNumber:
+                              type: integer
+                              description: Beacon chain slot number in which the block was proposed. Included only in blocks after the Glamsterdam hard fork on networks where it is active (Ethereum Sepolia); other blocks and chains do not have this field.
         "400":
           $ref: '#/components/responses/400'
         "401":

@@ -1,0 +1,876 @@
+openapi: 3.1.0
+info:
+  title: TON - Get token data
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getTokenData:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-getTokenData
+      summary: Get token data
+      description: 'Returns metadata for Jetton or NFT contracts. Automatically detects the contract type and returns appropriate fields. For Jetton masters: total supply, admin, metadata. For Jetton wallets: balance, owner. For NFT items: collection, owner, content. For NFT collections: item count, metadata.'
+      x-seo-description: Returns metadata for Jetton or NFT contracts. Call getTokenData on TON through the Nodit API v2.
+      tags:
+      - accounts
+      parameters:
+      - name: address
+        in: query
+        required: true
+        schema:
+          type: string
+          x-usrv-cpp-type: ton_http::types::ton_addr
+          description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+        description: The account address to query, in raw or user-friendly format.
+        example: EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    oneOf:
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      - address
+                      - contract_type
+                      - total_supply
+                      - mintable
+                      - jetton_content
+                      - jetton_wallet_code
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - ext.tokens.jettonMasterData
+                          default: ext.tokens.jettonMasterData
+                          description: TonLib type identifier for Jetton master contract data. Refer to the [token type reference](https://docs.ton.org/api/v2/tonlib-types#token-types-ton-center-extensions) for a full list.
+                        address:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Contract address of this Jetton master.
+                        contract_type:
+                          type: string
+                          enum:
+                          - jetton_master
+                          default: jetton_master
+                          description: 'Type of token contract: jetton_master, jetton_wallet, nft_collection, or nft_item.'
+                        total_supply:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::int256
+                          description: Total tokens in circulation, in the smallest unit. Divide by 10^decimals for human-readable amount.
+                        mintable:
+                          type: boolean
+                          description: Returns `true` if new tokens can be minted; otherwise `false`.
+                        admin_address:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Admin address that can mint tokens or update metadata. Empty if admin rights were revoked.
+                        jetton_content:
+                          type: object
+                          additionalProperties: false
+                          required:
+                          - type
+                          - data
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                              - onchain
+                              - offchain
+                              description: 'Storage method for token (jetton) metadata content: `onchain` (stored in contract data) or `offchain` (external URI).'
+                            data:
+                              oneOf:
+                              - type: string
+                              - type: object
+                                additionalProperties: true
+                              description: Token metadata key-value pairs (name, symbol, decimals, image, description).
+                          description: 'Token metadata: name, symbol, decimals, description, and image URL.'
+                        jetton_wallet_code:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::bytes
+                          description: Code used to deploy individual user wallets for this token. Used to verify wallet authenticity.
+                      description: Jetton (fungible token) master contract data. Contains total supply, whether minting is allowed, admin address, and token metadata (name, symbol, decimals). This is the central contract that tracks the token.
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      - address
+                      - contract_type
+                      - balance
+                      - owner
+                      - jetton
+                      - jetton_wallet_code
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - ext.tokens.jettonWalletData
+                          default: ext.tokens.jettonWalletData
+                          description: TonLib type identifier for Jetton wallet contract data. Refer to the [token type reference](https://docs.ton.org/api/v2/tonlib-types#token-types-ton-center-extensions) for a full list.
+                        address:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Contract address of this Jetton wallet.
+                        contract_type:
+                          type: string
+                          enum:
+                          - jetton_wallet
+                          default: jetton_wallet
+                          description: 'Type of token contract: jetton_master, jetton_wallet, nft_collection, or nft_item.'
+                        balance:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::int256
+                          description: The token balance in the Jetton's base units (smallest denomination). To get the human-readable amount, divide by 10^decimals, where `decimals` is a metadata field on the Jetton master contract (commonly 9, but varies per token). Refer to the [Jetton overview](https://docs.ton.org/standard/tokens/jettons/overview) for how Jetton decimals are defined.
+                        owner:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Wallet owner's address (the user who holds these tokens).
+                        jetton:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Address of the Jetton master contract this wallet belongs to.
+                        mintless_is_claimed:
+                          type: boolean
+                          description: Returns `true` if the mintless jetton allocation has been claimed; otherwise `false`.
+                        jetton_wallet_code:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::bytes
+                          description: Wallet contract code. Should match the master contract's wallet code to verify authenticity.
+                      description: Jetton wallet contract data. Each user has a separate wallet contract for each token they hold. Contains the token balance, owner address, and reference to the master contract.
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      - address
+                      - contract_type
+                      - next_item_index
+                      - collection_content
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - ext.tokens.nftCollectionData
+                          default: ext.tokens.nftCollectionData
+                          description: TonLib type identifier for NFT collection contract data. Refer to the [token type reference](https://docs.ton.org/api/v2/tonlib-types#token-types-ton-center-extensions) for a full list.
+                        address:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Contract address of this NFT collection.
+                        contract_type:
+                          type: string
+                          enum:
+                          - nft_collection
+                          default: nft_collection
+                          description: 'Type of token contract: jetton_master, jetton_wallet, nft_collection, or nft_item.'
+                        next_item_index:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::int256
+                          description: Index that will be assigned to the next minted NFT. Also indicates total items if minted sequentially.
+                        owner_address:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Collection owner's address. Controls minting and metadata updates.
+                        collection_content:
+                          type: object
+                          additionalProperties: false
+                          required:
+                          - type
+                          - data
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                              - onchain
+                              - offchain
+                              description: 'Storage method for token (jetton) metadata content: `onchain` (stored in contract data) or `offchain` (external URI).'
+                            data:
+                              oneOf:
+                              - type: string
+                              - type: object
+                                additionalProperties: true
+                              description: Token metadata key-value pairs (name, symbol, decimals, image, description).
+                          description: 'Collection metadata: name, description, and cover image.'
+                      description: NFT collection contract data. Contains the number of items minted, collection owner, and collection metadata (name, description, image).
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - '@type'
+                      - address
+                      - contract_type
+                      - init
+                      - index
+                      - content
+                      properties:
+                        '@type':
+                          type: string
+                          enum:
+                          - ext.tokens.nftItemData
+                          default: ext.tokens.nftItemData
+                          description: TonLib type identifier for NFT item contract data. Refer to the [token type reference](https://docs.ton.org/api/v2/tonlib-types#token-types-ton-center-extensions) for a full list.
+                        address:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Contract address of this NFT item.
+                        contract_type:
+                          type: string
+                          enum:
+                          - nft_item
+                          default: nft_item
+                          description: 'Type of token contract: jetton_master, jetton_wallet, nft_collection, or nft_item.'
+                        init:
+                          type: boolean
+                          description: Returns `true` if this NFT item has been initialized (deployed); otherwise `false`.
+                        index:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::int256
+                          description: This item's sequential index within its collection.
+                        collection_address:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Address of the NFT collection this item belongs to. Empty if standalone NFT.
+                        owner_address:
+                          type: string
+                          x-usrv-cpp-type: ton_http::types::ton_addr
+                          description: Current owner's address. Changes on each transfer.
+                        content:
+                          oneOf:
+                          - type: object
+                            additionalProperties: false
+                            required:
+                            - type
+                            - data
+                            properties:
+                              type:
+                                type: string
+                                enum:
+                                - onchain
+                                - offchain
+                                description: 'Storage method for token (jetton) metadata content: `onchain` (stored in contract data) or `offchain` (external URI).'
+                              data:
+                                oneOf:
+                                - type: string
+                                - type: object
+                                  additionalProperties: true
+                                description: Token metadata key-value pairs (name, symbol, decimals, image, description).
+                          - type: object
+                            additionalProperties: false
+                            required:
+                            - domain
+                            - data
+                            properties:
+                              domain:
+                                type: string
+                                description: The resolved domain name.
+                              data:
+                                type: object
+                                additionalProperties: true
+                                properties:
+                                  dns_next_resolver:
+                                    oneOf:
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - bag_id
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_storage_address
+                                          default: dns_storage_address
+                                          description: TonLib type identifier for TON Storage DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        bag_id:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                          description: TON Storage bag identifier in hex, pointing to distributed file storage.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - smc_addr
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_smc_address
+                                          default: dns_smc_address
+                                          description: TonLib type identifier for smart contract address DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        smc_addr:
+                                          type: object
+                                          additionalProperties: false
+                                          required:
+                                          - '@type'
+                                          - workchain_id
+                                          - address
+                                          properties:
+                                            '@type':
+                                              type: string
+                                              enum:
+                                              - addr_std
+                                              default: addr_std
+                                              description: TonLib type identifier for standard smart contract addresses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                            workchain_id:
+                                              type: integer
+                                              format: int32
+                                              description: Workchain ID (`0` for basechain, `-1` for masterchain).
+                                            address:
+                                              type: string
+                                              x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                              description: Account identifier as a 64-character hex string.
+                                          description: Smart contract address associated with this DNS record.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - adnl_addr
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_adnl_address
+                                          default: dns_adnl_address
+                                          description: TonLib type identifier for ADNL address DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        adnl_addr:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                          description: ADNL (Abstract Datagram Network Layer) address in hex, used for TON Sites and services.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - resolver
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_next_resolver
+                                          default: dns_next_resolver
+                                          description: TonLib type identifier for next-resolver DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        resolver:
+                                          type: object
+                                          additionalProperties: false
+                                          required:
+                                          - '@type'
+                                          - workchain_id
+                                          - address
+                                          properties:
+                                            '@type':
+                                              type: string
+                                              enum:
+                                              - addr_std
+                                              default: addr_std
+                                              description: TonLib type identifier for standard smart contract addresses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                            workchain_id:
+                                              type: integer
+                                              format: int32
+                                              description: Workchain ID (`0` for basechain, `-1` for masterchain).
+                                            address:
+                                              type: string
+                                              x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                              description: Account identifier as a 64-character hex string.
+                                          description: Smart contract address of the next DNS resolver in the chain.
+                                    description: Next resolver contract for subdomain lookups.
+                                  wallet:
+                                    oneOf:
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - bag_id
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_storage_address
+                                          default: dns_storage_address
+                                          description: TonLib type identifier for TON Storage DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        bag_id:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                          description: TON Storage bag identifier in hex, pointing to distributed file storage.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - smc_addr
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_smc_address
+                                          default: dns_smc_address
+                                          description: TonLib type identifier for smart contract address DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        smc_addr:
+                                          type: object
+                                          additionalProperties: false
+                                          required:
+                                          - '@type'
+                                          - workchain_id
+                                          - address
+                                          properties:
+                                            '@type':
+                                              type: string
+                                              enum:
+                                              - addr_std
+                                              default: addr_std
+                                              description: TonLib type identifier for standard smart contract addresses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                            workchain_id:
+                                              type: integer
+                                              format: int32
+                                              description: Workchain ID (`0` for basechain, `-1` for masterchain).
+                                            address:
+                                              type: string
+                                              x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                              description: Account identifier as a 64-character hex string.
+                                          description: Smart contract address associated with this DNS record.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - adnl_addr
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_adnl_address
+                                          default: dns_adnl_address
+                                          description: TonLib type identifier for ADNL address DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        adnl_addr:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                          description: ADNL (Abstract Datagram Network Layer) address in hex, used for TON Sites and services.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - resolver
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_next_resolver
+                                          default: dns_next_resolver
+                                          description: TonLib type identifier for next-resolver DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        resolver:
+                                          type: object
+                                          additionalProperties: false
+                                          required:
+                                          - '@type'
+                                          - workchain_id
+                                          - address
+                                          properties:
+                                            '@type':
+                                              type: string
+                                              enum:
+                                              - addr_std
+                                              default: addr_std
+                                              description: TonLib type identifier for standard smart contract addresses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                            workchain_id:
+                                              type: integer
+                                              format: int32
+                                              description: Workchain ID (`0` for basechain, `-1` for masterchain).
+                                            address:
+                                              type: string
+                                              x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                              description: Account identifier as a 64-character hex string.
+                                          description: Smart contract address of the next DNS resolver in the chain.
+                                    description: Wallet address associated with this domain.
+                                  site:
+                                    oneOf:
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - bag_id
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_storage_address
+                                          default: dns_storage_address
+                                          description: TonLib type identifier for TON Storage DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        bag_id:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                          description: TON Storage bag identifier in hex, pointing to distributed file storage.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - smc_addr
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_smc_address
+                                          default: dns_smc_address
+                                          description: TonLib type identifier for smart contract address DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        smc_addr:
+                                          type: object
+                                          additionalProperties: false
+                                          required:
+                                          - '@type'
+                                          - workchain_id
+                                          - address
+                                          properties:
+                                            '@type':
+                                              type: string
+                                              enum:
+                                              - addr_std
+                                              default: addr_std
+                                              description: TonLib type identifier for standard smart contract addresses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                            workchain_id:
+                                              type: integer
+                                              format: int32
+                                              description: Workchain ID (`0` for basechain, `-1` for masterchain).
+                                            address:
+                                              type: string
+                                              x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                              description: Account identifier as a 64-character hex string.
+                                          description: Smart contract address associated with this DNS record.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - adnl_addr
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_adnl_address
+                                          default: dns_adnl_address
+                                          description: TonLib type identifier for ADNL address DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        adnl_addr:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                          description: ADNL (Abstract Datagram Network Layer) address in hex, used for TON Sites and services.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - resolver
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_next_resolver
+                                          default: dns_next_resolver
+                                          description: TonLib type identifier for next-resolver DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        resolver:
+                                          type: object
+                                          additionalProperties: false
+                                          required:
+                                          - '@type'
+                                          - workchain_id
+                                          - address
+                                          properties:
+                                            '@type':
+                                              type: string
+                                              enum:
+                                              - addr_std
+                                              default: addr_std
+                                              description: TonLib type identifier for standard smart contract addresses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                            workchain_id:
+                                              type: integer
+                                              format: int32
+                                              description: Workchain ID (`0` for basechain, `-1` for masterchain).
+                                            address:
+                                              type: string
+                                              x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                              description: Account identifier as a 64-character hex string.
+                                          description: Smart contract address of the next DNS resolver in the chain.
+                                    description: Site hosting address (ADNL or TON Storage).
+                                  storage:
+                                    oneOf:
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - bag_id
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_storage_address
+                                          default: dns_storage_address
+                                          description: TonLib type identifier for TON Storage DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        bag_id:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                          description: TON Storage bag identifier in hex, pointing to distributed file storage.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - smc_addr
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_smc_address
+                                          default: dns_smc_address
+                                          description: TonLib type identifier for smart contract address DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        smc_addr:
+                                          type: object
+                                          additionalProperties: false
+                                          required:
+                                          - '@type'
+                                          - workchain_id
+                                          - address
+                                          properties:
+                                            '@type':
+                                              type: string
+                                              enum:
+                                              - addr_std
+                                              default: addr_std
+                                              description: TonLib type identifier for standard smart contract addresses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                            workchain_id:
+                                              type: integer
+                                              format: int32
+                                              description: Workchain ID (`0` for basechain, `-1` for masterchain).
+                                            address:
+                                              type: string
+                                              x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                              description: Account identifier as a 64-character hex string.
+                                          description: Smart contract address associated with this DNS record.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - adnl_addr
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_adnl_address
+                                          default: dns_adnl_address
+                                          description: TonLib type identifier for ADNL address DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        adnl_addr:
+                                          type: string
+                                          x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                          description: ADNL (Abstract Datagram Network Layer) address in hex, used for TON Sites and services.
+                                    - type: object
+                                      additionalProperties: false
+                                      required:
+                                      - '@type'
+                                      - resolver
+                                      properties:
+                                        '@type':
+                                          type: string
+                                          enum:
+                                          - dns_next_resolver
+                                          default: dns_next_resolver
+                                          description: TonLib type identifier for next-resolver DNS records. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                        resolver:
+                                          type: object
+                                          additionalProperties: false
+                                          required:
+                                          - '@type'
+                                          - workchain_id
+                                          - address
+                                          properties:
+                                            '@type':
+                                              type: string
+                                              enum:
+                                              - addr_std
+                                              default: addr_std
+                                              description: TonLib type identifier for standard smart contract addresses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                            workchain_id:
+                                              type: integer
+                                              format: int32
+                                              description: Workchain ID (`0` for basechain, `-1` for masterchain).
+                                            address:
+                                              type: string
+                                              x-usrv-cpp-type: ton_http::types::ton_hash_hex
+                                              description: Account identifier as a 64-character hex string.
+                                          description: Smart contract address of the next DNS resolver in the chain.
+                                    description: TON Storage bag ID for files hosted under this domain.
+                                description: Parsed DNS records for this domain.
+                          description: NFT item metadata and content (name, description, image URL).
+                      description: Individual NFT data. Contains the item index, collection reference, current owner, and item-specific content/metadata.
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': ext.tokens.jettonMasterData
+                  address: EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs
+                  contract_type: jetton_master
+                  total_supply: "1429976002510000"
+                  mintable: true
+                  admin_address: EQBkQP48aUEDg5Y5RRc8SxFHm_C5tNcJDlh3e9pYHC-ZmG2M
+                  jetton_content:
+                    type: onchain
+                    data:
+                      decimals: "6"
+                      uri: https://tether.to/usdt-ton.json
+                  jetton_wallet_code: te6cckEBAQEAIwAIQgKPRS16Tf10BmtoI2UXclntBXNENb52tf1L1divK3w9aCBrv3Y=
+                '@extra': 1795684375:12:76.279
+        "409":
+          description: Resource exists but is the wrong type.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 409
+                    description: HTTP status code `409`.
+                  error:
+                    type: string
+                    enum:
+                    - Smart contract is not Jetton or NFT
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 409
+                error: Smart contract is not Jetton or NFT
+        "422":
+          description: Invalid address or `seqno` parameter.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - empty address
+                    - failed to parse address
+                    - failed to parse seqno
+                    - seqno should be positive
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: empty address
+        "500":
+          description: Failed to retrieve or parse token data.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 500
+                    description: HTTP status code `500`.
+                  error:
+                    type: string
+                    enum:
+                    - Failed to unpack token data
+                    - Invalid uri
+                    - missing uri field in offchain data
+                    - failed to serialize TokenData
+                    - Exit code <N> != 0
+                    - Stack size <N> < 5
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 500
+                error: Failed to unpack token data
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

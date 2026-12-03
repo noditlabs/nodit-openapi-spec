@@ -1,0 +1,150 @@
+openapi: 3.1.0
+info:
+  title: TON - Lookup block
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/lookupBlock:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-lookupBlock
+      summary: Lookup block
+      description: 'Finds a block by position or time. Specify workchain and shard, then provide exactly one of: `seqno` (exact block number), lt (find block containing this logical time), or unixtime (find block closest to this timestamp). Returns the full block ID including hashes needed for verification.'
+      x-seo-description: Finds a block by position or time. Call lookupBlock on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - workchain
+              - shard
+              properties:
+                workchain:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: 'Workchain ID: `-1` for masterchain, `0` for basechain. Most user transactions are on workchain `0`.'
+                shard:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int64
+                    x-usrv-cpp-type: std::int64_t
+                  x-usrv-cpp-type: std::int64_t
+                  description: Shard identifier. A signed 64-bit integer. Masterchain uses -9223372036854775808.
+                seqno:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Block sequence number within the specified workchain and shard. Use together with `workchain` and `shard` to uniquely identify a block. If omitted, the latest block is used.
+                lt:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int64
+                    x-usrv-cpp-type: std::int64_t
+                  x-usrv-cpp-type: std::int64_t
+                  description: Logical time used to look up a block.
+                unixtime:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Unix timestamp to look up.
+              description: Request to find a block by workchain, shard, and either `seqno`, lt, or unixtime.
+            example:
+              workchain: -1
+              shard: "-9223372036854775808"
+              seqno: 107892772
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - ton.blockIdExt
+                        default: ton.blockIdExt
+                        description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      workchain:
+                        type: integer
+                        description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                      shard:
+                        type: string
+                        x-usrv-cpp-type: std::int64_t
+                        description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                      seqno:
+                        type: integer
+                        description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                      root_hash:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::ton_hash
+                        description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                      file_hash:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::ton_hash
+                        description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                    required:
+                    - '@type'
+                    - workchain
+                    - shard
+                    - seqno
+                    - root_hash
+                    - file_hash
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': ton.blockIdExt
+                  workchain: -1
+                  shard: "-9223372036854775808"
+                  seqno: 107892772
+                  root_hash: CZ71j2Ea/GLWj3Nc4qYFjHwU5WKnoR6a8OucP1StF/s=
+                  file_hash: EgSbEso6FAMwFTf3B3yI1KeEu6cu2JNiwr/yWJWlKgc=
+                '@extra': 1795684348:_:0.004:c

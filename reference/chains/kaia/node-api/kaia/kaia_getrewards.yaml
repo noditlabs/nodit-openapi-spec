@@ -198,22 +198,26 @@ paths:
                   example: kaia_getRewards
                 params:
                   type: array
+                  x-positional: true
                   items:
                     oneOf:
-                    - title: Block Number
-                      type: string
-                      pattern: ^0[xX][0-9a-fA-F]+$
-                      example: "0x1076B5A"
-                      description: Block number represents the sequence order of a block. It is expressed as a hexadecimal string.
-                    - title: Block Tag
-                      type: string
-                      pattern: ^(latest|earliest|pending|safe|finalized)$
-                      example: latest
-                      description: |-
-                        Block tag can be used to specify a block with one of the following.
-                        * `earliest`: Represents the oldest block available on the chain.
-                        * `latest`: Represents the most recent block on the current chain. It may not yet be finalized and could be subject to reorgs. Typically used when querying the latest state.
-                        * `pending`: Represents the next block that will include transactions in the mempool that have not yet been mined. Primarily used when checking the status of pending transactions.
+                    - title: Block Number or Tag
+                      description: Specifies the block to query by block number or block tag. If omitted, the latest block is queried.
+                      oneOf:
+                      - title: Block Number
+                        type: string
+                        pattern: ^0[xX][0-9a-fA-F]+$
+                        example: "0x1076B5A"
+                        description: Block number represents the sequence order of a block. It is expressed as a hexadecimal string.
+                      - title: Block Tag
+                        type: string
+                        pattern: ^(latest|earliest|pending|safe|finalized)$
+                        example: latest
+                        description: |-
+                          Block tag can be used to specify a block with one of the following.
+                          * `earliest`: Represents the oldest block available on the chain.
+                          * `latest`: Represents the most recent block on the current chain. It may not yet be finalized and could be subject to reorgs. Typically used when querying the latest state.
+                          * `pending`: Represents the next block that will include transactions in the mempool that have not yet been mined. Primarily used when checking the status of pending transactions.
                   example: []
                   description: |-
                     Enter the following parameters as an array with the appropriate types. When omitted, returns reward distribution for the latest block.

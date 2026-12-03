@@ -41,7 +41,8 @@ components:
           type: integer
           description: byte offset from which to start reading
     MinContextSlot:
-      type: string
+      type: integer
+      format: uint64
       description: The minimum slot that the request can be evaluated at.
     SuccessfulResponse:
       type: object
@@ -181,6 +182,7 @@ paths:
                   default: getAccountInfo
                 params:
                   type: array
+                  x-positional: true
                   minItems: 1
                   maxItems: 2
                   description: |
@@ -227,7 +229,6 @@ paths:
                   dataSlice:
                     offset: 0
                     length: 100
-                  minContextSlot: "1234567890"
       responses:
         "200":
           description: Successful Response

@@ -1,0 +1,182 @@
+openapi: 3.1.0
+info:
+  title: TON - Get outbound message queue size
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getOutMsgQueueSize:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-getOutMsgQueueSize
+      summary: Get outbound message queue size
+      description: Returns the current size of the outbound message queue for each shard. A growing queue indicates network congestion. If the queue is large, transactions may take longer to process. Monitor this to detect network issues.
+      x-seo-description: Returns the current size of the outbound message queue for each shard. Call getOutMsgQueueSize on TON through the Nodit API v2.
+      tags:
+      - blocks
+      parameters: []
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - blocks.outMsgQueueSizes
+                        default: blocks.outMsgQueueSizes
+                        description: TonLib type identifier for outgoing message queue size responses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      shards:
+                        type: array
+                        description: Array of per-shard queue sizes. Each entry contains the shard's block identifier and the number of outgoing messages waiting in its queue (integer).
+                        items:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - blocks.outMsgQueueSize
+                              default: blocks.outMsgQueueSize
+                              description: TonLib type identifier for per-shard queue size entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            id:
+                              type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - ton.blockIdExt
+                                  default: ton.blockIdExt
+                                  description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                workchain:
+                                  type: integer
+                                  description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                                shard:
+                                  type: string
+                                  x-usrv-cpp-type: std::int64_t
+                                  description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                                seqno:
+                                  type: integer
+                                  description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                                root_hash:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::ton_hash
+                                  description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                                file_hash:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::ton_hash
+                                  description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                              required:
+                              - '@type'
+                              - workchain
+                              - shard
+                              - seqno
+                              - root_hash
+                              - file_hash
+                              description: Full block identifier for the shard.
+                            size:
+                              type: integer
+                              description: Number of outgoing messages waiting in this shard's queue.
+                          required:
+                          - '@type'
+                          - id
+                          - size
+                      ext_msg_queue_size_limit:
+                        type: integer
+                        description: Maximum allowed external message queue size before new messages are rejected.
+                    required:
+                    - '@type'
+                    - shards
+                    - ext_msg_queue_size_limit
+                    description: Sizes of the outgoing message queues of each shard, together with the size limit of the external message queue.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': blocks.outMsgQueueSizes
+                  shards:
+                  - '@type': blocks.outMsgQueueSize
+                    id:
+                      '@type': ton.blockIdExt
+                      workchain: -1
+                      shard: "-9223372036854775808"
+                      seqno: 107892821
+                      root_hash: lgIdEhl5ftSjEXCdw2fcr5MN7DO3i+TZ92QyiaVLM3E=
+                      file_hash: eB72ow0ZxCqKM1l+iaLsC+wvFSqTJmzlcv9aWcTeROE=
+                    size: 0
+                  - '@type': blocks.outMsgQueueSize
+                    id:
+                      '@type': ton.blockIdExt
+                      workchain: 0
+                      shard: "-9223372036854775808"
+                      seqno: 112794162
+                      root_hash: DdpxXpTkytjK/ZxwPgQwg0luJJZNmkV4duZgFQOcQ7M=
+                      file_hash: j9ZdCxjSyh79dTVRVlHfj/2DuPONBL3KQ5D+vWh9SKA=
+                    size: 0
+                  ext_msg_queue_size_limit: 8000
+                '@extra': '1795684355:9:15.128'
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

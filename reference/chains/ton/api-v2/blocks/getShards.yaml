@@ -1,0 +1,197 @@
+openapi: 3.1.0
+info:
+  title: TON - Get shards
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getShards:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-getShards
+      summary: Get shards
+      description: Returns the active shardchain block identifiers at a given masterchain block height. Each shard processes a subset of accounts in parallel. The response shows how the basechain is currently partitioned and which block each shard is at.
+      x-seo-description: Returns the active shardchain block identifiers at a given masterchain block height. Call getShards on TON through the Nodit API v2.
+      tags:
+      - blocks
+      parameters:
+      - name: seqno
+        in: query
+        description: Seqno of masterchain block
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: 107892772
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - blocks.shards
+                        default: blocks.shards
+                        description: TonLib type identifier for shard listing responses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      shards:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - ton.blockIdExt
+                              default: ton.blockIdExt
+                              description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            workchain:
+                              type: integer
+                              description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                            shard:
+                              type: string
+                              x-usrv-cpp-type: std::int64_t
+                              description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                            seqno:
+                              type: integer
+                              description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                            root_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                            file_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                          required:
+                          - '@type'
+                          - workchain
+                          - shard
+                          - seqno
+                          - root_hash
+                          - file_hash
+                          description: A complete block identifier with cryptographic hashes. Contains `workchain`, `shard`, `seqno` (position) plus `root_hash` and `file_hash` (verification).
+                        description: Array of active shard block identifiers. Each entry contains `workchain` (integer), `shard` ID (string), `seqno` (integer), `root_hash` (base64/hex), and `file_hash` (base64/hex).
+                    required:
+                    - '@type'
+                    - shards
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+                description: Response containing active shardchain blocks for a masterchain block.
+              example:
+                ok: true
+                result:
+                  '@type': blocks.shards
+                  shards:
+                  - '@type': ton.blockIdExt
+                    workchain: 0
+                    shard: "-9223372036854775808"
+                    seqno: 112794113
+                    root_hash: 7oWzAvaZmId7sAc6MlML5ClF17FiP3fcGRLRaq3o87g=
+                    file_hash: pC8Wh0FYB5izJ2Wr5OFrvTaqPnmBjaoXtRhWOiweXFI=
+                '@extra': 1795684351:_:0.002:c
+        "422":
+          description: Invalid block query parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - workchain required
+                    - shard required
+                    - seqno required
+                    - failed to parse workchain
+                    - failed to parse shard
+                    - failed to parse root_hash
+                    - failed to parse seqno
+                    - seqno should be positive
+                    - from_seqno should be non-negative
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: workchain required
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

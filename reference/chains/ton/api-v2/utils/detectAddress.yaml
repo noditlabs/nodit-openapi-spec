@@ -1,0 +1,184 @@
+openapi: 3.1.0
+info:
+  title: TON - Detect address
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/detectAddress:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-detectAddress
+      summary: Detect address
+      description: Validates an address and returns it in all standard formats. Use this to convert between address formats or to validate user input. Returns raw format (`0:abc`), base64 bounceable (`EQ`), base64 non-bounceable (`UQ`), and URL-safe variants.
+      x-seo-description: Validates an address and returns it in all standard formats. Call detectAddress on TON through the Nodit API v2.
+      tags:
+      - utils
+      parameters:
+      - name: address
+        in: query
+        required: true
+        schema:
+          type: string
+          x-usrv-cpp-type: ton_http::types::ton_addr
+          description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+        description: The account address to query, in raw or user-friendly format.
+        example: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    description: Response data. Present only when `ok` is `true`.
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - ext.utils.detectedAddress
+                        default: ext.utils.detectedAddress
+                        description: TonLib type identifier for address detection results. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      raw_form:
+                        type: string
+                        description: Raw address in `workchain_id:account_id` hex format (e.g., `0:abc...def`). This is the canonical on-chain representation without flags or checksum.
+                      bounceable:
+                        type: object
+                        additionalProperties: false
+                        description: Bounceable form of the address in standard base64 and URL-safe base64. Bounceable addresses (prefix `E...`) instruct wallet software to set the bounce flag on outgoing messages, so funds are returned if the destination contract cannot process them.
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ext.utils.detectedAddressVariant
+                            default: ext.utils.detectedAddressVariant
+                            description: TonLib type identifier for base64 address encoding variants. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          b64:
+                            type: string
+                            description: Address in standard base64 encoding (48 characters, uses `+` and `/`).
+                          b64url:
+                            type: string
+                            description: Address in URL-safe base64 encoding (48 characters, uses `-` and `_` instead of `+` and `/`).
+                        required:
+                        - '@type'
+                        - b64
+                        - b64url
+                      non_bounceable:
+                        type: object
+                        additionalProperties: false
+                        description: Non-bounceable form of the address in standard base64 and URL-safe base64. Non-bounceable addresses (prefix `U...`) instruct wallet software to clear the bounce flag, ensuring funds are credited even if the recipient has no deployed contract.
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ext.utils.detectedAddressVariant
+                            default: ext.utils.detectedAddressVariant
+                            description: TonLib type identifier for base64 address encoding variants. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          b64:
+                            type: string
+                            description: Address in standard base64 encoding (48 characters, uses `+` and `/`).
+                          b64url:
+                            type: string
+                            description: Address in URL-safe base64 encoding (48 characters, uses `-` and `_` instead of `+` and `/`).
+                        required:
+                        - '@type'
+                        - b64
+                        - b64url
+                      given_type:
+                        type: string
+                        enum:
+                        - raw_form
+                        - friendly_bounceable
+                        - friendly_non_bounceable
+                        description: The encoding format of the address as provided in the request (e.g., `raw_form`, `dns`, `friendly_bounceable`, `friendly_non_bounceable`).
+                      test_only:
+                        type: boolean
+                        description: Returns `true` if the user-friendly address has the testnet-only flag set (`0x80`); otherwise `false`. This is a flag in the address encoding that tells wallet software to reject this address on mainnet. The underlying account itself can exist on both networks.
+                    required:
+                    - '@type'
+                    - raw_form
+                    - bounceable
+                    - non_bounceable
+                    - given_type
+                    - test_only
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': ext.utils.detectedAddress
+                  raw_form: 0:b941e620df58205a590b0d6ebe919c66b9bcea7fcfd34f75633d221b7fa430a8
+                  bounceable:
+                    '@type': ext.utils.detectedAddressVariant
+                    b64: EQC5QeYg31ggWlkLDW6+kZxmubzqf8/TT3VjPSIbf6QwqFtN
+                    b64url: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+                  non_bounceable:
+                    '@type': ext.utils.detectedAddressVariant
+                    b64: UQC5QeYg31ggWlkLDW6+kZxmubzqf8/TT3VjPSIbf6QwqAaI
+                    b64url: UQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqAaI
+                  given_type: friendly_bounceable
+                  test_only: false
+                '@extra': 1795684380:_:0.028
+        "422":
+          description: Invalid address or `seqno` parameter.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - empty address
+                    - failed to parse address
+                    - failed to parse seqno
+                    - seqno should be positive
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: empty address

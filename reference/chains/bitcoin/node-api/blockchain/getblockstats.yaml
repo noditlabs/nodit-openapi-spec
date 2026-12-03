@@ -270,6 +270,7 @@ paths:
                   example: getblockstats
                 params:
                   type: array
+                  x-positional: true
                   description: |-
                     It contains following parameters in order:
                     1. `hash_or_height`: The block hash or height of the target block. (required)
@@ -277,9 +278,15 @@ paths:
                   items:
                     oneOf:
                     - title: Hash Or Height
-                      type: string
                       description: The block hash or height of the target block. A height is passed as an integer.
-                      example: 820000
+                      oneOf:
+                      - title: Block Height
+                        type: integer
+                        description: Height of the block to query.
+                        example: 820000
+                      - title: Block Hash
+                        type: string
+                        description: Hash of the block to query, as a hexadecimal string.
                     - title: Stats
                       type: array
                       description: The names of the values to return. All values are returned when omitted.

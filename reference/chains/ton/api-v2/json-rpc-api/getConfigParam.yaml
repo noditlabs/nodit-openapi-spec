@@ -1,0 +1,127 @@
+openapi: 3.1.0
+info:
+  title: TON - Get config parameter
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getConfigParam:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-getConfigParam
+      summary: Get config parameter
+      description: 'Returns a specific blockchain configuration parameter. TON stores all network settings on-chain as numbered parameters. Common ones: 0 (config contract), 1 (elector), 15 (election timing), 17 (stake limits), 20-21 (gas prices), 34 (current validators). Check TON documentation for the full list.'
+      x-seo-description: Returns a specific blockchain configuration parameter. Call getConfigParam on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                config_id:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Configuration parameter number. Each number controls different blockchain settings. Legacy alias for `param`; specify exactly one of these fields.
+                seqno:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Masterchain block sequence number (block height). Used to query blockchain config at a specific block. If omitted, the latest masterchain block is used.
+                param:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Configuration parameter number. Each number controls different blockchain settings.
+              oneOf:
+              - required:
+                - param
+              - required:
+                - config_id
+            example:
+              config_id: 0
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - configInfo
+                        default: configInfo
+                        description: TonLib type identifier for blockchain configuration responses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      config:
+                        type: object
+                        additionalProperties: false
+                        required:
+                        - '@type'
+                        - bytes
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - tvm.cell
+                            default: tvm.cell
+                            description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          bytes:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::bytes
+                            description: TVM cell data serialized as base64.
+                        description: The requested configuration parameter value as a TVM cell.
+                    required:
+                    - '@type'
+                    - config
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': configInfo
+                  config:
+                    '@type': tvm.cell
+                    bytes: te6cckEBAQEAIgAAQFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV+A4W5w==
+                '@extra': '1795684394:7:11.036'

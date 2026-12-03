@@ -1,0 +1,169 @@
+openapi: 3.1.0
+info:
+  title: TON - Get wallet information
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getWalletInformation:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-getWalletInformation
+      summary: Get wallet information
+      description: 'Returns wallet-specific information for an address. If the address is a known wallet contract, returns the wallet type, current `seqno` (needed for sending transactions), and `wallet_id`. Always check `wallet: true` before using wallet-specific fields. Call this before sending any transaction to get the current `seqno`.'
+      x-seo-description: Returns wallet-specific information for an address. Call getWalletInformation on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - address
+              properties:
+                address:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_addr
+                  description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+                seqno:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Masterchain block sequence number. Query the account state as it was at this block height. If omitted, returns the current state.
+            example:
+              address: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - ext.accounts.walletInformation
+                        default: ext.accounts.walletInformation
+                        description: TonLib type identifier for wallet info responses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      wallet:
+                        type: boolean
+                        description: Returns `true` if this address is a recognized wallet contract type; otherwise `false`.
+                      balance:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::int256
+                        description: Account balance in nanograms as a decimal string.
+                      account_state:
+                        type: string
+                        enum:
+                        - uninitialized
+                        - active
+                        - frozen
+                        description: 'Account lifecycle state: `uninitialized`, `active`, or `frozen`.'
+                      last_transaction_id:
+                        type: object
+                        additionalProperties: false
+                        description: Reference to the most recent transaction. Use as starting point for getTransactions.
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - internal.transactionId
+                            default: internal.transactionId
+                            description: TonLib type identifier for transaction ID references. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          lt:
+                            type: string
+                            description: Logical time of the transaction. Use together with its hash for pagination and lookups.
+                            x-usrv-cpp-type: std::int64_t
+                          hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: SHA-256 hash of this transaction, encoded in base64.
+                        required:
+                        - '@type'
+                        - lt
+                        - hash
+                      wallet_type:
+                        type: string
+                        enum:
+                        - wallet v1 r1
+                        - wallet v1 r2
+                        - wallet v1 r3
+                        - wallet v2 r1
+                        - wallet v2 r2
+                        - wallet v3 r1
+                        - wallet v3 r2
+                        - wallet v4 r1
+                        - wallet v4 r2
+                        - wallet v5 beta
+                        - wallet v5 r1
+                        - tg-wallet
+                        description: Recognized wallet contract type, such as `wallet v4 r2`, `wallet v5 r1`, or `tg-wallet`.
+                      seqno:
+                        type: integer
+                        format: int64
+                        description: 'Wallet contract sequence number. Used for replay protection: each outgoing transaction must include the current `seqno` and increments it by 1. Fetch the current value before sending a transaction.'
+                      wallet_id:
+                        type: integer
+                        description: 'Subwallet ID for v3+ wallets. Allows creating multiple wallets from one key. The default value is `0x29a9a317` (698983191) on both mainnet and testnet, derived from the first 4 bytes of the TON mainnet initial state hash. Note: v5 wallets use a different scheme with network-specific values to prevent cross-network transaction replay. Refer to the [wallet interaction guide](https://docs.ton.org/contracts/standard/wallets/interact) for full details.'
+                      is_signature_allowed:
+                        type: boolean
+                        description: Whether signature authentication is enabled for this wallet (v5 wallets only).
+                    required:
+                    - '@type'
+                    - wallet
+                    - balance
+                    - account_state
+                    - last_transaction_id
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': ext.accounts.walletInformation
+                  wallet: true
+                  balance: "750551101"
+                  account_state: active
+                  last_transaction_id:
+                    '@type': internal.transactionId
+                    lt: "119175390000011"
+                    hash: C7wzkIjnoos2+Ar+8AdwpZnDKY9PW59Ic1NwqQ1EWcU=
+                  wallet_type: wallet v4 r2
+                  seqno: 305
+                  wallet_id: 698983191
+                '@extra': '1795684371:14:13.934'

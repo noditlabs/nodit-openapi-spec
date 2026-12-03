@@ -1,0 +1,91 @@
+openapi: 3.1.0
+info:
+  title: TON - Get shard account cell
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getShardAccountCell:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-getShardAccountCell
+      summary: Get shard account cell
+      description: Get the raw TVM cell containing the shard account.
+      x-seo-description: Get the raw TVM cell containing the shard account. Call getShardAccountCell on TON through the Nodit API v2.
+      tags:
+      - accounts
+      parameters:
+      - name: address
+        in: query
+        required: true
+        schema:
+          type: string
+          x-usrv-cpp-type: ton_http::types::ton_addr
+          description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+        description: The account address to query, in raw or user-friendly format.
+        example: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+      - name: seqno
+        in: query
+        description: Query state at a specific block height. If omitted, returns the current state. Use this to look up historical data at a specific point in time.
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - '@type'
+                    - bytes
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - tvm.cell
+                        default: tvm.cell
+                        description: TonLib type identifier for TVM cell values. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      bytes:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::bytes
+                        description: TVM cell data serialized as base64.
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': tvm.cell
+                  bytes: te6cckECFwEAA2YAAVALvDOQiOeiizb4Cv7wB3ClmcMpj09bn0hzU3CpDURZxQAAbGOuyXOLAQJvwAuUHmIN9YIFpZCw1uvpGcZrm86n/P0091Yz0iG3+kMKgiyFjkNYP8BQAAGxjrslzjELLyAPU0ACAwEU/wD0pBP0vPLICwQAUQAAATEpqaMXHdI7VXoYJ+xuiqLS...
+                '@extra': '1795684374:15:11.183'

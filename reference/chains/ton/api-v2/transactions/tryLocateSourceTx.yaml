@@ -1,0 +1,621 @@
+openapi: 3.1.0
+info:
+  title: TON - Try locate source transaction
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/tryLocateSourceTx:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-tryLocateSourceTx
+      summary: Try locate source transaction
+      description: Finds the transaction that sent a specific message. Given message parameters, returns the transaction on the source account that created this outgoing message. Useful for tracing where a message originated from.
+      x-seo-description: Finds the transaction that sent a specific message. Call tryLocateSourceTx on TON through the Nodit API v2.
+      tags:
+      - transactions
+      parameters:
+      - name: source
+        in: query
+        required: true
+        schema:
+          type: string
+          x-usrv-cpp-type: ton_http::types::ton_addr
+          description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+        description: Source account address.
+        example: 0:B941E620DF58205A590B0D6EBE919C66B9BCEA7FCFD34F75633D221B7FA430A8
+      - name: destination
+        in: query
+        required: true
+        schema:
+          type: string
+          x-usrv-cpp-type: ton_http::types::ton_addr
+          description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+        description: Destination account address.
+        example: 0:3CF5B3063BCD0A49C9562D1DEF8EBB9905B1D060276F6597130B4B86D2B1E26B
+      - name: created_lt
+        in: query
+        description: The logical time when the message was created. Available in the `created_lt` field of message objects.
+        required: true
+        schema:
+          type: string
+          x-usrv-cpp-type: std::int64_t
+        example: "119175197000014"
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - ext.transaction
+                        default: ext.transaction
+                        description: TonLib type identifier for extended transaction objects with decoded messages. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      address:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - accountAddress
+                            default: accountAddress
+                            description: TonLib type identifier for account address objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          account_address:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_addr
+                            description: The account address in raw format (`workchain:hex`), e.g. `0:abc123...`. Use the [pack address](https://docs.ton.org/api/v2/utils/pack-address) endpoint to convert to user-friendly base64 format.
+                        required:
+                        - '@type'
+                        - account_address
+                        description: Account address object for this transaction.
+                      account:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::ton_addr
+                        description: Account address in raw format.
+                      utime:
+                        type: integer
+                        description: Unix timestamp when this transaction was executed.
+                      data:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::bytes
+                        description: Full transaction data serialized as BoC, base64 encoded.
+                      transaction_id:
+                        type: object
+                        additionalProperties: false
+                        description: The transaction identifier, represented by logical time and transaction hash.
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - internal.transactionId
+                            default: internal.transactionId
+                            description: TonLib type identifier for transaction ID references. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          lt:
+                            type: string
+                            description: Logical time of the transaction. Use together with its hash for pagination and lookups.
+                            x-usrv-cpp-type: std::int64_t
+                          hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: SHA-256 hash of this transaction, encoded in base64.
+                        required:
+                        - '@type'
+                        - lt
+                        - hash
+                      fee:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::int256
+                        description: Total fees paid for this transaction, in nanograms.
+                      storage_fee:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::int256
+                        description: Storage fees in nanograms deducted from the account balance during the storage phase of this transaction. Covers the cost of storing the contract state on-chain since the last transaction.
+                      other_fee:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::int256
+                        description: Fees in nanograms deducted from the account balance during the computation and action phases of this transaction. Covers the cost of TVM execution and processing outgoing messages.
+                      in_msg:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ext.message
+                            default: ext.message
+                            description: TonLib type identifier for extended message objects with decoded comments. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: SHA-256 hash of this message, encoded in base64.
+                          source:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_addr
+                            description: Sender address. Empty for external inbound messages.
+                          destination:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_addr
+                            description: Recipient address.
+                          value:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::int256
+                            description: GRAM amount transferred with this message, in nanograms.
+                          extra_currencies:
+                            type: array
+                            items:
+                              type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - extraCurrency
+                                  default: extraCurrency
+                                  description: TonLib type identifier for extra currency balance entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                id:
+                                  type: integer
+                                  format: int32
+                                  description: A 32-bit integer identifying the extra currency. Currency IDs are defined at the blockchain configuration level and stored in `ConfigParam 7` of the masterchain. The [extra-currency minting documentation](https://docs.ton.org/foundations/extra-currencies#minting) describes the process.
+                                amount:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::int256
+                                  description: Currency balance amount as a decimal string.
+                              required:
+                              - '@type'
+                              - id
+                              - amount
+                            description: Array of extra currencies (native blockchain-level tokens, distinct from Jettons) transferred in this message. Each entry contains a currency ID (integer) and amount (decimal string). Empty array if no extra currencies were transferred.
+                          fwd_fee:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::int256
+                            description: Forwarding fee deducted from the message value, in nanograms.
+                          ihr_fee:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::int256
+                            description: Instant Hypercube Routing (IHR) fee in nanograms.
+                          created_lt:
+                            type: string
+                            description: Logical time when this message was created.
+                            x-usrv-cpp-type: std::int64_t
+                          body_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Hash of the message body. Useful for verifying content without the full payload.
+                          msg_data:
+                            oneOf:
+                            - type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - msg.dataRaw
+                                  default: msg.dataRaw
+                                  description: TonLib type identifier for raw (binary) message bodies. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                body:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::bytes
+                                  description: Raw message body in BoC format, base64 encoded.
+                                init_state:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::bytes
+                                  description: Contract init state (code + data) attached to this message, base64 encoded. Present only for deploy messages.
+                            - type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - msg.dataText
+                                  default: msg.dataText
+                                  description: TonLib type identifier for plain text comment message bodies. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                text:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::bytes
+                                  description: UTF-8 text comment, base64 encoded.
+                            - type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - msg.dataDecryptedText
+                                  default: msg.dataDecryptedText
+                                  description: TonLib type identifier for decrypted text message bodies. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                text:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::bytes
+                                  description: Decrypted UTF-8 text content, base64 encoded.
+                            - type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - msg.dataEncryptedText
+                                  default: msg.dataEncryptedText
+                                  description: TonLib type identifier for encrypted text message bodies. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                text:
+                                  type: string
+                                  x-usrv-cpp-type: ton_http::types::bytes
+                                  description: Encrypted message payload, base64 encoded.
+                            description: Message body payload (raw, text comment, or encrypted).
+                          message:
+                            type: string
+                            description: Decoded UTF-8 text comment from the message body. Present only when the message body is a plain text comment (opcode `0x00000000`). Empty string otherwise.
+                          message_decode_error:
+                            type: string
+                            description: Error description if the message body could not be decoded as a text comment.
+                        required:
+                        - '@type'
+                        - hash
+                        - source
+                        - destination
+                        - value
+                        - extra_currencies
+                        - fwd_fee
+                        - ihr_fee
+                        - created_lt
+                        - body_hash
+                        - msg_data
+                        description: The inbound message that triggered this transaction.
+                      out_msgs:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - ext.message
+                              default: ext.message
+                              description: TonLib type identifier for extended message objects with decoded comments. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: SHA-256 hash of this message, encoded in base64.
+                            source:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_addr
+                              description: Sender address. Empty for external inbound messages.
+                            destination:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_addr
+                              description: Recipient address.
+                            value:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::int256
+                              description: GRAM amount transferred with this message, in nanograms.
+                            extra_currencies:
+                              type: array
+                              items:
+                                type: object
+                                additionalProperties: false
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - extraCurrency
+                                    default: extraCurrency
+                                    description: TonLib type identifier for extra currency balance entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  id:
+                                    type: integer
+                                    format: int32
+                                    description: A 32-bit integer identifying the extra currency. Currency IDs are defined at the blockchain configuration level and stored in `ConfigParam 7` of the masterchain. The [extra-currency minting documentation](https://docs.ton.org/foundations/extra-currencies#minting) describes the process.
+                                  amount:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::int256
+                                    description: Currency balance amount as a decimal string.
+                                required:
+                                - '@type'
+                                - id
+                                - amount
+                              description: Array of extra currencies (native blockchain-level tokens, distinct from Jettons) transferred in this message. Each entry contains a currency ID (integer) and amount (decimal string). Empty array if no extra currencies were transferred.
+                            fwd_fee:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::int256
+                              description: Forwarding fee deducted from the message value, in nanograms.
+                            ihr_fee:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::int256
+                              description: Instant Hypercube Routing (IHR) fee in nanograms.
+                            created_lt:
+                              type: string
+                              description: Logical time when this message was created.
+                              x-usrv-cpp-type: std::int64_t
+                            body_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Hash of the message body. Useful for verifying content without the full payload.
+                            msg_data:
+                              oneOf:
+                              - type: object
+                                additionalProperties: false
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - msg.dataRaw
+                                    default: msg.dataRaw
+                                    description: TonLib type identifier for raw (binary) message bodies. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  body:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::bytes
+                                    description: Raw message body in BoC format, base64 encoded.
+                                  init_state:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::bytes
+                                    description: Contract init state (code + data) attached to this message, base64 encoded. Present only for deploy messages.
+                              - type: object
+                                additionalProperties: false
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - msg.dataText
+                                    default: msg.dataText
+                                    description: TonLib type identifier for plain text comment message bodies. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  text:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::bytes
+                                    description: UTF-8 text comment, base64 encoded.
+                              - type: object
+                                additionalProperties: false
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - msg.dataDecryptedText
+                                    default: msg.dataDecryptedText
+                                    description: TonLib type identifier for decrypted text message bodies. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  text:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::bytes
+                                    description: Decrypted UTF-8 text content, base64 encoded.
+                              - type: object
+                                additionalProperties: false
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - msg.dataEncryptedText
+                                    default: msg.dataEncryptedText
+                                    description: TonLib type identifier for encrypted text message bodies. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  text:
+                                    type: string
+                                    x-usrv-cpp-type: ton_http::types::bytes
+                                    description: Encrypted message payload, base64 encoded.
+                              description: Message body payload (raw, text comment, or encrypted).
+                            message:
+                              type: string
+                              description: Decoded UTF-8 text comment from the message body. Present only when the message body is a plain text comment (opcode `0x00000000`). Empty string otherwise.
+                            message_decode_error:
+                              type: string
+                              description: Error description if the message body could not be decoded as a text comment.
+                          required:
+                          - '@type'
+                          - hash
+                          - source
+                          - destination
+                          - value
+                          - extra_currencies
+                          - fwd_fee
+                          - ihr_fee
+                          - created_lt
+                          - body_hash
+                          - msg_data
+                          description: A message between accounts. Contains sender, recipient, GRAM amount transferred, and the message body. The `created_lt` field is the message creation logical time.
+                        description: Array of outbound messages produced by this transaction. Each message contains sender, recipient, GRAM amount (nanograms as string), forwarding fee, message body, and optional decoded text comment.
+                    required:
+                    - '@type'
+                    - address
+                    - account
+                    - utime
+                    - data
+                    - transaction_id
+                    - fee
+                    - storage_fee
+                    - other_fee
+                    - out_msgs
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': ext.transaction
+                  address:
+                    '@type': accountAddress
+                    account_address: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+                  account: 0:B941E620DF58205A590B0D6EBE919C66B9BCEA7FCFD34F75633D221B7FA430A8
+                  utime: 1795684285
+                  data: te6cckECEQEAA4cAA7V7lB5iDfWCBaWQsNbr6RnGa5vOp/z9NPdWM9Iht/pDCoAABsY6NIgUwnSsOv0jbRayi1JfIf2SbBDlXyA7dpC+R9+ktV2ELb/AAAbGOV0ATPawf3vQAFRhEz3IAQIDAgHgBAUAgnLadhrbAn3QWXnKWehwCyYZXBkTCb1M/TZyFtxPJk5irFBg...
+                  transaction_id:
+                    '@type': internal.transactionId
+                    lt: "119175197000012"
+                    hash: cCARN1a5L/VKRo3QMg5I0nZOnKMWCN0nzzMIDSBbP+E=
+                  fee: "708275"
+                  storage_fee: "5"
+                  other_fee: "708270"
+                  in_msg:
+                    '@type': ext.message
+                    hash: 3LMq8VoAFqeXNU8Pi25oDRGB1I8YqzvVgc7P4WspEOM=
+                    source: ""
+                    destination: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+                    value: "0"
+                    extra_currencies: []
+                    fwd_fee: "0"
+                    ihr_fee: "0"
+                    created_lt: "0"
+                    body_hash: wq9pDfvz7yZIx2zFNoIqBaVbUbCmFy0FE7jMVGIifTA=
+                    msg_data:
+                      '@type': msg.dataRaw
+                      body: te6cckECBgEAAVEAAp5Fr9gTyI4nPX9TfiJOEfk4ZOSdX7vF0Cx6iWwyev8n+FbIwKMpLfDQTNPxEn2K+99Sgk+UTFhqicf59R9y6gsOKamjF2sH+GkAAAEvAAMDAQIBaEIAXrowUuAURJXp1XxL687IaDubsUGRk8fHVcQlYY3fkPcga0nSAAAAAAAAAAAAAAAAAAED...
+                      init_state: ""
+                    message: |
+                      Ra/YE8iOJz1/U34iThH5OGTknV+7xdAseolsMnr/J/hWyMCjKS3w0EzT8RJ9ivvfUoJPlExYaonH+fUfcuoLDimpoxdrB/hpAAABLwADAw==
+                  out_msgs:
+                  - '@type': ext.message
+                    hash: 2se82iX2y0u9oFs3yv8Yfx6ZZ4R8kKhisX2Apkd47Cc=
+                    source: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+                    destination: EQC9dGClwCiJK9Oq-JfXnZDQdzdigyMnj46riErDG78h7uCJ
+                    value: "225000000"
+                    extra_currencies: []
+                    fwd_fee: "100135"
+                    ihr_fee: "0"
+                    created_lt: "119175197000013"
+                    body_hash: IK/mQWQ6ID8/TH6uDVoIVT4MiaB/mDV3EI4R+w9CJEc=
+                    msg_data:
+                      '@type': msg.dataRaw
+                      body: te6cckEBAwEAgAABrg+KfqUAAAAAAAAAADAuYwgAZ9PQmvl9/+GkdnKw6oQcdD2XBcSC0lfROP1Fek7i1u8ALlB5iDfWCBaWQsNbr6RnGa5vOp/z9NPdWM9Iht/pDCoIFXUqAQEBHuDbd1MAmjMAAAAAAAAuZAIAIwAAAHRqUogAawf4LQGJwt8AQDAUteE=
+                      init_state: ""
+                    message: |
+                      D4p+pQAAAAAAAAAAMC5jCABn09Ca+X3/4aR2crDqhBx0PZcFxILSV9E4/UV6TuLW7wAuUHmIN9YIFpZCw1uvpGcZrm86n/P0091Yz0iG3+kMKggVdSoB
+                  - '@type': ext.message
+                    hash: 8JqQCxMvovGe0AgMgcHGNkE4Nqk112zQavBKkK1ZtuA=
+                    source: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+                    destination: EQA89bMGO80KSclWLR3vjruZBbHQYCdvZZcTC0uG0rHia9fE
+                    value: "15000000"
+                    extra_currencies: []
+                    fwd_fee: "44446"
+                    ihr_fee: "0"
+                    created_lt: "119175197000014"
+                    body_hash: B3hlNIFe3NaloEpo5fKjHwl5swyUzUytbfWMBXGs0HY=
+                    msg_data:
+                      '@type': msg.dataText
+                      text: RXhlY3V0aW9uIGZlZS4=
+                    message: Execution fee.
+                '@extra': '1795684533:14:27.994'
+        "404":
+          description: Requested data not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 404
+                    description: HTTP status code `404`.
+                  error:
+                    type: string
+                    enum:
+                    - transaction not found
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 404
+                error: transaction not found
+        "422":
+          description: Invalid locate transaction parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - empty source address
+                    - empty destination address
+                    - failed to parse created_lt
+                    - created_lt should be non-negative
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: empty source address
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Rebuild reference/ from the nodit-docs-migration release that is live on developer.nodit.io.
 #
-#   ./scripts/sync-reference.sh --docs-ref <tag> [--docs-repo <git url or path>] [--no-transform] [--push]
+#   ./scripts/sync-reference.sh --docs-ref <tag> [--docs-repo <git url or path>] [--no-transform]
+#                               [--allow-new-key-path <glob>]... [--push]
 #
 # --docs-ref is the docs release tag deployed to production (e.g. v2.0.0-beta.8). It is required: the deploy
 # history cannot tell which release is live after a rollback, so confirm the tag before running. Without it the
@@ -13,7 +14,10 @@
 #    matches the oas/ source the build came from.
 # 2. scripts/sync_reference.py selects the published files of the English build, copies the WebSocket method
 #    pages, applies the transforms (prune unreachable components, inline parameter $refs) and runs its gates.
-# 3. scripts/build_manifest.py writes reference/manifest.json with the key layout of origin/main's manifest.
+# 3. scripts/build_manifest.py runs the tag's own scripts/build_manifest.py (the generator of the docs root
+#    manifest.json, so both repositories get the same file from the same code), then checks it against reference/
+#    and against the key layout of origin/main's manifest. A new key path fails unless --allow-new-key-path names it
+#    (only after the Nodit MCP server was changed to read it).
 # 4. Replaces reference/, checks that git records every path with the exact case, and commits (on a new
 #    sync/reference-* branch when run on main, otherwise on the current branch, which must contain origin/main).
 #    On any failure after reference/ was replaced, reference/ is restored. With --push the branch is pushed;
@@ -25,12 +29,14 @@ DOCS_REPO="https://github.com/Lambda256/nodit-docs-migration.git"
 DOCS_GH="Lambda256/nodit-docs-migration"
 DOCS_REF=""
 TRANSFORM_FLAG=""
+ALLOW_NEW_KEYS=()
 PUSH=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --docs-ref) DOCS_REF="$2"; shift 2 ;;
     --docs-repo) DOCS_REPO="$2"; shift 2 ;;
     --no-transform) TRANSFORM_FLAG="--no-transform"; shift ;;
+    --allow-new-key-path) ALLOW_NEW_KEYS+=(--allow-new-key-path "$2"); shift 2 ;;
     --push) PUSH=1; shift ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
@@ -107,8 +113,8 @@ fi
 
 python3 scripts/sync_reference.py "$TMP/docs/oas/dist-en" "$TMP/reference" --docs-repo "$TMP/docs" \
   --report "$REPORT_DIR/sync-report.json" $TRANSFORM_FLAG
-python3 scripts/build_manifest.py "$TMP/reference" "$TMP/docs/oas/chains.yaml" \
-  --previous "$TMP/previous-manifest.json" --out "$TMP/reference/manifest.json"
+python3 scripts/build_manifest.py "$TMP/docs" "$TMP/reference" \
+  --previous "$TMP/previous-manifest.json" --out "$TMP/reference/manifest.json" ${ALLOW_NEW_KEYS[@]+"${ALLOW_NEW_KEYS[@]}"}
 
 # Replace reference/ and re-add it from an empty index entry set, so that case-only renames
 # (e.g. worldChain -> worldchain) are recorded even on case-insensitive file systems.

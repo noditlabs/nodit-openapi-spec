@@ -229,6 +229,7 @@ paths:
                   example: trace_call
                 params:
                   type: array
+                  x-positional: true
                   items:
                     oneOf:
                     - title: Call Object
@@ -278,6 +279,20 @@ paths:
                         - `stateDiff`: Shows the difference in account state before and after transaction execution. This includes changed storage keys and values, account balance changes, and contract code changes.
 
                         This information helps developers better understand the transaction processing flow and debug. Each type provides detailed information on a specific aspect of the blockchain to clearly understand the impact of a transaction.
+                    - title: Block Number or Tag
+                      type: string
+                      pattern: ^0[xX][0-9a-fA-F]+$|^(latest|earliest|pending|safe|finalized)$
+                      description: |
+                        Use either block number or block tag to specify a block.
+
+                        * Block number: Hexadecimal string (e.g. "0x1")
+                        * Block tag: Enum string (e.g. "latest", "earliest", "pending")
+                          * `earliest`: The oldest available block on the chain.
+                          * `finalized`: A recently finalized block that can no longer be changed. Primarily used in proof-of-stake (PoS) blockchains.
+                          * `safe`: A recent block considered safe by the network (immune to reorgs).
+                          * `latest`: The most recent block on the chain (may be subject to reorgs).
+                          * `pending`: The next block to be mined, including pending transactions in the mempool.
+                      example: latest
                   example:
                   - from: "0xc90d3Ac75D1D36dF0b0a229E73D8409FB7F3c4ab"
                     to: "0xd3CdA913deB6f67967B99D67aCDFa1712C293601"

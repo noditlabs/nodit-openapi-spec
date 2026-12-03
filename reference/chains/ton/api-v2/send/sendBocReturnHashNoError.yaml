@@ -1,0 +1,194 @@
+openapi: 3.1.0
+info:
+  title: TON - Send BoC (return hash, no error)
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/sendBocReturnHashNoError:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-sendBocReturnHashNoError
+      summary: Send BoC (return hash, no error)
+      description: Broadcast a serialized external message to the network and return its hash, like `sendBocReturnHash`. If the liteserver rejects the message, the endpoint returns HTTP 400 with the error message instead of the original error code.
+      x-seo-description: Broadcast a serialized external message to the network and return its hash, like sendBocReturnHash. Call sendBocReturnHashNoError on TON through the Nodit API v2.
+      tags:
+      - send
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - boc
+              properties:
+                boc:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::bytes
+                  description: Serialized external message in BoC format, base64 encoded. Contains the signed transaction to broadcast.
+              description: Request to broadcast a signed message. The boc field contains the base64-encoded external message.
+            example:
+              boc: te6cckEBAQEAAgAAAEysuc0=
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - '@type'
+                    - hash
+                    - hash_norm
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - raw.extMessageInfo
+                        default: raw.extMessageInfo
+                        description: TonLib type identifier for external message info after broadcast. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      hash:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::ton_hash
+                        description: SHA-256 hash of the external message as accepted by the network.
+                      hash_norm:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::ton_hash
+                        description: 'SHA-256 normalized message hash, stable across re-serializations. Defined in [TEP-467: normalized message hash](https://github.com/ton-blockchain/TEPs/blob/master/text/0467-normalized-message-hash.md).'
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': raw.extMessageInfo
+                  hash: 3KKIL6PiMzHxz90KQ/9o1PNfvExh0yPB2cjNHu1rXjE=
+                  hash_norm: 3KKIL6PiMzHxz90KQ/9o1PNfvExh0yPB2cjNHu1rXjE=
+                '@extra': '1795684404:0:9.598'
+        "422":
+          description: Invalid send parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 422
+                    description: HTTP status code `422`.
+                  error:
+                    type: string
+                    enum:
+                    - empty boc
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 422
+                error: empty boc
+        "500":
+          description: Transaction simulation failed.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 500
+                    description: HTTP status code `500`.
+                  error:
+                    type: string
+                    enum:
+                    - Exit code <N> != 0
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 500
+                error: Exit code <N> != 0
+        "504":
+          description: Timeout waiting for liteserver response.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - code
+                - error
+                properties:
+                  ok:
+                    type: boolean
+                    const: false
+                    description: Always `false` for error responses.
+                  code:
+                    type: integer
+                    const: 504
+                    description: HTTP status code `504`.
+                  error:
+                    type: string
+                    enum:
+                    - LITE_SERVER_NETWORK timeout
+                    description: Error message describing why the request failed.
+                  '@extra':
+                    type: string
+                    description: Extra data passed through from the request.
+              example:
+                ok: false
+                code: 504
+                error: LITE_SERVER_NETWORK timeout

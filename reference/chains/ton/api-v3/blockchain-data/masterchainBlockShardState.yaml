@@ -1,0 +1,695 @@
+openapi: 3.1.0
+info:
+  title: TON - Get masterchain block shard state
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v3/masterchainBlockShardState:
+    get:
+      security:
+      - api_key: []
+      operationId: ton-masterchainBlockShardState
+      summary: Get masterchain block shard state
+      description: Get the shard state for a masterchain block. This endpoint is equivalent to `/api/v2/shards`.
+      x-seo-description: Get the shard state for a masterchain block. Call masterchainBlockShardState on TON through the Nodit API v3.
+      tags:
+      - blockchain-data
+      parameters:
+      - name: seqno
+        in: query
+        description: Masterchain block sequence number.
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: 107892772
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address_book:
+                    type: object
+                    properties:
+                      '{address}':
+                        type: object
+                        properties:
+                          domain:
+                            type: string
+                            description: TON DNS domain linked to the address. `null` when no domain is associated.
+                          interfaces:
+                            type: array
+                            items:
+                              type: string
+                            description: Contract interfaces detected for the address, for example `wallet_v4r2`. Can be `null` or empty when none are detected.
+                          user_friendly:
+                            type: string
+                            description: Address in user-friendly base64url format.
+                        description: Address book entry. The key is an address that appears in the response, in raw format `workchain:hex`.
+                    description: 'Map from each raw address that appears in the response to its address book entry: user-friendly form, linked DNS domain, and detected contract interfaces.'
+                  transactions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        account:
+                          type: string
+                          description: Address of the account the transaction belongs to, in raw format `workchain:hex`.
+                        account_state_after:
+                          type: object
+                          properties:
+                            account_status:
+                              type: string
+                              description: 'Account status: `uninit`, `active`, `frozen`, or `nonexist`.'
+                            balance:
+                              type: string
+                              description: Account balance in nanograms, as a decimal string.
+                            code_boc:
+                              type: string
+                              description: Smart contract code serialized as a BoC, base64 encoded. Omitted when BoCs are not included in the response.
+                            code_hash:
+                              type: string
+                              description: Hash of the smart contract code cell, base64 encoded.
+                            data_boc:
+                              type: string
+                              description: Smart contract persistent data serialized as a BoC, base64 encoded. Omitted when BoCs are not included in the response.
+                            data_hash:
+                              type: string
+                              description: Hash of the smart contract data cell, base64 encoded.
+                            extra_currencies:
+                              type: object
+                              additionalProperties:
+                                type: string
+                              description: Extra currency balances held by the account, as a map from currency ID to amount (decimal string). Empty when the account holds no extra currencies.
+                            frozen_hash:
+                              type: string
+                              description: Hash of the frozen account state, base64 encoded. `null` unless the account is frozen.
+                            hash:
+                              type: string
+                              description: Hash of the account state, base64 encoded.
+                          description: State of the account after the transaction was executed.
+                        account_state_before:
+                          type: object
+                          properties:
+                            account_status:
+                              type: string
+                              description: 'Account status: `uninit`, `active`, `frozen`, or `nonexist`.'
+                            balance:
+                              type: string
+                              description: Account balance in nanograms, as a decimal string.
+                            code_boc:
+                              type: string
+                              description: Smart contract code serialized as a BoC, base64 encoded. Omitted when BoCs are not included in the response.
+                            code_hash:
+                              type: string
+                              description: Hash of the smart contract code cell, base64 encoded.
+                            data_boc:
+                              type: string
+                              description: Smart contract persistent data serialized as a BoC, base64 encoded. Omitted when BoCs are not included in the response.
+                            data_hash:
+                              type: string
+                              description: Hash of the smart contract data cell, base64 encoded.
+                            extra_currencies:
+                              type: object
+                              additionalProperties:
+                                type: string
+                              description: Extra currency balances held by the account, as a map from currency ID to amount (decimal string). Empty when the account holds no extra currencies.
+                            frozen_hash:
+                              type: string
+                              description: Hash of the frozen account state, base64 encoded. `null` unless the account is frozen.
+                            hash:
+                              type: string
+                              description: Hash of the account state, base64 encoded.
+                          description: State of the account before the transaction was executed.
+                        block_ref:
+                          type: object
+                          properties:
+                            seqno:
+                              type: integer
+                              description: Block sequence number within its workchain and shard.
+                            shard:
+                              type: string
+                              example: "0"
+                              description: Shard identifier as a hexadecimal string, for example `8000000000000000`.
+                            workchain:
+                              type: integer
+                              description: 'Workchain ID: `-1` for the masterchain, `0` for the basechain.'
+                          description: Identifier of the block that contains the transaction.
+                        description:
+                          type: object
+                          properties:
+                            aborted:
+                              type: boolean
+                              description: Whether the transaction was aborted because the compute phase or action phase failed.
+                            action:
+                              type: object
+                              properties:
+                                action_list_hash:
+                                  type: string
+                                  description: Hash of the action list produced by the compute phase, base64 encoded.
+                                msgs_created:
+                                  type: integer
+                                  description: Number of outbound messages created in the action phase.
+                                no_funds:
+                                  type: boolean
+                                  description: Whether the action phase failed because the account did not have enough funds to perform the actions.
+                                result_arg:
+                                  type: integer
+                                  description: Additional argument that accompanies `result_code`, for example the index of the action that failed. Present only when provided.
+                                result_code:
+                                  type: integer
+                                  description: Result code of the action phase. `0` means success.
+                                skipped_actions:
+                                  type: integer
+                                  description: Number of actions that were skipped.
+                                spec_actions:
+                                  type: integer
+                                  description: Number of special actions performed, that is, actions other than sending messages (such as setting new code or reserving currency).
+                                status_change:
+                                  type: string
+                                  description: 'Account status change caused by the action phase: `unchanged`, `frozen`, or `deleted`.'
+                                success:
+                                  type: boolean
+                                  description: Whether the action phase completed successfully.
+                                tot_actions:
+                                  type: integer
+                                  description: Total number of actions in the action list.
+                                tot_msg_size:
+                                  type: object
+                                  properties:
+                                    bits:
+                                      type: string
+                                      example: "0"
+                                      description: Number of data bits, as a decimal string.
+                                    cells:
+                                      type: string
+                                      example: "0"
+                                      description: Number of cells, as a decimal string.
+                                  description: Total size of the messages created in the action phase, in cells and bits.
+                                total_action_fees:
+                                  type: string
+                                  example: "0"
+                                  description: Total fees collected for performing the actions, in nanograms, as a decimal string.
+                                total_fwd_fees:
+                                  type: string
+                                  example: "0"
+                                  description: Total forwarding fees for the messages created in the action phase, in nanograms, as a decimal string.
+                                valid:
+                                  type: boolean
+                                  description: Whether the action list is valid.
+                              description: Action phase of the transaction, in which the actions produced by the smart contract (such as sending messages) are performed. Absent when the phase was not executed.
+                            bounce:
+                              type: object
+                              properties:
+                                fwd_fees:
+                                  type: string
+                                  example: "0"
+                                  description: Forwarding fees of the bounce message, in nanograms, as a decimal string. Present only when `type` is `ok`.
+                                msg_fees:
+                                  type: string
+                                  example: "0"
+                                  description: Message fees collected for the bounce message, in nanograms, as a decimal string. Present only when `type` is `ok`.
+                                msg_size:
+                                  type: object
+                                  properties:
+                                    bits:
+                                      type: string
+                                      example: "0"
+                                      description: Number of data bits, as a decimal string.
+                                    cells:
+                                      type: string
+                                      example: "0"
+                                      description: Number of cells, as a decimal string.
+                                  description: Size of the bounced message, in cells and bits.
+                                req_fwd_fees:
+                                  type: string
+                                  example: "0"
+                                  description: Forwarding fees required to send the bounce message, in nanograms, as a decimal string. Present only when `type` is `nofunds`.
+                                type:
+                                  type: string
+                                  description: 'Bounce phase result: `ok` (the bounce message was sent), `nofunds` (not enough funds to pay the forwarding fees), or `negfunds`.'
+                              description: Bounce phase of the transaction, in which a bounce message is generated when the transaction fails and the inbound message has the `bounce` flag set. Absent when the phase was not executed.
+                            compute_ph:
+                              type: object
+                              properties:
+                                account_activated:
+                                  type: boolean
+                                  description: Whether the account was activated (became `active`) during the compute phase.
+                                exit_arg:
+                                  type: integer
+                                  description: Optional additional exit argument returned by the TVM along with `exit_code`.
+                                exit_code:
+                                  type: integer
+                                  description: TVM exit code. `0` and `1` indicate successful execution; other values indicate an error.
+                                gas_credit:
+                                  type: string
+                                  example: "0"
+                                  description: Gas credit granted to an external inbound message before the smart contract accepts it, in gas units, as a decimal string.
+                                gas_fees:
+                                  type: string
+                                  example: "0"
+                                  description: Fees charged for the gas used in the compute phase, in nanograms, as a decimal string.
+                                gas_limit:
+                                  type: string
+                                  example: "0"
+                                  description: Gas limit of the compute phase, in gas units, as a decimal string.
+                                gas_used:
+                                  type: string
+                                  example: "0"
+                                  description: Amount of gas used in the compute phase, in gas units, as a decimal string.
+                                mode:
+                                  type: integer
+                                  description: Mode value of the compute phase as recorded in the transaction. Normally `0`.
+                                msg_state_used:
+                                  type: boolean
+                                  description: Whether the `StateInit` attached to the inbound message was used to initialize the account.
+                                reason:
+                                  type: string
+                                  description: 'Reason the compute phase was skipped: `no_state`, `bad_state`, `no_gas`, or `suspended`. Present only when `skipped` is `true`.'
+                                skipped:
+                                  type: boolean
+                                  description: Whether the compute phase was skipped. When `true`, only `reason` is provided.
+                                success:
+                                  type: boolean
+                                  description: Whether the compute phase completed successfully.
+                                vm_final_state_hash:
+                                  type: string
+                                  description: Hash of the final TVM state, base64 encoded.
+                                vm_init_state_hash:
+                                  type: string
+                                  description: Hash of the initial TVM state, base64 encoded.
+                                vm_steps:
+                                  type: integer
+                                  description: Number of steps executed by the TVM.
+                              description: Compute phase of the transaction, in which the smart contract code is executed by the TVM.
+                            credit_first:
+                              type: boolean
+                              description: Whether the credit phase was executed before the storage phase. This is `true` when the inbound message has the `bounce` flag unset.
+                            credit_ph:
+                              type: object
+                              properties:
+                                credit:
+                                  type: string
+                                  example: "0"
+                                  description: Amount credited to the account from the inbound message, in nanograms, as a decimal string.
+                                credit_extra_currencies:
+                                  type: object
+                                  additionalProperties:
+                                    type: string
+                                  description: Extra currencies credited to the account from the inbound message, as a map from currency ID to amount (decimal string).
+                                due_fees_collected:
+                                  type: string
+                                  example: "0"
+                                  description: Overdue storage fees collected from the inbound message value, in nanograms, as a decimal string.
+                              description: Credit phase of the transaction, in which the value of the inbound message is credited to the account.
+                            destroyed:
+                              type: boolean
+                              description: Whether the account was destroyed (deleted) as a result of the transaction.
+                            installed:
+                              type: boolean
+                              description: Whether the split or merge was installed. Present only for `split_install` and `merge_install` transactions.
+                            is_tock:
+                              type: boolean
+                              description: Whether a tick-tock transaction is a tock (`true`) or a tick (`false`). Present only for `tick_tock` transactions.
+                            split_info:
+                              type: object
+                              properties:
+                                acc_split_depth:
+                                  type: integer
+                                  description: Split depth of the account.
+                                cur_shard_pfx_len:
+                                  type: integer
+                                  description: Length of the current shard prefix, in bits.
+                                sibling_addr:
+                                  type: string
+                                  description: Address of the sibling account in the other shard that takes part in the split or merge.
+                                this_addr:
+                                  type: string
+                                  description: Address of this account in the split or merge.
+                              description: Shard split or merge information. Present only for split and merge transactions.
+                            storage_ph:
+                              type: object
+                              properties:
+                                status_change:
+                                  type: string
+                                  description: 'Account status change caused by the storage phase: `unchanged`, `frozen`, or `deleted`.'
+                                storage_fees_collected:
+                                  type: string
+                                  example: "0"
+                                  description: Storage fees collected from the account balance during the storage phase, in nanograms.
+                                storage_fees_due:
+                                  type: string
+                                  example: "0"
+                                  description: Storage fees that could not be collected because the account balance was insufficient and remain owed as debt, in nanograms. Omitted when there is no debt.
+                              description: Storage phase of the transaction, in which storage fees accumulated since the previous transaction are collected.
+                            type:
+                              type: string
+                              description: 'Transaction type: `ord`, `storage`, `tick_tock`, `split_prepare`, `split_install`, `merge_prepare`, or `merge_install`.'
+                          description: Transaction description with the transaction type, result flags, and execution phases.
+                        emulated:
+                          type: boolean
+                          description: Whether the transaction was produced by emulation and is not yet included in a block.
+                        end_status:
+                          type: string
+                          description: 'Account status after the transaction: `uninit`, `active`, `frozen`, or `nonexist`.'
+                        finality:
+                          type: string
+                          enum:
+                          - pending
+                          - confirmed
+                          - finalized
+                          description: 'Finality state: `pending`, `confirmed`, or `finalized`.'
+                        hash:
+                          type: string
+                          description: Hash of the transaction, base64 encoded.
+                        in_msg:
+                          type: object
+                          properties:
+                            bounce:
+                              type: boolean
+                              description: Bounce flag of an internal message. If `true`, the message is returned to the sender when its processing fails. `null` for external messages.
+                            bounced:
+                              type: boolean
+                              description: Returns `true` if this internal message is itself a bounced message returned after a failed delivery; otherwise `false`. `null` for external messages.
+                            created_at:
+                              type: string
+                              example: "0"
+                              description: Unix timestamp in seconds when the message was created, as a decimal string. `null` for external inbound messages.
+                            created_lt:
+                              type: string
+                              example: "0"
+                              description: Logical time (lt) when the message was created, as a decimal string. `null` for external inbound messages.
+                            decoded_opcode:
+                              type: string
+                              description: Human-readable name of `opcode` when it is recognized, for example `jetton_transfer`. `null` if the opcode is unknown.
+                            destination:
+                              type: string
+                              description: Recipient account address in raw format `workchain:hex`. `null` for external outbound messages.
+                            extra_flags:
+                              type: string
+                              description: Extra flags of an internal message as a decimal string. The value occupies the message header field that previously held `ihr_fee`. `null` for external messages.
+                            fwd_fee:
+                              type: string
+                              example: "0"
+                              description: Forwarding fee paid for delivering this internal message, in nanograms. `null` for external messages.
+                            hash:
+                              type: string
+                              description: Hash of the message, base64 encoded.
+                            hash_norm:
+                              type: string
+                              description: Normalized hash of an external inbound message, base64 encoded. It stays the same across re-serializations of the message, as defined in TEP-467. Present only for external inbound messages.
+                            ihr_disabled:
+                              type: boolean
+                              description: Returns `true` if Instant Hypercube Routing (IHR) is disabled for this internal message; otherwise `false`. `null` for external messages.
+                            ihr_fee:
+                              type: string
+                              example: "0"
+                              description: Instant Hypercube Routing (IHR) fee of an internal message, in nanograms. `null` for external messages.
+                            import_fee:
+                              type: string
+                              example: "0"
+                              description: Import fee of an external inbound message, in nanograms. `null` for other message types.
+                            in_msg_tx_hash:
+                              type: string
+                              description: Hash of the transaction that received this message as its inbound message, base64 encoded. Omitted if that transaction is not known.
+                            init_state:
+                              type: object
+                              properties:
+                                body:
+                                  type: string
+                                  description: Serialized content (the message body, or the `StateInit` when used as `init_state`) in BoC format, base64 encoded.
+                                decoded:
+                                  type: object
+                                  description: Content decoded into a structured object when its format is recognized, for example a text comment or a known contract message. `null` if it cannot be decoded.
+                                hash:
+                                  type: string
+                                  description: Hash of the content cell, base64 encoded.
+                              description: '`StateInit` attached to the message (contract code and initial data used for deployment): its hash, base64-encoded BoC, and decoded form. `null` if the message carries no `StateInit`.'
+                            message_content:
+                              type: object
+                              properties:
+                                body:
+                                  type: string
+                                  description: Serialized content (the message body, or the `StateInit` when used as `init_state`) in BoC format, base64 encoded.
+                                decoded:
+                                  type: object
+                                  description: Content decoded into a structured object when its format is recognized, for example a text comment or a known contract message. `null` if it cannot be decoded.
+                                hash:
+                                  type: string
+                                  description: Hash of the content cell, base64 encoded.
+                              description: 'Body of the message: its hash, base64-encoded BoC, and decoded form when the body is recognized.'
+                            opcode:
+                              type: string
+                              description: Operation code (opcode) of the message, taken from the first 32 bits of the message body. The API returns it as a hexadecimal string such as `0x0f8a7ea5`; `null` if the body has no opcode.
+                            out_msg_tx_hash:
+                              type: string
+                              description: Hash of the transaction that created this message as one of its outbound messages, base64 encoded. Omitted for messages that were not sent by a transaction, such as external inbound messages.
+                            source:
+                              type: string
+                              description: Sender account address in raw format `workchain:hex`. `null` for external inbound messages.
+                            value:
+                              type: string
+                              example: "0"
+                              description: Amount of GRAM transferred with this internal message, in nanograms. `null` for external messages.
+                            value_extra_currencies:
+                              type: object
+                              additionalProperties:
+                                type: string
+                              description: Extra currencies transferred with this message, as a map from currency ID to amount (decimal string). Empty if no extra currency is transferred.
+                          description: Inbound message that triggered the transaction.
+                        lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) of the transaction, as a decimal string.
+                        mc_block_seqno:
+                          type: integer
+                          description: Seqno of the masterchain block that references the block containing the transaction.
+                        now:
+                          type: integer
+                          description: Unix timestamp in seconds at which the transaction was executed.
+                        orig_status:
+                          type: string
+                          description: 'Account status before the transaction: `uninit`, `active`, `frozen`, or `nonexist`.'
+                        out_msgs:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              bounce:
+                                type: boolean
+                                description: Bounce flag of an internal message. If `true`, the message is returned to the sender when its processing fails. `null` for external messages.
+                              bounced:
+                                type: boolean
+                                description: Returns `true` if this internal message is itself a bounced message returned after a failed delivery; otherwise `false`. `null` for external messages.
+                              created_at:
+                                type: string
+                                example: "0"
+                                description: Unix timestamp in seconds when the message was created, as a decimal string. `null` for external inbound messages.
+                              created_lt:
+                                type: string
+                                example: "0"
+                                description: Logical time (lt) when the message was created, as a decimal string. `null` for external inbound messages.
+                              decoded_opcode:
+                                type: string
+                                description: Human-readable name of `opcode` when it is recognized, for example `jetton_transfer`. `null` if the opcode is unknown.
+                              destination:
+                                type: string
+                                description: Recipient account address in raw format `workchain:hex`. `null` for external outbound messages.
+                              extra_flags:
+                                type: string
+                                description: Extra flags of an internal message as a decimal string. The value occupies the message header field that previously held `ihr_fee`. `null` for external messages.
+                              fwd_fee:
+                                type: string
+                                example: "0"
+                                description: Forwarding fee paid for delivering this internal message, in nanograms. `null` for external messages.
+                              hash:
+                                type: string
+                                description: Hash of the message, base64 encoded.
+                              hash_norm:
+                                type: string
+                                description: Normalized hash of an external inbound message, base64 encoded. It stays the same across re-serializations of the message, as defined in TEP-467. Present only for external inbound messages.
+                              ihr_disabled:
+                                type: boolean
+                                description: Returns `true` if Instant Hypercube Routing (IHR) is disabled for this internal message; otherwise `false`. `null` for external messages.
+                              ihr_fee:
+                                type: string
+                                example: "0"
+                                description: Instant Hypercube Routing (IHR) fee of an internal message, in nanograms. `null` for external messages.
+                              import_fee:
+                                type: string
+                                example: "0"
+                                description: Import fee of an external inbound message, in nanograms. `null` for other message types.
+                              in_msg_tx_hash:
+                                type: string
+                                description: Hash of the transaction that received this message as its inbound message, base64 encoded. Omitted if that transaction is not known.
+                              init_state:
+                                type: object
+                                properties:
+                                  body:
+                                    type: string
+                                    description: Serialized content (the message body, or the `StateInit` when used as `init_state`) in BoC format, base64 encoded.
+                                  decoded:
+                                    type: object
+                                    description: Content decoded into a structured object when its format is recognized, for example a text comment or a known contract message. `null` if it cannot be decoded.
+                                  hash:
+                                    type: string
+                                    description: Hash of the content cell, base64 encoded.
+                                description: '`StateInit` attached to the message (contract code and initial data used for deployment): its hash, base64-encoded BoC, and decoded form. `null` if the message carries no `StateInit`.'
+                              message_content:
+                                type: object
+                                properties:
+                                  body:
+                                    type: string
+                                    description: Serialized content (the message body, or the `StateInit` when used as `init_state`) in BoC format, base64 encoded.
+                                  decoded:
+                                    type: object
+                                    description: Content decoded into a structured object when its format is recognized, for example a text comment or a known contract message. `null` if it cannot be decoded.
+                                  hash:
+                                    type: string
+                                    description: Hash of the content cell, base64 encoded.
+                                description: 'Body of the message: its hash, base64-encoded BoC, and decoded form when the body is recognized.'
+                              opcode:
+                                type: string
+                                description: Operation code (opcode) of the message, taken from the first 32 bits of the message body. The API returns it as a hexadecimal string such as `0x0f8a7ea5`; `null` if the body has no opcode.
+                              out_msg_tx_hash:
+                                type: string
+                                description: Hash of the transaction that created this message as one of its outbound messages, base64 encoded. Omitted for messages that were not sent by a transaction, such as external inbound messages.
+                              source:
+                                type: string
+                                description: Sender account address in raw format `workchain:hex`. `null` for external inbound messages.
+                              value:
+                                type: string
+                                example: "0"
+                                description: Amount of GRAM transferred with this internal message, in nanograms. `null` for external messages.
+                              value_extra_currencies:
+                                type: object
+                                additionalProperties:
+                                  type: string
+                                description: Extra currencies transferred with this message, as a map from currency ID to amount (decimal string). Empty if no extra currency is transferred.
+                          description: Outbound messages produced by the transaction.
+                        prev_trans_hash:
+                          type: string
+                          description: Hash of the previous transaction of the same account, base64 encoded.
+                        prev_trans_lt:
+                          type: string
+                          example: "0"
+                          description: Logical time (lt) of the previous transaction of the same account, as a decimal string.
+                        total_fees:
+                          type: string
+                          example: "0"
+                          description: Total fees collected for the transaction, in nanograms, as a decimal string.
+                        total_fees_extra_currencies:
+                          type: object
+                          additionalProperties:
+                            type: string
+                          description: Fees collected in extra currencies, as a map from currency ID to amount (decimal string). Usually empty.
+                        trace_external_hash:
+                          type: string
+                          description: Hash of the external message that started the trace containing the transaction, base64 encoded.
+                        trace_id:
+                          type: string
+                          description: Identifier of the trace that contains the transaction, base64 encoded.
+                    description: List of transactions that match the request.
+              example:
+                blocks:
+                - workchain: -1
+                  shard: "8000000000000000"
+                  seqno: 107892772
+                  root_hash: CZ71j2Ea/GLWj3Nc4qYFjHwU5WKnoR6a8OucP1StF/s=
+                  file_hash: EgSbEso6FAMwFTf3B3yI1KeEu6cu2JNiwr/yWJWlKgc=
+                  global_id: -239
+                  version: 0
+                  after_merge: false
+                  before_split: false
+                  after_split: false
+                  want_merge: true
+                  want_split: false
+                  key_block: false
+                  vert_seqno_incr: false
+                  flags: 1
+                  gen_utime: "1795684335"
+                  start_lt: "119175322000000"
+                  end_lt: "119175322000004"
+                  validator_list_hash_short: 1934141625
+                  gen_catchain_seqno: 886372
+                  min_ref_mc_seqno: 107892768
+                  prev_key_block_seqno: 107801649
+                  vert_seqno: 1
+                  master_ref_seqno: 0
+                  rand_seed: t8UTCYuT14MOryhv6RcFiX9E3o7/VT5hNNLmYKjid7M=
+                  created_by: 38uVNA3Kh6eyYC5nGjDIN0YhyD9OZXfi7y8p2EW3un0=
+                  tx_count: 3
+                  masterchain_block_ref:
+                    workchain: -1
+                    shard: "8000000000000000"
+                    seqno: 107892772
+                  prev_blocks:
+                  - workchain: -1
+                    shard: "8000000000000000"
+                    seqno: 107892771
+                - workchain: 0
+                  shard: "8000000000000000"
+                  seqno: 112794113
+                  root_hash: 7oWzAvaZmId7sAc6MlML5ClF17FiP3fcGRLRaq3o87g=
+                  file_hash: pC8Wh0FYB5izJ2Wr5OFrvTaqPnmBjaoXtRhWOiweXFI=
+                  global_id: -239
+                  version: 0
+                  after_merge: false
+                  before_split: false
+                  after_split: false
+                  want_merge: true
+                  want_split: false
+                  key_block: false
+                  vert_seqno_incr: false
+                  flags: 1
+                  gen_utime: "1795684334"
+                  start_lt: "119175320000000"
+                  end_lt: "119175320000033"
+                  validator_list_hash_short: -1673965612
+                  gen_catchain_seqno: 891498
+                  min_ref_mc_seqno: 107892768
+                  prev_key_block_seqno: 107801649
+                  vert_seqno: 1
+                  master_ref_seqno: 107892768
+                  rand_seed: dQhKe1Y8gFEDZi251jx3m/Uwz3z8UXLu0J1EWurMbfM=
+                  created_by: vVeRj/gZO3NDS3EPUpZTLSUjRbQvdOCLSJC8uCPpI4Q=
+                  tx_count: 27
+                  masterchain_block_ref:
+                    workchain: -1
+                    shard: "8000000000000000"
+                    seqno: 107892772
+                  prev_blocks:
+                  - workchain: 0
+                    shard: "8000000000000000"
+                    seqno: 112794112
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    description: Numeric error code, typically the HTTP status code of the response.
+                  error:
+                    type: string
+                    description: Human-readable error message.

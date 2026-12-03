@@ -1,0 +1,667 @@
+openapi: 3.1.0
+info:
+  title: TON - Get extended address information
+  version: 1.0.0
+servers:
+- url: https://ton-mainnet.nodit.io
+  description: TON Mainnet
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: X-API-KEY
+      in: header
+      x-default: nodit-demo
+      description: |
+        The example value `nodit-demo` is for use in the developer documentation only.
+        For real applications or services, please use the API key issued from the Nodit console.
+  parameters: {}
+  schemas: {}
+  responses: {}
+paths:
+  /api/v2/getExtendedAddressInformation:
+    post:
+      security:
+      - api_key: []
+      operationId: ton-getExtendedAddressInformation
+      summary: Get extended address information
+      description: Returns detailed account information with parsed contract state. For recognized contract types, returns type-specific state fields. For other contracts, returns the raw state.
+      x-seo-description: Returns detailed account information with parsed contract state. Call getExtendedAddressInformation on TON through the Nodit JSON-RPC API.
+      tags:
+      - json-rpc-api
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - address
+              properties:
+                address:
+                  type: string
+                  x-usrv-cpp-type: ton_http::types::ton_addr
+                  description: Account address in [raw](https://docs.ton.org/foundations/addresses/formats#raw-format) format (e.g., `0:ca6e321c...`) or [user-friendly](https://docs.ton.org/foundations/addresses/formats#user-friendly-format) format (e.g., `EQDKbjIcfM...`). All formats are automatically detected.
+                seqno:
+                  oneOf:
+                  - type: string
+                  - type: integer
+                    format: int32
+                  x-usrv-cpp-type: std::int32_t
+                  description: Masterchain block sequence number. Query the account state as it was at this block height. If omitted, returns the current state.
+            example:
+              address: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - ok
+                - result
+                properties:
+                  ok:
+                    type: boolean
+                    default: true
+                    description: Returns `true` if the request succeeded; otherwise `false`. See the `error` field for details.
+                  result:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      '@type':
+                        type: string
+                        enum:
+                        - fullAccountState
+                        default: fullAccountState
+                        description: TonLib type identifier for extended account state responses. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                      address:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - accountAddress
+                            default: accountAddress
+                            description: TonLib type identifier for account address objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          account_address:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_addr
+                            description: The account address in raw format (`workchain:hex`), e.g. `0:abc123...`. Use the [pack address](https://docs.ton.org/api/v2/utils/pack-address) endpoint to convert to user-friendly base64 format.
+                        required:
+                        - '@type'
+                        - account_address
+                        description: Account address object.
+                      balance:
+                        type: string
+                        x-usrv-cpp-type: ton_http::types::int256
+                        description: The account balance in nanograms (the smallest unit of GRAM). 1 GRAM = 1,000,000,000 nanograms (10^9), so divide by 10^9 to get the human-readable GRAM amount. Refer to the [units and decimals guide](https://docs.ton.org/onboarding/wallet-apps/deep-links#jetton-transfer) for more context.
+                      extra_currencies:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - extraCurrency
+                              default: extraCurrency
+                              description: TonLib type identifier for extra currency balance entries. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            id:
+                              type: integer
+                              format: int32
+                              description: A 32-bit integer identifying the extra currency. Currency IDs are defined at the blockchain configuration level and stored in `ConfigParam 7` of the masterchain. The [extra-currency minting documentation](https://docs.ton.org/foundations/extra-currencies#minting) describes the process.
+                            amount:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::int256
+                              description: Currency balance amount as a decimal string.
+                          required:
+                          - '@type'
+                          - id
+                          - amount
+                        description: Array of non-GRAM currency balances held by this account. Each entry contains a currency ID (integer) and balance amount (decimal string). Empty array if the account holds no extra currencies.
+                      last_transaction_id:
+                        type: object
+                        additionalProperties: false
+                        description: Reference to the most recent transaction. Use as starting point for getTransactions.
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - internal.transactionId
+                            default: internal.transactionId
+                            description: TonLib type identifier for transaction ID references. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          lt:
+                            type: string
+                            description: Logical time of the transaction. Use together with its hash for pagination and lookups.
+                            x-usrv-cpp-type: std::int64_t
+                          hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: SHA-256 hash of this transaction, encoded in base64.
+                        required:
+                        - '@type'
+                        - lt
+                        - hash
+                      block_id:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          '@type':
+                            type: string
+                            enum:
+                            - ton.blockIdExt
+                            default: ton.blockIdExt
+                            description: TonLib type identifier for full block identifiers. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                          workchain:
+                            type: integer
+                            description: 'Workchain ID: `-1` for masterchain, `0` for basechain.'
+                          shard:
+                            type: string
+                            x-usrv-cpp-type: std::int64_t
+                            description: Shard identifier as a signed 64-bit integer string. Masterchain uses `-9223372036854775808`.
+                          seqno:
+                            type: integer
+                            description: Block sequence number within its workchain and shard. For the masterchain (workchain `-1`), this equals the global block height. For basechain shards (workchain `0`), this is the sequence number local to that specific shard, not a global height.
+                          root_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Root hash of the block. Together with `file_hash`, uniquely identifies a block.
+                          file_hash:
+                            type: string
+                            x-usrv-cpp-type: ton_http::types::ton_hash
+                            description: Hash of the serialized block file. Together with `root_hash`, uniquely identifies a block.
+                        required:
+                        - '@type'
+                        - workchain
+                        - shard
+                        - seqno
+                        - root_hash
+                        - file_hash
+                        description: Full block identifier where this event occurred.
+                      sync_utime:
+                        type: integer
+                        format: int64
+                        description: Unix timestamp of the block from which this data was read.
+                      account_state:
+                        oneOf:
+                        - type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - raw.accountState
+                              default: raw.accountState
+                              description: TonLib type identifier for raw (unrecognized) contract states. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            code:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::bytes
+                              description: Smart contract code in BoC format, base64 encoded. Empty if account is uninitialized.
+                            data:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::bytes
+                              description: Smart contract persistent storage in BoC format, base64 encoded.
+                            frozen_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Hash of the frozen state. Only present for frozen accounts.
+                          required:
+                          - '@type'
+                          - code
+                          - data
+                          - frozen_hash
+                          title: Raw account state
+                          description: 'Unrecognized or non-wallet contract state. Identified by `@type: raw.accountState`. Returned when TonLib cannot parse the contract as a known type.'
+                        - type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - wallet.v3.accountState
+                              default: wallet.v3.accountState
+                              description: TonLib type identifier for Wallet v3 contracts. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            wallet_id:
+                              type: integer
+                              format: int64
+                              description: 'Subwallet ID for v3+ wallets. Allows creating multiple wallets from one key. The default value is `0x29a9a317` (698983191) on both mainnet and testnet, derived from the first 4 bytes of the TON mainnet initial state hash. Note: v5 wallets use a different scheme with network-specific values to prevent cross-network transaction replay. Refer to the [wallet interaction guide](https://docs.ton.org/standard/wallets/interact) for full details.'
+                            seqno:
+                              type: integer
+                              format: int32
+                              description: 'Wallet contract sequence number. Used for replay protection: each outgoing transaction must include the current `seqno` and increments it by 1. Fetch the current value before sending a transaction.'
+                          required:
+                          - '@type'
+                          - wallet_id
+                          - seqno
+                          title: Wallet v3
+                          description: 'Standard wallet contract version 3. Identified by `@type: wallet.v3.accountState`. The most widely deployed wallet type prior to v4.'
+                        - type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - wallet.v4.accountState
+                              default: wallet.v4.accountState
+                              description: TonLib type identifier for Wallet v4 contracts. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            wallet_id:
+                              type: integer
+                              format: int64
+                              description: 'Subwallet ID for v3+ wallets. Allows creating multiple wallets from one key. The default value is `0x29a9a317` (698983191) on both mainnet and testnet, derived from the first 4 bytes of the TON mainnet initial state hash. Note: v5 wallets use a different scheme with network-specific values to prevent cross-network transaction replay. Refer to the [wallet interaction guide](https://docs.ton.org/standard/wallets/interact) for full details.'
+                            seqno:
+                              type: integer
+                              format: int32
+                              description: 'Wallet contract sequence number. Used for replay protection: each outgoing transaction must include the current `seqno` and increments it by 1. Fetch the current value before sending a transaction.'
+                          required:
+                          - '@type'
+                          - wallet_id
+                          - seqno
+                          title: Wallet v4
+                          description: 'Standard wallet contract version 4. Identified by `@type: wallet.v4.accountState`. Adds plugin support over v3.'
+                        - type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - wallet.highload.v1.accountState
+                              default: wallet.highload.v1.accountState
+                              description: TonLib type identifier for Highload Wallet v1 contracts. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            wallet_id:
+                              type: integer
+                              format: int64
+                              description: 'Subwallet ID for v3+ wallets. Allows creating multiple wallets from one key. The default value is `0x29a9a317` (698983191) on both mainnet and testnet, derived from the first 4 bytes of the TON mainnet initial state hash. Note: v5 wallets use a different scheme with network-specific values to prevent cross-network transaction replay. Refer to the [wallet interaction guide](https://docs.ton.org/standard/wallets/interact) for full details.'
+                            seqno:
+                              type: integer
+                              format: int32
+                              description: 'Wallet contract sequence number. Used for replay protection: each outgoing transaction must include the current `seqno` and increments it by 1. Fetch the current value before sending a transaction.'
+                          required:
+                          - '@type'
+                          - wallet_id
+                          - seqno
+                          title: Highload wallet v1
+                          description: 'High-throughput wallet contract version 1. Identified by `@type: wallet.highload.v1.accountState`. Designed for sending many transactions in a single block.'
+                        - type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - wallet.highload.v2.accountState
+                              default: wallet.highload.v2.accountState
+                              description: TonLib type identifier for Highload Wallet v2 contracts. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            wallet_id:
+                              type: integer
+                              format: int64
+                              description: 'Subwallet ID for v3+ wallets. Allows creating multiple wallets from one key. The default value is `0x29a9a317` (698983191) on both mainnet and testnet, derived from the first 4 bytes of the TON mainnet initial state hash. Note: v5 wallets use a different scheme with network-specific values to prevent cross-network transaction replay. Refer to the [wallet interaction guide](https://docs.ton.org/standard/wallets/interact) for full details.'
+                          required:
+                          - '@type'
+                          - wallet_id
+                          title: Highload wallet v2
+                          description: 'High-throughput wallet contract version 2. Identified by `@type: wallet.highload.v2.accountState`. Improved version of highload v1 with better replay protection.'
+                        - type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - dns.accountState
+                              default: dns.accountState
+                              description: TonLib type identifier for DNS resolver contracts. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            wallet_id:
+                              type: integer
+                              format: int64
+                              description: 'Subwallet ID for v3+ wallets. Allows creating multiple wallets from one key. The default value is `0x29a9a317` (698983191) on both mainnet and testnet, derived from the first 4 bytes of the TON mainnet initial state hash. Note: v5 wallets use a different scheme with network-specific values to prevent cross-network transaction replay. Refer to the [wallet interaction guide](https://docs.ton.org/standard/wallets/interact) for full details.'
+                          required:
+                          - '@type'
+                          - wallet_id
+                          title: DNS contract
+                          description: 'TON DNS contract state. Identified by `@type: dns.accountState`. Used by contracts that resolve TON domain names.'
+                        - type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - rwallet.accountState
+                              default: rwallet.accountState
+                              description: TonLib type identifier for restricted wallet contracts. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            wallet_id:
+                              type: integer
+                              format: int64
+                              description: 'Subwallet ID for v3+ wallets. Allows creating multiple wallets from one key. The default value is `0x29a9a317` (698983191) on both mainnet and testnet, derived from the first 4 bytes of the TON mainnet initial state hash. Note: v5 wallets use a different scheme with network-specific values to prevent cross-network transaction replay. Refer to the [wallet interaction guide](https://docs.ton.org/standard/wallets/interact) for full details.'
+                            seqno:
+                              type: integer
+                              format: int32
+                              description: 'Wallet contract sequence number. Used for replay protection: each outgoing transaction must include the current `seqno` and increments it by 1. Fetch the current value before sending a transaction.'
+                            unlocked_balance:
+                              type: integer
+                              format: int64
+                              description: Balance available for immediate withdrawal, in nanograms.
+                            config:
+                              type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - rwallet.config
+                                  default: rwallet.config
+                                  description: TonLib type identifier for restricted wallet configuration. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                start_at:
+                                  type: integer
+                                  format: int64
+                                  description: Unix timestamp when the spending limits become active.
+                                limits:
+                                  type: array
+                                  items:
+                                    type: object
+                                    additionalProperties: false
+                                    properties:
+                                      '@type':
+                                        type: string
+                                        enum:
+                                        - rwallet.limit
+                                        default: rwallet.limit
+                                        description: TonLib type identifier for restricted wallet spending limit rules. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                      seconds:
+                                        type: integer
+                                        format: int32
+                                        description: Duration of this spending limit window in seconds.
+                                      value:
+                                        type: integer
+                                        format: int64
+                                        description: Maximum spendable amount within this time period, in nanograms.
+                                    required:
+                                    - '@type'
+                                    - seconds
+                                    - value
+                                  description: Array of spending limit rules. Each entry defines a time window in seconds and the maximum spendable amount in nanograms within that window.
+                              required:
+                              - '@type'
+                              - start_at
+                              - limits
+                              description: Spending limits and restrictions configuration.
+                          required:
+                          - '@type'
+                          - wallet_id
+                          - seqno
+                          - unlocked_balance
+                          - config
+                          title: Restricted wallet
+                          description: 'Restricted wallet contract state. Identified by `@type: rwallet.accountState`. Used for wallets with vesting or transfer restrictions.'
+                        - type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - pchan.accountState
+                              default: pchan.accountState
+                              description: TonLib type identifier for payment channel contracts. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            config:
+                              type: object
+                              additionalProperties: false
+                              properties:
+                                '@type':
+                                  type: string
+                                  enum:
+                                  - pchan.config
+                                  default: pchan.config
+                                  description: TonLib type identifier for payment channel configuration. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                alice_public_key:
+                                  type: string
+                                  description: Alice's Ed25519 public key for signing channel operations.
+                                alice_address:
+                                  type: object
+                                  additionalProperties: false
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - accountAddress
+                                      default: accountAddress
+                                      description: TonLib type identifier for account address objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    account_address:
+                                      type: string
+                                      x-usrv-cpp-type: ton_http::types::ton_addr
+                                      description: The account address in raw format (`workchain:hex`), e.g. `0:abc123...`. Use the [pack address](https://docs.ton.org/api/v2/utils/pack-address) endpoint to convert to user-friendly base64 format.
+                                  required:
+                                  - '@type'
+                                  - account_address
+                                  description: Alice's on-chain wallet address.
+                                bob_public_key:
+                                  type: string
+                                  description: Bob's Ed25519 public key for signing channel operations.
+                                bob_address:
+                                  type: object
+                                  additionalProperties: false
+                                  properties:
+                                    '@type':
+                                      type: string
+                                      enum:
+                                      - accountAddress
+                                      default: accountAddress
+                                      description: TonLib type identifier for account address objects. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                    account_address:
+                                      type: string
+                                      x-usrv-cpp-type: ton_http::types::ton_addr
+                                      description: The account address in raw format (`workchain:hex`), e.g. `0:abc123...`. Use the [pack address](https://docs.ton.org/api/v2/utils/pack-address) endpoint to convert to user-friendly base64 format.
+                                  required:
+                                  - '@type'
+                                  - account_address
+                                  description: Bob's on-chain wallet address.
+                                init_timeout:
+                                  type: integer
+                                  format: int32
+                                  description: Maximum seconds allowed to complete channel initialization before it expires.
+                                close_timeout:
+                                  type: integer
+                                  format: int32
+                                  description: Maximum seconds allowed to complete cooperative channel closure.
+                                channel_id:
+                                  type: integer
+                                  format: int64
+                                  description: Unique numeric identifier for this payment channel.
+                              required:
+                              - '@type'
+                              - alice_public_key
+                              - alice_address
+                              - bob_public_key
+                              - bob_address
+                              - init_timeout
+                              - close_timeout
+                              - channel_id
+                              description: Payment channel configuration (parties, timeouts, keys).
+                            state:
+                              oneOf:
+                              - type: object
+                                additionalProperties: false
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - pchan.stateInit
+                                    default: pchan.stateInit
+                                    description: TonLib type identifier for payment channels in the initialization phase. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  signed_A:
+                                    type: boolean
+                                    description: Returns `true` if Alice has signed the initialization; otherwise `false`.
+                                  signed_B:
+                                    type: boolean
+                                    description: Returns `true` if Bob has signed the initialization; otherwise `false`.
+                                  min_A:
+                                    type: integer
+                                    format: int64
+                                    description: Minimum deposit required from Alice, in nanograms.
+                                  min_B:
+                                    type: integer
+                                    format: int64
+                                    description: Minimum deposit required from Bob, in nanograms.
+                                  expire_at:
+                                    type: integer
+                                    format: int64
+                                    description: Unix timestamp when the initialization offer expires.
+                                  A:
+                                    type: integer
+                                    format: int64
+                                    description: Alice's deposited amount in nanograms.
+                                  B:
+                                    type: integer
+                                    format: int64
+                                    description: Bob's deposited amount in nanograms.
+                                required:
+                                - '@type'
+                                - signed_A
+                                - signed_B
+                                - min_A
+                                - min_B
+                                - expire_at
+                                - A
+                                - B
+                              - type: object
+                                additionalProperties: false
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - pchan.stateClose
+                                    default: pchan.stateClose
+                                    description: TonLib type identifier for payment channels in the closing phase. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  signed_A:
+                                    type: boolean
+                                    description: Returns `true` if Alice has signed the close proposal; otherwise `false`.
+                                  signed_B:
+                                    type: boolean
+                                    description: Returns `true` if Bob has signed the close proposal; otherwise `false`.
+                                  min_A:
+                                    type: integer
+                                    format: int64
+                                    description: Minimum guaranteed payout for Alice, in nanograms.
+                                  min_B:
+                                    type: integer
+                                    format: int64
+                                    description: Minimum guaranteed payout for Bob, in nanograms.
+                                  expire_at:
+                                    type: integer
+                                    format: int64
+                                    description: Unix timestamp when the close proposal expires.
+                                  A:
+                                    type: integer
+                                    format: int64
+                                    description: Alice's final balance in nanograms.
+                                  B:
+                                    type: integer
+                                    format: int64
+                                    description: Bob's final balance in nanograms.
+                                required:
+                                - '@type'
+                                - signed_A
+                                - signed_B
+                                - min_A
+                                - min_B
+                                - expire_at
+                                - A
+                                - B
+                              - type: object
+                                additionalProperties: false
+                                properties:
+                                  '@type':
+                                    type: string
+                                    enum:
+                                    - pchan.statePayout
+                                    default: pchan.statePayout
+                                    description: TonLib type identifier for payment channels in the payout phase. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                                  A:
+                                    type: integer
+                                    format: int64
+                                    description: Alice's payout amount in nanograms.
+                                  B:
+                                    type: integer
+                                    format: int64
+                                    description: Bob's payout amount in nanograms.
+                                required:
+                                - '@type'
+                                - A
+                                - B
+                              description: Current payment channel state (init, close, or payout phase).
+                            description:
+                              type: string
+                              description: Human-readable payment channel description.
+                          required:
+                          - '@type'
+                          - config
+                          - state
+                          - description
+                          title: Payment channel
+                          description: 'Payment channel contract state. Identified by `@type: pchan.accountState`. Used for off-chain payment channels between two parties.'
+                        - type: object
+                          additionalProperties: false
+                          properties:
+                            '@type':
+                              type: string
+                              enum:
+                              - uninited.accountState
+                              default: uninited.accountState
+                              description: TonLib type identifier for uninitialized accounts. Refer to the [TonLib type reference](https://docs.ton.org/api/v2/tonlib-types) for a full list.
+                            frozen_hash:
+                              type: string
+                              x-usrv-cpp-type: ton_http::types::ton_hash
+                              description: Hash of the frozen state. Present if account was frozen before being uninitialized.
+                          required:
+                          - '@type'
+                          - frozen_hash
+                          title: Uninitialized
+                          description: 'Account exists on-chain but has no deployed contract. Identified by `@type: uninited.accountState`. The address has received GRAM but no code has been deployed yet.'
+                        description: Detailed account state including contract type and internal data.
+                      revision:
+                        type: integer
+                        description: Contract revision number. Different revisions may have different behavior.
+                    required:
+                    - '@type'
+                    - address
+                    - balance
+                    - extra_currencies
+                    - last_transaction_id
+                    - block_id
+                    - sync_utime
+                    - account_state
+                    - revision
+                    description: Response data. Present only when `ok` is `true`.
+                  '@extra':
+                    type: string
+                    description: Optional request ID that can be passed in the request and received back in the response. Useful for matching async responses.
+              example:
+                ok: true
+                result:
+                  '@type': fullAccountState
+                  address:
+                    '@type': accountAddress
+                    account_address: EQC5QeYg31ggWlkLDW6-kZxmubzqf8_TT3VjPSIbf6QwqFtN
+                  balance: "750551101"
+                  extra_currencies: []
+                  last_transaction_id:
+                    '@type': internal.transactionId
+                    lt: "119175390000011"
+                    hash: C7wzkIjnoos2+Ar+8AdwpZnDKY9PW59Ic1NwqQ1EWcU=
+                  block_id:
+                    '@type': ton.blockIdExt
+                    workchain: -1
+                    shard: "-9223372036854775808"
+                    seqno: 107892854
+                    root_hash: 383q3MHaEbWZGsgl2zVML0Vo8+8iTtF9gZHeP/MOWBA=
+                    file_hash: jwcFBjAeYafojPlbM4/iFp1BqQBnhHz0dW3oWftdwds=
+                  sync_utime: 1795684368
+                  account_state:
+                    '@type': wallet.v4.accountState
+                    wallet_id: 698983191
+                    seqno: 305
+                  revision: 2
+                '@extra': '1795684369:1:9.95'
