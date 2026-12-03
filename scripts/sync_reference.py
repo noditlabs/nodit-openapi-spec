@@ -73,7 +73,7 @@ import shutil
 from pathlib import Path
 
 MCP_CHAIN_DIRS = ("node-api", "cometbft-api", "cosmos-rest-api", "web3-data-api", "webhook-api", "flexible-webhook-api")
-SITE_ONLY_CHAIN_DIRS = ("fullnode-http-api", "fullnode-solidity-http-api", "grpc-api")
+SITE_ONLY_CHAIN_DIRS = ("fullnode-http-api", "fullnode-solidity-http-api", "grpc-api", "api-v2", "api-v3")  # api-v2/v3: TON
 SERVICES_KEEP = ("web3-data-api", "webhook-api", "flexible-webhook-api", "multichain-api")
 SERVICES_SKIP = ("node-api",)
 PATH_RENDERED_DIRS = ("node-api", "cometbft-api", "cosmos-rest-api") + SITE_ONLY_CHAIN_DIRS
@@ -525,7 +525,7 @@ def public_scope_gate(repo: Path, out_ops, notes):
         elif prod == "cosmos-rest-api":
             key = ("file", prod, Path(rel).stem)
         else:
-            tprod = "node-api" if prod in ("node-api", "fullnode-http-api", "fullnode-solidity-http-api") else prod
+            tprod = "node-api" if prod in ("node-api", "fullnode-http-api", "fullnode-solidity-http-api", "api-v2", "api-v3") else prod
             key = ("id", tprod, stem_of(oid, chain))
         # a services document merges every chain into one operation: check each chain of its `chain` enum
         for c in ([chain] if chain or not svc_chains else svc_chains):
